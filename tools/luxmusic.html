@@ -686,7 +686,13 @@
   .musica-acoes .btn .ic-sv{width:14px;height:14px}
   .musica-acoes .joinha{width:30px;height:30px;border-radius:50%}
   .musica-acoes .joinha svg{width:15px;height:15px}
-  .musica-linha{display:flex;align-items:center;gap:10px;margin-top:6px;max-width:520px}
+  .musica-linha{display:flex;align-items:center;gap:10px;margin-top:6px}
+  .musica-linha .trilha{flex:1;max-width:440px}
+  .musica-atendente{
+    margin-left:auto;display:inline-flex;align-items:center;gap:5px;flex-shrink:0;
+    font-size:11.5px;color:var(--txt3);white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis;
+  }
+  .musica-atendente .ic-sv{width:13px;height:13px}
   .musica .trilha{height:3px}
   .musica .bolinha{width:9px;height:9px}
   .musica .tempo{font-size:11.5px}
@@ -2134,7 +2140,8 @@ function cartoesDoPedido(p){
   const recente = (Date.now() - (Number(p.criadoTs) || 0)) < 14 * 86400000;   // o original fica ~14 dias no gerador
   const g = geracoes.find(x => x.taskId === p.taskId);
   const desde = (g && g.inicio) || p.criadoTs || Date.now();
-  const base = { titulo: p.titulo, tipo: p.tipo, ritmo: p.estilo };
+  // quem gerou: o admin vê em todos; o atendente, só quando é do parceiro da dupla
+  const base = { titulo: p.titulo, tipo: p.tipo, ritmo: p.estilo, atendente: souAdmin ? (p.atendente || p.de || '') : (p.de || '') };
   const prontas = new Map((p.versoes || []).map(v => [v.indice, v]));
   const out = [];
 
@@ -2251,6 +2258,15 @@ function corDaCapa(chave){
   for(const c of String(chave)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   return CORES_CAPA[h % CORES_CAPA.length];
 }
+// 01/12/2026 (Thiago): o admin vê a esteira de todas — o nome de quem gerou
+// fica no canto inferior direito do cartão (na dupla, o do parceiro também)
+function quemGerou(nome){
+  if(!nome) return '';
+  return '<span class="musica-atendente" title="Gerada por ' + esc(nome) + '">' +
+    '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>' +
+    esc(nome) + '</span>';
+}
+
 // a onda "nascendo" dentro da capa: poucas barras, que é um quadrado pequeno
 function barrasCapa(versao){
   let html = '';
@@ -2288,7 +2304,8 @@ function cartaoMusica(o){
         (animada ? '<div class="eq">' + barrasCapa(o.indice || 0) + '</div>' : IC.nota) +
       '</div>' +
       '<div class="musica-corpo">' + topo + '<div class="musica-estado"' + (o.desde ? ' data-desde="' + Number(o.desde) + '"' : '') + '>' +
-        esc(o.textoEstado || '') + '</div></div>' +
+        esc(o.textoEstado || '') + '</div>' +
+        (o.atendente ? '<div class="musica-linha">' + quemGerou(o.atendente) + '</div>' : '') + '</div>' +
     '</div>';
   }
 
@@ -2303,7 +2320,7 @@ function cartaoMusica(o){
       '<div class="musica-ritmo">' + esc(o.ritmo || '') + '</div>' +
       '<div class="musica-acoes">' + (o.acoes || '') + '</div>' +
       '<div class="musica-linha"><div class="trilha"><div class="cheio"></div><div class="bolinha"></div></div>' +
-        '<span class="tempo">0:00 / ' + mmss(d) + '</span></div>' +
+        '<span class="tempo">0:00 / ' + mmss(d) + '</span>' + quemGerou(o.atendente) + '</div>' +
     '</div>' +
     '<audio preload="' + (d ? 'none' : 'metadata') + '" src="' + esc(o.link) + '"></audio>' +
   '</div>';
@@ -2905,6 +2922,11 @@ async function carregarPedidos(silencioso){
     const r = await window.__luxFetch(WORKER + '/historico' + (p.length ? ('?' + p.join('&')) : ''));
     const d = await r.json();
     if(!d.ok){ if(!silencioso) erro(d.error || 'Não consegui carregar os pedidos.'); return; }
+    // 01/12/2026: o admin vê a esteira de todas as atendentes (o servidor diz)
+    if(d.admin){
+      souAdmin = true;
+      $('buscaPedido').placeholder = 'Procurar por nome da música, ritmo ou atendente…';
+    }
     pintarPedidos(d.itens || [], q);
   }catch(e){
     if(silencioso) return;
