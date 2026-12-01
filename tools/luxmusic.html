@@ -577,6 +577,29 @@
   .aviso-linha.erro{color:var(--red)}
   body.com-modal{overflow:hidden}
 
+  /* ── 01/12/2026: COVER — três origens + biblioteca "Músicas da Lux" ── */
+  .cover-botoes{display:flex;flex-direction:column;gap:7px}
+  .cover-botoes .btn{width:100%;justify-content:flex-start;padding:11px 14px}
+  .cover-dica{font-size:12px;color:var(--txt2);line-height:1.5;margin-top:9px}
+  .cover-dica strong{color:var(--txt);font-weight:600}
+  .biblio-lista{display:flex;flex-direction:column;gap:6px;margin:10px 0 14px}
+  .biblio-item{display:flex;align-items:center;gap:11px;background:var(--campo);border-radius:var(--r);padding:9px 10px}
+  .biblio-play{
+    width:34px;height:34px;border-radius:50%;border:none;background:#fff;cursor:pointer;
+    display:grid;place-items:center;flex-shrink:0;padding:0;transition:transform .1s;
+  }
+  .biblio-play:hover{transform:scale(1.07)}
+  .biblio-play .ic-sv{width:15px;height:15px;fill:#111}
+  .biblio-info{flex:1;min-width:0}
+  .biblio-nome{font-size:14px;font-weight:600;color:var(--txt)}
+  .biblio-meta{font-size:12px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:1px}
+  .biblio-usar{padding:9px 16px;font-size:12.5px;border-radius:var(--pill);flex-shrink:0}
+  .biblio-admin{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+  .biblio-admin .linha-adm{display:flex;gap:7px;flex-wrap:wrap}
+  .biblio-admin .linha-adm input[type=text]{flex:1;min-width:150px;padding:10px 13px}
+  .biblio-admin .btn{border-radius:var(--pill);padding:10px 16px;font-size:12.5px}
+  .btn-biblio-versao{font-size:12px}
+
   /* ── MOBILE ── */
   @media (max-width:900px){
     .modal-fundo{align-items:flex-end;padding:0}
@@ -630,10 +653,25 @@
       <!-- COVER — antes do briefing, como pedido -->
       <div class="card cover-box">
         <div class="card-head"><span class="titulo-secao">Cover de música</span></div>
-        <button class="btn btn-ghost" id="btnEscolherAudio" onclick="document.getElementById('arqCover').click()">
-          <span class="ic-sv-wrap"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span> Enviar música
-        </button>
+        <!-- 01/12/2026 (Thiago): três origens. "Enviar sem efeitos" e "Músicas da Lux"
+             mandam o áudio ORIGINAL pro gerador — para música da casa, do próprio
+             cliente ou sem direito autoral não há por que distorcer. -->
+        <div class="cover-botoes">
+          <button class="btn btn-ghost" id="btnEscolherAudio" onclick="document.getElementById('arqCover').click()">
+            <span class="ic-sv-wrap"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span> Enviar música
+          </button>
+          <button class="btn btn-ghost" id="btnSemEfeito" type="button" onclick="document.getElementById('arqSemEfeito').click()"
+            title="Para música do próprio cliente ou sem direito autoral: vai do jeito que está">
+            <svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg> Enviar sem efeitos
+          </button>
+          <button class="btn btn-ghost" id="btnBiblioteca" type="button" onclick="abrirBiblioteca()"
+            title="Músicas da própria Lux, prontas para fazer o cover">
+            <svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 5h-3v5.5c0 1.38-1.12 2.5-2.5 2.5S10 13.88 10 12.5s1.12-2.5 2.5-2.5c.57 0 1.08.19 1.5.51V5h4v2zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6z"/></svg> Músicas da Lux
+          </button>
+        </div>
+        <div class="cover-dica">Música da Lux, do próprio cliente ou sem direito autoral? Use <strong>Enviar sem efeitos</strong> ou <strong>Músicas da Lux</strong>: vai do jeito que está, sem distorcer.</div>
         <input type="file" id="arqCover" accept="audio/*,.mp3,.wav,.m4a,.ogg" style="display:none" onchange="subirCover(this)"/>
+        <input type="file" id="arqSemEfeito" accept="audio/*,.mp3,.wav,.m4a,.ogg" style="display:none" onchange="enviarSemEfeitos(this)"/>
         <div class="cover-arquivo" id="coverArquivo" style="display:none">
           <span class="nome" id="coverNome">—</span>
           <button class="btn-campo lixo" onclick="limparCover()" title="Tirar este áudio"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button>
@@ -859,6 +897,38 @@
 
 </div>
 
+<!-- ═══════════════ MÚSICAS DA LUX (01/12/2026) ═══════════════
+     Biblioteca de músicas da própria Lux para fazer cover. O áudio vai
+     ORIGINAL pro gerador; a letra original vem de molde. -->
+<div class="modal-fundo" id="biblioModal" hidden onclick="if(event.target === this) fecharBiblioteca()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="biblioTitulo">
+    <div class="modal-topo">
+      <span class="titulo-secao" id="biblioTitulo">Músicas da Lux</span>
+      <button class="btn-campo" type="button" onclick="fecharBiblioteca()" title="Fechar" aria-label="Fechar"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="card-hint">Ouça, escolha e toque em <strong>Usar</strong>. A música vai do jeito que está: a melodia e o ritmo ficam, só a letra muda para a do cliente.</div>
+    <div class="busca-wrap" style="margin-bottom:0">
+      <span class="lupa"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+      <input type="text" id="buscaBiblio" placeholder="Procurar por estilo ou nome…" oninput="pintarBiblioteca()"/>
+    </div>
+    <div class="biblio-lista" id="biblioLista"></div>
+    <div class="trecho-erro" id="biblioErro" role="alert"></div>
+    <div class="biblio-admin" id="biblioAdmin" hidden>
+      <span class="titulo-secao solto">Pôr uma música na biblioteca</span>
+      <div class="linha-adm">
+        <input type="text" id="biblioNovoTitulo" maxlength="80" placeholder="Nome (ex.: Pagode romântico)"/>
+        <input type="text" id="biblioNovoEstilo" maxlength="1000" placeholder="Ritmo (opcional)"/>
+      </div>
+      <div class="linha-adm">
+        <button class="btn btn-ghost" id="btnBiblioAdd" type="button" onclick="document.getElementById('arqBiblio').click()">Escolher o MP3 e pôr</button>
+      </div>
+      <input type="file" id="arqBiblio" accept="audio/*,.mp3,.wav,.m4a" style="display:none" onchange="adicionarBiblioteca(this)"/>
+      <div class="custo-nota" style="text-align:left;margin-top:0">A letra é transcrita sozinha. Só o administrador vê esta parte (e o botão de tirar da lista).</div>
+    </div>
+    <audio id="biblioAudio" preload="none"></audio>
+  </div>
+</div>
+
 <!-- ═══════════════ TROCAR UM TRECHO (01/12/2026) ═══════════════
      Refaz só as linhas escolhidas; o resto da música fica igual.
      O atendente TOCA na linha (cada uma vem com o segundo em que é
@@ -937,6 +1007,9 @@ let geracoes       = [];       // cada clique em Criar música vira um bloco
 let coverObjectUrl = null;     // URL local do MP3 que está tocando no player
 let coverUploadUrl = '';       // preenchido quando o atendente sobe um MP3
 let coverDeTask    = null;     // {taskId, indice} quando o cover vem de uma música da lista
+let coverDeBiblioteca = null;  // {id, titulo} quando o cover vem das "Músicas da Lux" (01/12/2026)
+let coverModoAtual = '';       // 'direto' quando o áudio subiu pelo "Enviar sem efeitos"
+let souAdmin       = false;    // o /saldo diz; libera "Pôr na biblioteca" e o tirar da lista
 let buscaTimer     = null;
 
 // ── helpers ────────────────────────────────────────────────────
@@ -996,6 +1069,7 @@ async function carregarCusto(){
     const r = await window.__luxFetch(WORKER + '/saldo');
     const d = await r.json();
     if(!d.ok || !d.custoPorGeracao) return;
+    souAdmin = !!d.admin;
     $('notaCusto').innerHTML =
       'Cada criação gasta (' + reais(d.custoPorGeracao) +
       ') e devolve duas versões da mesma música.';
@@ -1358,6 +1432,8 @@ function trocarExtensao(nome){
 function limparCover(calado){
   coverUploadUrl = '';
   coverDeTask = null;
+  coverDeBiblioteca = null;
+  coverModoAtual = '';
   fecharPlayer();
   fecharEtapas();
   $('coverArquivo').style.display = 'none';
@@ -1744,12 +1820,13 @@ async function criarMusica(){
 
   // No cover o ritmo é opcional: quem manda no clima é a melodia do
   // áudio de origem. Só a música nova exige escolher o ritmo.
-  const ehCover = !!(coverUploadUrl || coverDeTask);
+  const ehCover = !!(coverUploadUrl || coverDeTask || coverDeBiblioteca);
   if(!ehCover && !estilo){ erro('Escolha o ritmo da música.'); return; }
 
   // 01/12/2026: dá pra criar várias seguidas — então um 2º clique sem querer
   // na MESMA música (mesma letra, ritmo e voz) pergunta antes de cobrar de novo.
-  const assinatura = [letra, estilo, vozEscolhida, coverUploadUrl, coverDeTask && coverDeTask.taskId].join('|');
+  const assinatura = [letra, estilo, vozEscolhida, coverUploadUrl, coverDeTask && coverDeTask.taskId,
+                      coverDeBiblioteca && coverDeBiblioteca.id].join('|');
   if(ultimoEnvio && ultimoEnvio.assinatura === assinatura && (Date.now() - ultimoEnvio.ts) < 120000 &&
      !confirm('Você acabou de criar esta mesma música (mesma letra, ritmo e voz).\n\nCriar de novo? Cada criação é cobrada.')){
     return;
@@ -1769,7 +1846,11 @@ async function criarMusica(){
     instrucoes: $('instrucoes').value.trim(),
     politica:   false
   };
-  if(coverUploadUrl) corpo.uploadUrl = coverUploadUrl;
+  if(coverUploadUrl){
+    corpo.uploadUrl = coverUploadUrl;
+    corpo.coverModo = (coverModoAtual === 'direto') ? 'direto' : 'efeitos';   // só registro
+  }
+  else if(coverDeBiblioteca) corpo.bibliotecaId = coverDeBiblioteca.id;   // o servidor manda o original
   else if(coverDeTask){ corpo.taskId = coverDeTask.taskId; corpo.indice = coverDeTask.indice; }
   else if(ajustesLetra) corpo.ajustes = ajustesLetra;   // só música nova (o cover tem ajustes fixos)
 
@@ -2186,6 +2267,7 @@ async function coverDesta(taskId, indice){
     contarLetra();
 
     coverUploadUrl = '';
+    coverDeBiblioteca = null; coverModoAtual = '';
     coverDeTask = { taskId, indice };
     limparCamposDoProjeto();
     // 01/12/2026 ("refazer mantendo a MESMA música"): a música é nossa, então
@@ -2441,7 +2523,7 @@ function telaAtual(){
     estilo:     $('estilo').value.trim(),
     genero:     vozEscolhida,
     politica:   false,
-    tipo:       (coverUploadUrl || coverDeTask) ? 'cover' : 'novo'
+    tipo:       (coverUploadUrl || coverDeTask || coverDeBiblioteca) ? 'cover' : 'novo'
   };
 }
 
@@ -2535,7 +2617,7 @@ async function continuarRascunho(id){
     }
 
     // o áudio do cover não volta: o arquivo era da sessão anterior
-    coverUploadUrl = ''; coverDeTask = null;
+    coverUploadUrl = ''; coverDeTask = null; coverDeBiblioteca = null; coverModoAtual = '';
     $('coverArquivo').style.display = 'none';
     fecharPlayer();
 
@@ -2649,6 +2731,11 @@ function pintarPedidos(itens, busca){
             ? '<button class="btn btn-ghost faixa-baixar" type="button" onclick="abrirTrecho(\'' + esc(p.taskId) + '\',' + v.indice + ')" ' +
               'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>'
             : '') +
+          // admin: põe esta versão nas "Músicas da Lux" (01/12/2026)
+          (souAdmin
+            ? '<button class="btn btn-ghost faixa-baixar btn-biblio-versao" type="button" onclick="bibliotecaDaVersao(\'' + esc(p.taskId) + '\',' + v.indice + ', this)" ' +
+              'title="Pôr esta versão na biblioteca Músicas da Lux">+ Músicas da Lux</button>'
+            : '') +
         '</div>';
       }).join('');
     }else{
@@ -2717,7 +2804,7 @@ async function editarPedido(taskId){
 
     // mostra as músicas daquele pedido no TOPO da coluna da direita
     // (01/12/2026: as outras músicas da sessão continuam lá embaixo)
-    coverUploadUrl = ''; coverDeTask = null;
+    coverUploadUrl = ''; coverDeTask = null; coverDeBiblioteca = null; coverModoAtual = '';
     $('coverArquivo').style.display = 'none';
     fecharPlayer();
     mostrarNoTopo(taskId, d);
@@ -2732,6 +2819,236 @@ async function editarPedido(taskId){
     erro('Falha ao abrir o pedido: ' + e.message);
   }
 }
+
+// ── ENVIAR SEM EFEITOS (01/12/2026) ────────────────────────────
+// Música do próprio cliente, da Lux ou sem direito autoral: o arquivo vai
+// do jeito que está (uma chamada só: guarda no gerador + lê a letra).
+async function enviarSemEfeitos(input){
+  const arq = input.files && input.files[0];
+  if(!arq) return;
+  if(arq.size > 25 * 1024 * 1024){
+    erro('O arquivo passou de 25 MB. Corte a música antes, na aba Corte.');
+    input.value = ''; return;
+  }
+  const btn = $('btnSemEfeito');
+  const antes = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Preparando...';
+  limparAvisos();
+  limparCover(true);
+  try{
+    const r = await window.__luxFetch(WORKER + '/transcrever?nome=' + encodeURIComponent(arq.name), {
+      method:'POST', headers:{ 'Content-Type': arq.type || 'audio/mpeg' }, body: arq
+    });
+    const d = await r.json();
+    if(!d.ok || !d.uploadUrl) throw new Error(d.error || 'Não consegui guardar esse áudio.');
+
+    limparCamposDoProjeto();   // briefing, instruções e ritmo eram de outra música
+    rascunhoAtual = null;      // é outro projeto
+    if(d.titulo) $('titulo').value = String(d.titulo).slice(0, 80);
+    $('letra').value = d.letra || '';
+    contarLetra();
+    coverUploadUrl = d.uploadUrl;
+    coverModoAtual = 'direto';
+    $('coverNome').textContent = arq.name + ' · sem efeitos';
+    $('coverArquivo').style.display = 'flex';
+    if(coverObjectUrl) URL.revokeObjectURL(coverObjectUrl);
+    coverObjectUrl = URL.createObjectURL(arq);
+    montarPlayer(coverObjectUrl);
+    sucesso((d.letra
+      ? 'Música enviada do jeito que está, com a letra transcrita. Troque a letra pela do cliente e clique em Criar música — a melodia é mantida.'
+      : 'Música enviada do jeito que está. Escreva a letra abaixo e clique em Criar música.'), 10000);
+    $('letra').scrollIntoView({ behavior:'smooth', block:'center' });
+  }catch(e){
+    coverUploadUrl = ''; coverModoAtual = '';
+    erro('Não consegui enviar a música: ' + e.message);
+  }finally{
+    btn.disabled = false;
+    btn.innerHTML = antes;
+    input.value = '';
+  }
+}
+
+// ── MÚSICAS DA LUX — a biblioteca (01/12/2026) ─────────────────
+let biblioteca = [];
+let biblioTocando = null;
+
+async function abrirBiblioteca(){
+  $('biblioErro').textContent = '';
+  $('buscaBiblio').value = '';
+  $('biblioModal').hidden = false;
+  document.body.classList.add('com-modal');
+  $('biblioLista').innerHTML = '<div class="aviso-linha"><span class="spin"></span>Carregando as músicas…</div>';
+  await carregarBiblioteca();
+  $('buscaBiblio').focus();
+}
+
+async function carregarBiblioteca(){
+  try{
+    const r = await window.__luxFetch(WORKER + '/biblioteca');
+    const d = await r.json();
+    if(!d.ok){ $('biblioLista').innerHTML = '<div class="aviso-linha erro">' + esc(d.error || 'Não consegui abrir a biblioteca.') + '</div>'; return; }
+    biblioteca = d.itens || [];
+    if(d.admin) souAdmin = true;
+    $('biblioAdmin').hidden = !souAdmin;
+    pintarBiblioteca();
+  }catch(e){
+    $('biblioLista').innerHTML = '<div class="aviso-linha erro">Falha ao falar com o servidor: ' + esc(e.message) + '</div>';
+  }
+}
+
+function pintarBiblioteca(){
+  const q = $('buscaBiblio').value.trim().toLowerCase();
+  const itens = biblioteca.filter(b => !q || (b.titulo + ' ' + b.estilo).toLowerCase().includes(q));
+  if(!itens.length){
+    $('biblioLista').innerHTML = '<div class="aviso-linha">' + (biblioteca.length ? 'Nenhuma música com esse nome.' : 'A biblioteca ainda está vazia.') + '</div>';
+    return;
+  }
+  $('biblioLista').innerHTML = itens.map(b => {
+    const tocando = biblioTocando === b.id && !$('biblioAudio').paused;
+    return '<div class="biblio-item">' +
+      (b.link ? '<button class="biblio-play" type="button" aria-label="Ouvir ' + esc(b.titulo) + '" onclick="tocarBiblio(\'' + esc(b.id) + '\')">' +
+                (tocando ? IC.pausa : IC.play) + '</button>' : '') +
+      '<div class="biblio-info"><div class="biblio-nome">' + esc(b.titulo) + '</div>' +
+        '<div class="biblio-meta">' + (b.duracao ? mmss(b.duracao) + ' · ' : '') + esc(b.estilo || '') + '</div></div>' +
+      '<button class="btn btn-gold biblio-usar" type="button" onclick="usarBiblioteca(\'' + esc(b.id) + '\', this)">Usar</button>' +
+      (souAdmin ? '<button class="btn-campo lixo" type="button" title="Tirar da biblioteca" aria-label="Tirar ' + esc(b.titulo) + ' da biblioteca" ' +
+                  'onclick="removerBiblioteca(\'' + esc(b.id) + '\', this)">' + IC.lixo + '</button>' : '') +
+    '</div>';
+  }).join('');
+}
+
+function tocarBiblio(id){
+  const a = $('biblioAudio');
+  const b = biblioteca.find(x => x.id === id);
+  if(!b || !b.link) return;
+  if(biblioTocando === id && !a.paused){ a.pause(); pintarBiblioteca(); return; }
+  document.querySelectorAll('audio').forEach(x => { if(x !== a) x.pause(); });
+  if(biblioTocando !== id){ a.src = WORKER + b.link; biblioTocando = id; }
+  a.play().catch(() => {});
+  a.onplay = a.onpause = a.onended = pintarBiblioteca;
+  pintarBiblioteca();
+}
+
+function fecharBiblioteca(){
+  const a = $('biblioAudio');
+  if(a) a.pause();
+  $('biblioModal').hidden = true;
+  if($('trechoModal').hidden) document.body.classList.remove('com-modal');
+}
+
+async function usarBiblioteca(id, botao){
+  const antes = botao.innerHTML;
+  botao.disabled = true;
+  botao.innerHTML = '<span class="spin"></span>';
+  $('biblioErro').textContent = '';
+  try{
+    const r = await window.__luxFetch(WORKER + '/biblioteca/usar', { method:'POST', body: JSON.stringify({ id }) });
+    const d = await r.json();
+    if(!d.ok){ $('biblioErro').textContent = d.error || 'Não consegui abrir essa música.'; return; }
+
+    limparCover(true);
+    limparCamposDoProjeto();
+    rascunhoAtual = null;      // é outro projeto
+    coverDeBiblioteca = { id: d.id, titulo: d.titulo };
+    $('letra').value  = d.letra || '';
+    $('titulo').value = ('Cover - ' + (d.titulo || 'Música da Lux')).slice(0, 80);
+    contarLetra();
+    // o ritmo da música da Lux volta preenchido: é o que mantém o arranjo
+    if(d.estilo){
+      $('estilo').value = d.estilo;
+      const par = RITMOS.find(([, prompt]) => prompt === d.estilo);
+      const chip = par && document.querySelector('.chip[data-r="' + par[0] + '"]');
+      if(chip) chip.classList.add('on');
+    }
+    $('coverNome').textContent = 'Música da Lux: ' + (d.titulo || '');
+    $('coverArquivo').style.display = 'flex';
+    if(d.link) montarPlayer(WORKER + d.link, d.duracao);
+
+    fecharBiblioteca();
+    trocarAba('criar');
+    sucesso('"' + (d.titulo || 'Música') + '" carregada, com a letra original de molde. Troque pela letra do cliente ' +
+            '(mais ou menos o mesmo tamanho de linhas) e clique em Criar música — a melodia e o ritmo ficam.', 12000);
+    $('letra').scrollIntoView({ behavior:'smooth', block:'center' });
+  }catch(e){
+    $('biblioErro').textContent = 'Falha ao falar com o servidor: ' + e.message;
+  }finally{
+    botao.disabled = false;
+    botao.innerHTML = antes;
+  }
+}
+
+// ── só admin ──
+async function adicionarBiblioteca(input){
+  const arq = input.files && input.files[0];
+  if(!arq) return;
+  const titulo = $('biblioNovoTitulo').value.replace(/\s+/g, ' ').trim();
+  if(!titulo){ $('biblioErro').textContent = 'Escreva o nome da música antes de escolher o arquivo.'; input.value = ''; $('biblioNovoTitulo').focus(); return; }
+  if(arq.size > 25 * 1024 * 1024){ $('biblioErro').textContent = 'O arquivo passou de 25 MB.'; input.value = ''; return; }
+  const btn = $('btnBiblioAdd');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Guardando e lendo a letra...';
+  $('biblioErro').textContent = '';
+  try{
+    // a duração sai do próprio navegador (sem baixar nada de novo)
+    const duracao = await new Promise(res => {
+      const a = new Audio(); a.preload = 'metadata';
+      a.onloadedmetadata = () => res(Math.round(a.duration) || 0); a.onerror = () => res(0);
+      a.src = URL.createObjectURL(arq);
+    });
+    const q = 'titulo=' + encodeURIComponent(titulo) + '&estilo=' + encodeURIComponent($('biblioNovoEstilo').value.trim()) + '&duracao=' + duracao;
+    const r = await window.__luxFetch(WORKER + '/biblioteca/adicionar?' + q, {
+      method:'POST', headers:{ 'Content-Type': arq.type || 'audio/mpeg' }, body: arq
+    });
+    const d = await r.json();
+    if(!d.ok){ $('biblioErro').textContent = d.error || 'Não consegui pôr essa música.'; return; }
+    $('biblioNovoTitulo').value = ''; $('biblioNovoEstilo').value = '';
+    await carregarBiblioteca();
+  }catch(e){
+    $('biblioErro').textContent = 'Falha ao falar com o servidor: ' + e.message;
+  }finally{
+    btn.disabled = false; btn.textContent = 'Escolher o MP3 e pôr'; input.value = '';
+  }
+}
+
+async function removerBiblioteca(id, botao){
+  const b = biblioteca.find(x => x.id === id);
+  if(!confirm('Tirar "' + (b ? b.titulo : 'esta música') + '" da biblioteca?\n\nOs atendentes deixam de ver. Os covers já feitos não mudam.')) return;
+  botao.disabled = true;
+  try{
+    const r = await window.__luxFetch(WORKER + '/biblioteca/remover', { method:'POST', body: JSON.stringify({ id }) });
+    const d = await r.json();
+    if(!d.ok){ $('biblioErro').textContent = d.error || 'Não consegui tirar.'; botao.disabled = false; return; }
+    if(biblioTocando === id){ $('biblioAudio').pause(); biblioTocando = null; }
+    await carregarBiblioteca();
+  }catch(e){ $('biblioErro').textContent = 'Falha ao falar com o servidor: ' + e.message; botao.disabled = false; }
+}
+
+// Admin: põe uma versão criada aqui na biblioteca (aba Finalizado)
+async function bibliotecaDaVersao(taskId, indice, botao){
+  const card = botao.closest('.pedido');
+  const atual = card && card.querySelector('.nome-txt') ? card.querySelector('.nome-txt').textContent : '';
+  const nome = prompt('Nome desta música na biblioteca "Músicas da Lux":', atual);
+  if(nome === null) return;
+  if(!nome.trim()){ erro('Dê um nome para a música.'); return; }
+  const antes = botao.innerHTML;
+  botao.disabled = true;
+  botao.innerHTML = '<span class="spin"></span>';
+  try{
+    const r = await window.__luxFetch(WORKER + '/biblioteca/daVersao', { method:'POST', body: JSON.stringify({ taskId, indice, titulo: nome.trim() }) });
+    const d = await r.json();
+    if(!d.ok){ erro(d.error || 'Não consegui pôr na biblioteca.'); return; }
+    sucesso('"' + nome.trim() + '" agora está nas Músicas da Lux.', 4000);
+  }catch(e){
+    erro('Falha ao falar com o servidor: ' + e.message);
+  }finally{
+    botao.disabled = false; botao.innerHTML = antes;
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('biblioModal').hidden) fecharBiblioteca();
+});
 
 // ── LIXEIRA da aba Finalizado (01/12/2026) ─────────────────────
 // Só tira da lista: a música já foi criada, então o valor cobrado não
