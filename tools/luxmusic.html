@@ -56,7 +56,7 @@
     display:flex;flex-direction:column;align-items:center;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{width:100%;max-width:1180px}
+  .wrap{width:100%;max-width:1560px}
 
   /* ── CABEÇALHO ── */
   header{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
@@ -82,7 +82,9 @@
   .aba.fav.on{background:rgba(0,173,90,.15);color:var(--verde-fav)}
 
   /* ── LAYOUT ── */
-  .layout{display:grid;grid-template-columns:1fr 400px;gap:14px;align-items:start}
+  /* 01/12/2026 (Thiago): o formulário com ~1,5× a largura do da referência
+     (≈39%) e o resto para as músicas — antes era o contrário (músicas em 400px) */
+  .layout{display:grid;grid-template-columns:minmax(340px,39%) minmax(0,1fr);gap:16px;align-items:start}
 
   .card{
     background:var(--card);border:none;
@@ -610,11 +612,101 @@
   .btn-mover{background:none;border:none;color:var(--txt3);font-family:var(--font);font-size:11.5px;cursor:pointer;padding:4px 6px;border-radius:8px;white-space:nowrap}
   .btn-mover:hover{color:var(--txt);background:var(--sup)}
 
+  /* ══ 01/12/2026 — PÍLULAS "+ Cover / + Prévia" e CARTÕES DE MÚSICA ══
+     (organização inspirada na referência: barra de pílulas que abre, e
+     cada versão numa linha fina com capa, nome, selo, ritmo e ações) */
+  .pilulas-topo{
+    display:grid;grid-template-columns:1fr 1fr;background:var(--card);
+    border-radius:var(--pill);padding:4px;margin-bottom:12px;
+  }
+  .pilula-topo{
+    background:transparent;border:none;border-radius:var(--pill);padding:11px 10px;
+    font-family:var(--font);font-size:14.5px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:background .13s;
+  }
+  .pilula-topo .ic-sv{width:15px;height:15px}
+  .pilula-topo:hover{background:var(--sup)}
+  .pilula-topo[aria-expanded="true"]{background:var(--sup)}
+  .pil-cover{color:var(--cta-b)}
+  .pil-previa{color:var(--azul-previa-claro)}
+  .painel-topo[hidden]{display:none}
+  .painel-topo{margin-bottom:12px}
+
+  .geracao{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .geracao + .geracao{border-top:none;padding-top:0}
+  .musica{
+    display:flex;align-items:center;gap:14px;background:var(--card);
+    border-radius:var(--r-card);padding:10px 12px 10px 10px;transition:background .15s;
+  }
+  .musica.player{                       /* o cartão é o próprio player (play na capa, linha embaixo) */
+    display:flex;align-items:center;gap:14px;margin-top:0;background:var(--card);
+    border-radius:var(--r-card);padding:10px 12px 10px 10px;
+  }
+  .musica:hover,.musica.tocando{background:#1E1F23}
+  .musica-capa{
+    position:relative;width:84px;height:84px;flex-shrink:0;border-radius:12px;overflow:hidden;
+    background:linear-gradient(135deg,var(--c1,#2A2B30),var(--c2,#3A3B41));display:grid;place-items:center;
+  }
+  .musica-capa > .ic-sv{width:26px;height:26px;fill:rgba(255,255,255,.32)}
+  .musica-capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .musica-capa .eq{position:absolute;left:12px;right:12px;bottom:12px;height:46%;margin:0}
+  .musica.gerando .eq i{background:rgba(255,255,255,.28);animation:eqPulse 1.1s ease-in-out infinite}
+  .musica.retentando .eq i{background:rgba(224,168,60,.45);animation:eqPulse 1.6s ease-in-out infinite}
+  .musica.falhou .musica-capa{filter:grayscale(1) brightness(.6)}
+  .musica.player .pp{
+    position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;
+    width:38px;height:38px;background:rgba(0,0,0,.5);color:#fff;
+  }
+  .musica.player .pp:hover{transform:translate(-50%,-50%) scale(1.07)}
+  .musica.player .pp .ic-sv{fill:#fff;width:17px;height:17px}
+  .musica.player .pp .spin{border-color:rgba(255,255,255,.3);border-top-color:#fff}
+  .musica-dur{
+    position:absolute;right:5px;bottom:5px;z-index:1;font-size:11px;font-weight:600;color:#fff;
+    background:rgba(0,0,0,.62);border-radius:6px;padding:1px 5px;font-variant-numeric:tabular-nums;
+  }
+  .musica-corpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .musica-topo{display:flex;align-items:center;gap:8px;min-width:0}
+  .musica-nome{
+    font-size:14.5px;font-weight:600;color:var(--txt);min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .musica-selo{font-size:10.5px;font-weight:600;color:var(--txt2);flex-shrink:0}
+  .musica-selo.cover{color:var(--cta-b)}
+  .musica-selo.trecho{color:var(--azul-previa-claro)}
+  .musica-versao{font-size:11.5px;color:var(--txt3);flex-shrink:0}
+  .musica-topo .btn-lapis{margin-left:0;flex-shrink:0}
+  .musica-hora{margin-left:auto;font-size:11.5px;color:var(--txt3);flex-shrink:0;padding-left:6px}
+  .musica-ritmo,.musica-estado{
+    font-size:12.5px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .musica.falhou .musica-estado{color:var(--red);white-space:normal}
+  .musica.retentando .musica-estado{color:#E0A83C;white-space:normal}
+  .musica-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:5px}
+  .musica-acoes .btn{padding:6px 12px;min-height:30px;font-size:12.5px;border-radius:var(--pill);gap:6px;text-decoration:none}
+  .musica-acoes .btn .ic-sv{width:14px;height:14px}
+  .musica-acoes .joinha{width:30px;height:30px;border-radius:50%}
+  .musica-acoes .joinha svg{width:15px;height:15px}
+  .musica-linha{display:flex;align-items:center;gap:10px;margin-top:6px;max-width:520px}
+  .musica .trilha{height:3px}
+  .musica .bolinha{width:9px;height:9px}
+  .musica .tempo{font-size:11.5px}
+  /* Finalizado / Favoritos: o pedido vira um grupo leve (data, valor, ações) com os cartões dentro */
+  .pedido.grupo{background:transparent;padding:0;margin-bottom:16px}
+  .pedido.grupo .pedido-topo{padding:0 4px 7px;gap:10px}
+  .pedido.grupo .pedido-info{min-width:150px}
+  .pedido.grupo .pedido-versoes{display:flex;flex-direction:column;gap:8px;margin-top:0}
+  .pedido.grupo .pedido-valor{font-size:12.5px}
+
   /* ── MOBILE ── */
   @media (max-width:900px){
+    .musica-capa{width:64px;height:64px;border-radius:10px}
+    .musica,.musica.player{gap:11px;align-items:flex-start}
+    .musica-hora{display:none}
+    .musica-acoes .btn{padding:6px 10px}
     .modal-fundo{align-items:flex-end;padding:0}
     .modal{border-radius:var(--r-card) var(--r-card) 0 0;max-height:92vh;padding:16px 14px 22px}
-    .layout{grid-template-columns:1fr}
+    /* minmax(0,…): sem isso o ritmo numa linha só (nowrap) alargava a coluna e cortava a tela */
+    .layout{grid-template-columns:minmax(0,1fr)}
     header{gap:11px}
     h1{font-size:18px}
     body{padding:16px 11px 50px}
@@ -658,10 +750,18 @@
 
     <div>
 
-      <!-- COVER e PRÉVIA lado a lado (26/09/2026) -->
-      <div class="linha-topo">
-      <!-- COVER — antes do briefing, como pedido -->
-      <div class="card cover-box">
+      <!-- 01/12/2026 (Thiago): "+ Cover" e "+ Prévia" viraram PÍLULAS que abrem
+           (como a barra de pílulas da referência). Os dois quadros lado a lado
+           ocupavam a coluna inteira; assim ela pode ser mais estreita e as músicas
+           ganham espaço. Tudo que existia continua aqui dentro, com os mesmos ids. -->
+      <div class="pilulas-topo" role="group" aria-label="Começar de uma música pronta">
+        <button class="pilula-topo pil-cover" id="btnPainelCover" type="button" aria-expanded="false" aria-controls="painelCover" onclick="alternarPainel('cover')">+ Cover</button>
+        <button class="pilula-topo pil-previa" id="btnPainelPrevia" type="button" aria-expanded="false" aria-controls="painelPrevia" onclick="alternarPainel('previa')">+ Prévia</button>
+      </div>
+
+      <!-- COVER — abre pela pílula; abre SOZINHO quando um áudio de cover entra
+           (botão Cover de uma versão, Músicas da Lux, Editar…) -->
+      <div class="card cover-box painel-topo" id="painelCover" hidden>
         <div class="card-head"><span class="titulo-secao">Cover de música</span></div>
         <!-- 01/12/2026 (Thiago): três origens. "Enviar sem filtro" e "Músicas da Lux"
              mandam o áudio ORIGINAL pro gerador — para música da casa, do próprio
@@ -718,9 +818,9 @@
         </div>
       </div>
 
-        <!-- PRÉVIA DE MÚSICA FEITA FORA (26/09/2026): música do Suno ou de
-             qualquer lugar -> prévia com a voz da Lux, montada aqui mesmo -->
-        <div class="card previa-box">
+      <!-- PRÉVIA DE MÚSICA FEITA FORA (26/09/2026): música de qualquer lugar ->
+           prévia com a voz da Lux, montada aqui mesmo -->
+      <div class="card previa-box painel-topo" id="painelPrevia" hidden>
           <div class="card-head"><span class="titulo-secao">Prévia de música</span></div>
           <button class="btn btn-ghost" id="btnEscolherPrevia" onclick="document.getElementById('arqPrevia').click()">
             <span class="ic-sv-wrap"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span> Enviar música
@@ -733,7 +833,6 @@
           <button class="btn btn-previa btn-gerar-previa" id="btnGerarPrevia" style="display:none" onclick="gerarPreviaDoArquivo()">
             <svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9z"/></svg> Gerar prévia
           </button>
-        </div>
       </div>
 
       <!-- 1. BRIEFING -->
@@ -2055,6 +2154,101 @@ function blocoDaGeracao(g){
   return '<div class="geracao" id="ger-' + esc(g.taskId) + '">' + conteudoDaGeracao(g) + '</div>';
 }
 
+// ── CARTÃO DE MÚSICA (01/12/2026) ─────────────────────────────
+// Uma linha fina por versão, como na referência: capa com o play por
+// cima e a duração no canto; nome + selo (MÚSICA / COVER / TRECHO NOVO)
+// + versão; o ritmo; as ações em pílulas pequenas; e a linha do tempo
+// fininha embaixo. O cartão inteiro É o player (classe "player"): o
+// mesmo código de sempre acha o play, a trilha e o tempo aqui dentro.
+// A capa vem do servidor (/capa/…); sem ela, fica o desenho de reserva.
+const CORES_CAPA = [
+  ['#3b2a12','#c9932f'], ['#1f2a5a','#7a4ac9'], ['#173a2a','#4fae6f'], ['#4a1a2c','#d76a7f'],
+  ['#18324f','#2f8fd6'], ['#33204f','#9b51e0'], ['#3a2a14','#e0b24a'], ['#26262c','#7d7d88']
+];
+function corDaCapa(chave){
+  let h = 0;
+  for(const c of String(chave)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return CORES_CAPA[h % CORES_CAPA.length];
+}
+// a onda "nascendo" dentro da capa: poucas barras, que é um quadrado pequeno
+function barrasCapa(versao){
+  let html = '';
+  for(let n = 0; n < 9; n++){
+    const alt = Math.round(35 + Math.abs(Math.sin((n / 9) * Math.PI * 2 + versao * 1.7)) * 60);
+    html += '<i style="--h:' + alt + '%;animation-delay:' + (n * 0.09).toFixed(2) + 's"></i>';
+  }
+  return html;
+}
+function linkDaCapa(link){ return link ? String(link).replace('/baixar/', '/capa/').replace(/&dl=1$/, '') : ''; }
+
+// o = { chave, estado ('pronta'|'gerando'|'falhou'|'retentando'), textoEstado, link, duracao,
+//       titulo, tipo, indice, ritmo, hora, acoes (html), taskId (liga o lápis do nome) }
+function cartaoMusica(o){
+  const [c1, c2] = corDaCapa(o.chave);
+  const pronta = o.estado === 'pronta' && o.link;
+  const tipo = o.tipo === 'cover' ? 'cover' : o.tipo === 'trecho' ? 'trecho' : 'musica';
+  const selo = tipo === 'cover' ? 'COVER' : tipo === 'trecho' ? 'TRECHO NOVO' : 'MÚSICA';
+  const topo =
+    '<div class="musica-topo">' +
+      '<span class="musica-nome"><span class="nome-txt"' + (o.taskId ? ' data-task="' + esc(o.taskId) + '"' : '') + '>' +
+        esc(o.titulo || 'Música') + '</span></span>' +
+      '<span class="musica-selo ' + tipo + '">' + selo + '</span>' +
+      (o.indice != null ? '<span class="musica-versao">Versão ' + String.fromCharCode(65 + o.indice) + '</span>' : '') +
+      (o.taskId ? '<button class="btn-lapis" type="button" title="Mudar o nome" aria-label="Mudar o nome da música" ' +
+                  'onclick="renomearPedido(\'' + esc(o.taskId) + '\', this)">' + IC.lapis + '</button>' : '') +
+      (o.hora ? '<span class="musica-hora">' + esc(o.hora) + '</span>' : '') +
+    '</div>';
+  const estiloCapa = ' style="--c1:' + c1 + ';--c2:' + c2 + '"';
+
+  if(!pronta){
+    const animada = (o.estado === 'gerando' || o.estado === 'retentando');
+    return '<div class="musica ' + esc(o.estado) + '">' +
+      '<div class="musica-capa"' + estiloCapa + '>' +
+        (animada ? '<div class="eq">' + barrasCapa(o.indice || 0) + '</div>' : IC.nota) +
+      '</div>' +
+      '<div class="musica-corpo">' + topo + '<div class="musica-estado">' + esc(o.textoEstado || '') + '</div></div>' +
+    '</div>';
+  }
+
+  const d = Number(o.duracao) || 0;
+  return '<div class="musica pronta player"' + (d ? ' data-dur="' + d + '"' : '') + '>' +
+    '<div class="musica-capa"' + estiloCapa + '>' + IC.nota +
+      '<img src="' + esc(linkDaCapa(o.link)) + '" alt="" loading="lazy" onerror="this.remove()">' +
+      '<button class="pp" type="button" title="Tocar / pausar" aria-label="Tocar ou pausar">' + IC.play + '</button>' +
+      (d ? '<span class="musica-dur">' + mmss(d) + '</span>' : '') +
+    '</div>' +
+    '<div class="musica-corpo">' + topo +
+      '<div class="musica-ritmo">' + esc(o.ritmo || '') + '</div>' +
+      '<div class="musica-acoes">' + (o.acoes || '') + '</div>' +
+      '<div class="musica-linha"><div class="trilha"><div class="cheio"></div><div class="bolinha"></div></div>' +
+        '<span class="tempo">0:00 / ' + mmss(d) + '</span></div>' +
+    '</div>' +
+    '<audio preload="' + (d ? 'none' : 'metadata') + '" src="' + esc(o.link) + '"></audio>' +
+  '</div>';
+}
+
+// As pílulas de ação de uma versão (as mesmas de sempre, menores)
+function acoesDaVersao(taskId, i, link, titulo, extras){
+  const chave = taskId + '|' + i;
+  const e = extras || {};
+  return htmlJoinha(taskId, i) +
+    (e.cortar === false ? '' :
+      '<button class="btn btn-ghost" type="button" onclick="cortar(\'' + esc(chave) + '\')">' + IC.tesoura + ' Cortar</button>') +
+    (e.cover === false ? '' :
+      '<button class="btn btn-ghost" type="button" onclick="coverDesta(\'' + esc(taskId) + '\',' + i + ')" ' +
+        'title="Refaz a música inteira com a MESMA melodia e o mesmo ritmo — você muda a letra antes">' + IC.mic + ' Cover</button>') +
+    (e.trecho === false ? '' :
+      '<button class="btn btn-ghost btn-trecho" type="button" onclick="abrirTrecho(\'' + esc(taskId) + '\',' + i + ')" ' +
+        'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>') +
+    '<a class="btn btn-gold btn-mp3" href="' + esc(link + '&dl=1') + '">MP3</a>' +
+    botaoWav(link, titulo) +
+    botaoPrevia(link, titulo) +
+    (e.biblioteca
+      ? '<button class="btn btn-ghost btn-biblio-versao" type="button" onclick="bibliotecaDaVersao(\'' + esc(taskId) + '\',' + i + ', this)" ' +
+        'title="Pôr esta versão na biblioteca Músicas da Lux">+ Músicas da Lux</button>'
+      : '');
+}
+
 function conteudoDaGeracao(g){
   const d = g.dados;
   const musicas = (d && d.musicas && d.musicas.length)
@@ -2065,67 +2259,30 @@ function conteudoDaGeracao(g){
   const titulo  = (d && d.titulo) || g.titulo || 'Música';
   const decorrido = emAndamento(g) ? Math.round((Date.now() - g.inicio)/1000) : 0;
 
-  const versoes = musicas.map((m, i) => {
-    const nome = 'Versão ' + String.fromCharCode(65 + i);
+  return musicas.map((m, i) => {
     const chave = g.taskId + '|' + i;
-    let classe, estado, corpo;
+    const base = { chave, titulo, tipo: d && d.tipo, indice: i, ritmo: d && d.estilo, hora: g.hora || '' };
 
     if(d && d.estado === 'RETENTANDO'){
       // a ferramenta assumiu a repetição: o atendente não faz nada
-      classe='retentando';
-      estado = 'o gerador falhou — tentando de novo ' + contagem(d) +
-               ' (' + ((d.tentativas || 0) + 1) + ' de ' + (d.maxTentativas || 3) + ')';
-      corpo='';
-    }else if(m.falhou){
+      return cartaoMusica({ ...base, estado: 'retentando',
+        textoEstado: 'o gerador falhou — tentando de novo ' + contagem(d) +
+                     ' (' + ((d.tentativas || 0) + 1) + ' de ' + (d.maxTentativas || 3) + ')' });
+    }
+    if(m.falhou){
       // o servidor já manda o motivo traduzido e sem citar a origem
-      classe='falhou'; estado = m.erro || 'não deu certo'; corpo='';
-    }else if(m.pronta){
-      classe='pronta';
-      estado = m.duracao ? (m.duracao + ' segundos') : 'pronta para baixar';
+      return cartaoMusica({ ...base, estado: 'falhou', textoEstado: m.erro || 'não deu certo' });
+    }
+    if(m.pronta){
       const link = WORKER + m.link;
       cortaveis[chave] = { url: link, nome: arquivo };
       linksDasVersoes[chave] = link;
-      corpo =
-        htmlPlayer(link, m.duracao) +
-        '<div class="versao-acoes">' +
-          htmlJoinha(g.taskId, i) +
-          '<button class="btn btn-ghost" onclick="cortar(\'' + esc(chave) + '\')">' + IC.tesoura + ' Cortar</button>' +
-          '<button class="btn btn-ghost" onclick="coverDesta(\'' + esc(g.taskId) + '\',' + i + ')" ' +
-            'title="Refaz a música inteira com a MESMA melodia e o mesmo ritmo — você muda a letra antes">' + IC.mic + ' Cover</button>' +
-          '<button class="btn btn-ghost btn-trecho" onclick="abrirTrecho(\'' + esc(g.taskId) + '\',' + i + ')" ' +
-            'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>' +
-          '<a class="btn btn-gold btn-mp3" style="text-align:center;text-decoration:none;padding:11px 6px" href="' +
-             esc(link + '&dl=1') + '">MP3</a>' +
-          botaoWav(link, titulo) +
-          botaoPrevia(link, titulo) +
-        '</div>';
-    }else{
-      classe='gerando';
-      estado = decorrido ? ('gerando há ' + decorrido + 's · leva 1 a 2 min') : 'na fila';
-      corpo='';
+      return cartaoMusica({ ...base, estado: 'pronta', link, duracao: m.duracao, taskId: g.taskId,
+        acoes: acoesDaVersao(g.taskId, i, link, titulo) });
     }
-
-    return '' +
-      '<div class="versao ' + classe + '">' +
-        '<div class="versao-head">' +
-          '<div class="versao-letra">' + String.fromCharCode(65 + i) + '</div>' +
-          '<div>' +
-            '<div class="versao-nome">' + esc(nome) + '</div>' +
-            '<div class="versao-estado">' + esc(estado) + '</div>' +
-          '</div>' +
-        '</div>' +
-        '<div class="eq">' + barrasEq(i) + '</div>' +
-        corpo +
-      '</div>';
+    return cartaoMusica({ ...base, estado: 'gerando',
+      textoEstado: decorrido ? ('gerando há ' + decorrido + 's · leva 1 a 2 min') : 'na fila' });
   }).join('');
-
-  return '' +
-    '<div class="geracao-head">' +
-      '<span class="geracao-nome">' + esc(titulo) +
-        ((d && d.tipo === 'trecho') ? '<span class="selo-cover">TRECHO NOVO</span>' : '') + '</span>' +
-      '<span class="geracao-hora">' + esc(g.hora || '') + '</span>' +
-    '</div>' +
-    versoes;
 }
 
 // "em 4:32" / "agora" — o servidor manda os segundos que faltam e a
@@ -2184,8 +2341,9 @@ function pintarPlayer(a){
 // estado: 'tocando' | 'carregando' | 'parado'
 function marcarPlayer(a, estado){
   // a onda dourada acompanha o som: só mexe quando está tocando de
-  // verdade (o mesmo 'tocando' que faz o botão virar pausa)
-  const v = a.closest('.versao');
+  // verdade (o mesmo 'tocando' que faz o botão virar pausa).
+  // 01/12/2026: o cartão de música (.musica) também acende.
+  const v = a.closest('.versao, .musica');
   if(v) v.classList.toggle('tocando', estado === 'tocando');
 
   const p = a.closest('.player'); if(!p) return;
@@ -2499,31 +2657,21 @@ function pintarFavoritos(itens, busca){
     return;
   }
 
-  // mesma cara da aba Finalizado, com os mesmos recursos
+  // mesma cara da aba Finalizado (01/12/2026: grupo leve + cartão com capa),
+  // com os mesmos recursos de antes: joinha, Cortar, MP3, WAV e Prévia
   alvo.innerHTML = itens.map(p => {
     const link = WORKER + p.link;
-    return '<div class="pedido">' +
+    return '<div class="pedido grupo">' +
       '<div class="pedido-topo">' +
-        '<div class="pedido-info">' +
-          '<div class="pedido-nome">' + esc(p.titulo) +
-            (p.tipo === 'cover' ? '<span class="selo-cover">COVER</span>' : '') +
-            '<span class="selo-versao">VERSÃO ' + String.fromCharCode(65 + p.indice) + '</span>' +
-          '</div>' +
-          '<div class="pedido-meta">guardada em ' + esc(p.dia) + ' às ' + esc(p.hora) + '</div>' +
-        '</div>' +
+        '<div class="pedido-info"><div class="pedido-meta">guardada em ' + esc(p.dia) + ' às ' + esc(p.hora) + '</div></div>' +
         '<div class="pedido-acoes">' +
           '<button class="btn btn-ghost" onclick="editarPedido(\'' + esc(p.taskId) + '\')">Editar</button>' +
         '</div>' +
       '</div>' +
       '<div class="pedido-versoes">' +
-        '<div class="faixa">' +
-          htmlJoinha(p.taskId, p.indice) +
-          htmlPlayer(link, p.duracao) +
-          '<button class="btn btn-ghost faixa-baixar" onclick="cortar(\'' + esc(p.taskId + '|' + p.indice) + '\')">' + IC.tesoura + ' Cortar</button>' +
-          '<a class="btn btn-gold faixa-baixar" href="' + esc(link + '&dl=1') + '">MP3</a>' +
-          botaoWav(link, p.titulo) +
-          botaoPrevia(link, p.titulo, 'faixa-baixar') +
-        '</div>' +
+        cartaoMusica({ chave: p.taskId + '|' + p.indice, estado: 'pronta', link, duracao: p.duracao,
+          titulo: p.titulo, tipo: p.tipo, indice: p.indice, ritmo: p.estilo || '',
+          acoes: acoesDaVersao(p.taskId, p.indice, link, p.titulo, { cover: false, trecho: false }) }) +
       '</div>' +
     '</div>';
   }).join('');
@@ -2739,59 +2887,40 @@ function pintarPedidos(itens, busca){
     if(v.favorito) favoritos.add(p.taskId + '|' + v.indice);
   }));
 
+  // 01/12/2026: cada pedido é um GRUPO leve (data, valor, Editar, lixeira) e
+  // cada versão um cartão fino com capa — o mesmo da coluna de criação.
   alvo.innerHTML = itens.map(p => {
     const versoes = p.versoes || [];
     // o gerador guarda o original ~14 dias: depois disso não dá para trocar trecho
     const daPraTrocar = (Date.now() - (Number(p.criadoTs) || 0)) < 14 * 86400000;
+    const base = { titulo: p.titulo, tipo: p.tipo, ritmo: p.estilo, taskId: p.taskId };
     let corpo;
 
     if(versoes.length){
       corpo = versoes.map(v => {
         const link = WORKER + v.link;
         linksDasVersoes[p.taskId + '|' + v.indice] = link;
-        return '<div class="faixa">' +
-          '<span class="faixa-nome">Versão ' + String.fromCharCode(65 + v.indice) + '</span>' +
-          htmlJoinha(p.taskId, v.indice) +
-          htmlPlayer(link, v.duracao) +
-          '<a class="btn btn-gold faixa-baixar" href="' + esc(link + '&dl=1') + '">MP3</a>' +
-          botaoWav(link, p.titulo) +
-          botaoPrevia(link, p.titulo, 'faixa-baixar') +
-          (daPraTrocar
-            ? '<button class="btn btn-ghost faixa-baixar" type="button" onclick="abrirTrecho(\'' + esc(p.taskId) + '\',' + v.indice + ')" ' +
-              'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>'
-            : '') +
-          // admin: põe esta versão nas "Músicas da Lux" (01/12/2026)
-          (souAdmin
-            ? '<button class="btn btn-ghost faixa-baixar btn-biblio-versao" type="button" onclick="bibliotecaDaVersao(\'' + esc(p.taskId) + '\',' + v.indice + ', this)" ' +
-              'title="Pôr esta versão na biblioteca Músicas da Lux">+ Músicas da Lux</button>'
-            : '') +
-        '</div>';
+        return cartaoMusica({ ...base, chave: p.taskId + '|' + v.indice, estado: 'pronta', link, duracao: v.duracao,
+          indice: v.indice,
+          acoes: acoesDaVersao(p.taskId, v.indice, link, p.titulo,
+                   { cortar: false, cover: false, trecho: daPraTrocar, biblioteca: souAdmin }) });
       }).join('');
     }else{
-      corpo = '<div class="aviso-linha">' + (
-        p.estado === 'GERANDO' ? '<span class="spin"></span>Ainda sendo gerada — abra a aba de novo daqui a pouco.'
-        : p.estado === 'FALHOU' ? 'Não deu para criar esta música — não foi cobrada.'
-        : 'Sem versão pronta para ouvir.'
-      ) + '</div>';
+      corpo = cartaoMusica({ ...base, chave: p.taskId, indice: null,
+        estado: p.estado === 'GERANDO' || p.estado === 'RETENTANDO' ? 'gerando' : 'falhou',
+        textoEstado: p.estado === 'GERANDO' ? 'Ainda sendo gerada — abra a aba de novo daqui a pouco.'
+                   : p.estado === 'RETENTANDO' ? 'O gerador falhou — a ferramenta está tentando de novo sozinha.'
+                   : p.estado === 'FALHOU' ? 'Não deu para criar esta música — não foi cobrada.'
+                   : 'Sem versão pronta para ouvir.' });
     }
 
     const andando = (p.estado === 'GERANDO' || p.estado === 'RETENTANDO');
-    return '<div class="pedido">' +
+    return '<div class="pedido grupo">' +
       '<div class="pedido-topo">' +
-        '<div class="pedido-info">' +
-          '<div class="pedido-nome"><span class="nome-txt">' + esc(p.titulo) + '</span>' +
-            (p.tipo === 'cover' ? '<span class="selo-cover">COVER</span>' : '') +
-            (p.tipo === 'trecho' ? '<span class="selo-cover">TRECHO NOVO</span>' : '') +
-            '<button class="btn-lapis" type="button" title="Mudar o nome" aria-label="Mudar o nome da música" ' +
-              'onclick="renomearPedido(\'' + esc(p.taskId) + '\', this)">' + IC.lapis + '</button>' +
-          '</div>' +
-          '<div class="pedido-meta">' + esc(p.dia) + ' às ' + esc(p.hora) +
-            (p.estilo ? ' · ' + esc(String(p.estilo).slice(0, 42)) : '') +
-          '</div>' +
-        '</div>' +
+        '<div class="pedido-info"><div class="pedido-meta">' + esc(p.dia) + ' às ' + esc(p.hora) + '</div></div>' +
         '<div class="pedido-valor">' + esc(reais(p.custoBRL)) +
-        (p.estado === 'FALHOU' ? '<div class="nao-cobrado">não cobrado</div>' : '') +
-      '</div>' +
+          (p.estado === 'FALHOU' ? '<div class="nao-cobrado">não cobrado</div>' : '') +
+        '</div>' +
         '<div class="pedido-acoes">' +
           '<button class="btn btn-ghost" onclick="editarPedido(\'' + esc(p.taskId) + '\')">Editar</button>' +
           (andando ? '' :
@@ -2848,6 +2977,30 @@ async function editarPedido(taskId){
     erro('Falha ao abrir o pedido: ' + e.message);
   }
 }
+
+// ── PÍLULAS "+ Cover" / "+ Prévia" (01/12/2026) ────────────────
+// Abrem e fecham o quadro de cada uma (como a barra de pílulas da
+// referência). abrir: true/false força; sem ele, alterna.
+function alternarPainel(qual, abrir){
+  const painel = $(qual === 'cover' ? 'painelCover' : 'painelPrevia');
+  const botao  = $(qual === 'cover' ? 'btnPainelCover' : 'btnPainelPrevia');
+  if(!painel || !botao) return;
+  const vaiAbrir = (abrir == null) ? painel.hidden : !!abrir;
+  painel.hidden = !vaiAbrir;
+  botao.setAttribute('aria-expanded', vaiAbrir ? 'true' : 'false');
+}
+// Quando um áudio de cover entra por OUTRO caminho (o Cover de uma versão,
+// as Músicas da Lux, o Editar…), o quadro do Cover abre sozinho — senão o
+// atendente não veria qual áudio está valendo para o "Criar música".
+(function(){
+  ['coverArquivo', 'coverEtapas'].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    new MutationObserver(() => {
+      if(el.style.display && el.style.display !== 'none') alternarPainel('cover', true);
+    }).observe(el, { attributes:true, attributeFilter:['style'] });
+  });
+})();
 
 // ── ENVIAR SEM EFEITOS (01/12/2026) ────────────────────────────
 // Música do próprio cliente, da Lux ou sem direito autoral: o arquivo vai
@@ -3150,7 +3303,8 @@ async function apagarPedido(taskId, botao){
 // Edita ali mesmo, na linha. Enter salva, Esc cancela. O servidor leva o
 // nome novo também para o joinha e para o Financeiro.
 function renomearPedido(taskId, botao){
-  const caixa = botao.closest('.pedido-nome');
+  // 01/12/2026: o lápis mora na linha do nome do cartão (.musica-topo)
+  const caixa = botao.closest('.pedido-nome, .musica-topo');
   if(!caixa || caixa.nextElementSibling && caixa.nextElementSibling.classList.contains('nome-edita')) return;
   const span  = caixa.querySelector('.nome-txt');
   const atual = span ? span.textContent : '';
@@ -3179,6 +3333,8 @@ function renomearPedido(taskId, botao){
       const d = await r.json();
       if(!d.ok){ erro(d.error || 'Não consegui salvar o nome.'); btnS.disabled = false; btnS.textContent = 'Salvar'; return; }
       if(span) span.textContent = d.titulo;
+      // as DUAS versões (e qualquer outro cartão desta música) mudam juntas
+      document.querySelectorAll('.nome-txt[data-task="' + taskId + '"]').forEach(el => { el.textContent = d.titulo; });
       // WAV e Prévia levam o nome no arquivo: acompanham sem redesenhar a linha
       const card = caixa.closest('.pedido');
       if(card) card.querySelectorAll('[data-titulo]').forEach(el => el.setAttribute('data-titulo', d.titulo));
