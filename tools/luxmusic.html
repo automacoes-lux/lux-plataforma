@@ -603,7 +603,6 @@
   .biblio-admin .linha-adm{display:flex;gap:7px;flex-wrap:wrap}
   .biblio-admin .linha-adm input[type=text]{flex:1;min-width:150px;padding:10px 13px}
   .biblio-admin .btn{border-radius:var(--pill);padding:10px 16px;font-size:12.5px}
-  .btn-biblio-versao{font-size:12px}
   .biblio-abas{background:var(--campo);display:inline-flex;margin:2px 0 10px}
   .biblio-admin select{
     flex:1;min-width:150px;background:var(--campo);border:none;border-radius:var(--pill);
@@ -2242,11 +2241,9 @@ function acoesDaVersao(taskId, i, link, titulo, extras){
         'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>') +
     '<a class="btn btn-gold btn-mp3" href="' + esc(link + '&dl=1') + '">MP3</a>' +
     botaoWav(link, titulo) +
-    botaoPrevia(link, titulo) +
-    (e.biblioteca
-      ? '<button class="btn btn-ghost btn-biblio-versao" type="button" onclick="bibliotecaDaVersao(\'' + esc(taskId) + '\',' + i + ', this)" ' +
-        'title="Pôr esta versão na biblioteca Músicas da Lux">+ Músicas da Lux</button>'
-      : '');
+    botaoPrevia(link, titulo);
+  // 01/12/2026 (Thiago): saiu o "+ Músicas da Lux" daqui — quem define as
+  // músicas da biblioteca é ele, pela área de admin dentro de "Músicas da Lux".
 }
 
 function conteudoDaGeracao(g){
@@ -2903,7 +2900,7 @@ function pintarPedidos(itens, busca){
         return cartaoMusica({ ...base, chave: p.taskId + '|' + v.indice, estado: 'pronta', link, duracao: v.duracao,
           indice: v.indice,
           acoes: acoesDaVersao(p.taskId, v.indice, link, p.titulo,
-                   { cortar: false, cover: false, trecho: daPraTrocar, biblioteca: souAdmin }) });
+                   { cortar: false, cover: false, trecho: daPraTrocar }) });
       }).join('');
     }else{
       corpo = cartaoMusica({ ...base, chave: p.taskId, indice: null,
@@ -3235,29 +3232,6 @@ async function removerBiblioteca(id, botao){
     if(biblioTocando === id){ $('biblioAudio').pause(); biblioTocando = null; }
     await carregarBiblioteca();
   }catch(e){ $('biblioErro').textContent = 'Falha ao falar com o servidor: ' + e.message; botao.disabled = false; }
-}
-
-// Admin: põe uma versão criada aqui na biblioteca (aba Finalizado)
-async function bibliotecaDaVersao(taskId, indice, botao){
-  const card = botao.closest('.pedido');
-  const atual = card && card.querySelector('.nome-txt') ? card.querySelector('.nome-txt').textContent : '';
-  const nome = prompt('Nome desta música na biblioteca "Músicas da Lux":', atual);
-  if(nome === null) return;
-  if(!nome.trim()){ erro('Dê um nome para a música.'); return; }
-  const antes = botao.innerHTML;
-  botao.disabled = true;
-  botao.innerHTML = '<span class="spin"></span>';
-  try{
-    const r = await window.__luxFetch(WORKER + '/biblioteca/daVersao', { method:'POST', body: JSON.stringify({ taskId, indice, titulo: nome.trim() }) });
-    const d = await r.json();
-    if(!d.ok){ erro(d.error || 'Não consegui pôr na biblioteca.'); return; }
-    sucesso('"' + nome.trim() + '" agora está nas Músicas da Lux, na aba Músicas do portfólio. ' +
-            'Para passar para Músicas do anúncio, use o "→ Anúncio" na biblioteca.', 6000);
-  }catch(e){
-    erro('Falha ao falar com o servidor: ' + e.message);
-  }finally{
-    botao.disabled = false; botao.innerHTML = antes;
-  }
 }
 
 document.addEventListener('keydown', e => {
