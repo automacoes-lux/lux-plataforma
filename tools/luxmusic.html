@@ -670,8 +670,9 @@
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   }
   .musica-selo{font-size:10.5px;font-weight:600;color:var(--txt2);flex-shrink:0}
-  .musica-selo.cover{color:var(--cta-b)}
-  .musica-selo.trecho{color:var(--azul-previa-claro)}
+  /* "tipo-": o selo não pode ter a classe "musica" — é o nome do próprio cartão */
+  .musica-selo.tipo-cover{color:var(--cta-b)}
+  .musica-selo.tipo-trecho{color:var(--azul-previa-claro)}
   .musica-versao{font-size:11.5px;color:var(--txt3);flex-shrink:0}
   .musica-topo .btn-lapis{margin-left:0;flex-shrink:0}
   .musica-hora{margin-left:auto;font-size:11.5px;color:var(--txt3);flex-shrink:0;padding-left:6px}
@@ -695,6 +696,12 @@
   .pedido.grupo .pedido-info{min-width:150px}
   .pedido.grupo .pedido-versoes{display:flex;flex-direction:column;gap:8px;margin-top:0}
   .pedido.grupo .pedido-valor{font-size:12.5px}
+  .cartao-slot{display:contents}         /* embrulho de cada cartão: só pra trocar um sem mexer no outro */
+  .musica-acoes .btn-lixeira{padding:6px 9px}
+  .musica-acoes .btn-lixeira:not(:disabled):hover{color:var(--red)}
+  .musica-acoes .btn-lixeira .spin{margin:0}
+  .pedido.grupo .nao-cobrado{display:inline;font-size:12.5px}
+  #resultados .periodo{margin-bottom:10px}
 
   /* ── MOBILE ── */
   @media (max-width:900px){
@@ -736,7 +743,6 @@
   <div class="abas">
     <button class="aba on" id="abaCriar"     onclick="trocarAba('criar')">Criar música</button>
     <button class="aba"    id="abaHistorico" onclick="trocarAba('historico')">Letra salva</button>
-    <button class="aba"    id="abaPedidos"   onclick="trocarAba('pedidos')">Finalizado</button>
     <button class="aba fav" id="abaFavoritos" onclick="trocarAba('favoritos')">Favoritos</button>
   </div>
 
@@ -933,12 +939,32 @@
 
     </div>
 
-    <!-- COLUNA DA DIREITA — AS DUAS VERSÕES -->
+    <!-- COLUNA DA DIREITA — A ESTEIRA DE MÚSICAS (01/12/2026, Thiago: a aba
+         Finalizado virou esta coluna). Período, busca e todas as músicas; as que
+         acabaram de ser criadas entram no topo e ficam prontas aqui mesmo. -->
     <div id="resultados">
-      <div class="vazio" id="painelVazio">
-        <span class="ic">♫</span>
-        Toda criação devolve <strong>duas versões</strong> da mesma letra.<br/>
-        Você escolhe a que ficou melhor, corta e baixa.
+      <div class="periodo">
+        <span class="periodo-rot">Período</span>
+        <input type="date" id="dataDe"  onchange="periodoManual()"/>
+        <span class="ate">até</span>
+        <input type="date" id="dataAte" onchange="periodoManual()"/>
+        <button class="chip-per" type="button" onclick="periodoRapido('hoje', this)">Hoje</button>
+        <button class="chip-per" type="button" onclick="periodoRapido('ontem', this)">Ontem</button>
+        <button class="chip-per" type="button" onclick="periodoRapido('7', this)">7 dias</button>
+        <button class="chip-per" type="button" onclick="periodoRapido('mes', this)">30 dias</button>
+        <button class="chip-per on" type="button" onclick="periodoRapido('', this)">Tudo</button>
+      </div>
+      <div class="busca-wrap">
+        <span class="lupa"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
+        <input type="text" id="buscaPedido" placeholder="Procurar por nome, ritmo ou trecho da letra…"
+          oninput="buscarPedidosComPausa()"/>
+      </div>
+      <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:12.5px;color:var(--muted);flex-wrap:wrap">
+        <span id="contadorPedidos">—</span>
+        <span>As músicas ficam aqui por 1 mês</span>
+      </div>
+      <div id="listaPedidos">
+        <div class="vazio"><span class="ic">⏳</span>Carregando suas músicas…</div>
       </div>
     </div>
 
@@ -977,32 +1003,6 @@
     </div>
   </div>
 
-  <!-- ═══════════════ ABA PEDIDOS ═══════════════ -->
-  <div id="viewPedidos" style="display:none">
-    <div class="periodo">
-      <span class="periodo-rot">Período</span>
-      <input type="date" id="dataDe"  onchange="periodoManual()"/>
-      <span class="ate">até</span>
-      <input type="date" id="dataAte" onchange="periodoManual()"/>
-      <button class="chip-per" type="button" onclick="periodoRapido('hoje', this)">Hoje</button>
-      <button class="chip-per" type="button" onclick="periodoRapido('ontem', this)">Ontem</button>
-      <button class="chip-per" type="button" onclick="periodoRapido('7', this)">7 dias</button>
-      <button class="chip-per" type="button" onclick="periodoRapido('mes', this)">30 dias</button>
-      <button class="chip-per on" type="button" onclick="periodoRapido('', this)">Tudo</button>
-    </div>
-    <div class="busca-wrap">
-      <span class="lupa"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg></span>
-      <input type="text" id="buscaPedido" placeholder="Procurar por nome, ritmo ou trecho da letra…"
-        oninput="buscarPedidosComPausa()"/>
-    </div>
-    <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:12.5px;color:var(--muted);flex-wrap:wrap">
-      <span id="contadorPedidos">—</span>
-      <span>Os pedidos ficam aqui por 1 mês</span>
-    </div>
-    <div id="listaPedidos">
-      <div class="vazio"><span class="ic">⏳</span>Carregando seus pedidos…</div>
-    </div>
-  </div>
 
 </div>
 
@@ -1176,8 +1176,9 @@ function reais(v){
 
 // ── abas ───────────────────────────────────────────────────────
 function trocarAba(qual){
-  const abas = { criar:'viewCriar', historico:'viewHistorico', pedidos:'viewPedidos', favoritos:'viewFavoritos' };
-  const botoes = { criar:'abaCriar', historico:'abaHistorico', pedidos:'abaPedidos', favoritos:'abaFavoritos' };
+  // 01/12/2026: a aba Finalizado saiu — virou a coluna da direita do Criar
+  const abas = { criar:'viewCriar', historico:'viewHistorico', favoritos:'viewFavoritos' };
+  const botoes = { criar:'abaCriar', historico:'abaHistorico', favoritos:'abaFavoritos' };
   if(!abas[qual]) qual = 'criar';
 
   for(const k of Object.keys(abas)){
@@ -1185,7 +1186,6 @@ function trocarAba(qual){
     $(botoes[k]).classList.toggle('on', k === qual);
   }
   limparAvisos();
-  if(qual === 'pedidos')   carregarPedidos();
   if(qual === 'historico') carregarRascunhos();
   if(qual === 'favoritos') carregarFavoritos(true);
 }
@@ -1988,11 +1988,12 @@ async function criarMusica(){
     const d = await r.json();
     if(!d.ok){
       erro(d.error || 'Não deu para criar a música.');
-      desenharGeracoes(); restaurarBotao(); return;
+      restaurarBotao(); return;
     }
 
     ultimoEnvio = { assinatura, ts: Date.now() };
-    novaGeracao(d.taskId, $('titulo').value.trim());
+    // entra no topo da lista da direita na hora, já com ritmo, tipo e valor
+    novaGeracao(d.taskId, $('titulo').value.trim(), { tipo: ehCover ? 'cover' : 'novo', estilo, custoBRL: d.custoBRL });
     // Espera a coluna terminar de redesenhar: novaGeracao troca o
     // painel vazio pelo cartao da musica e a pagina muda de altura.
     // Rolando antes disso, a rolagem para 344px fora do alvo (medido).
@@ -2016,7 +2017,7 @@ async function criarMusica(){
     iniciarPolling();
   }catch(e){
     erro('Falha ao falar com o servidor: ' + e.message);
-    desenharGeracoes(); restaurarBotao();
+    restaurarBotao();
   }
 }
 
@@ -2025,13 +2026,6 @@ function restaurarBotao(){
   btn.disabled = false;
   btn.textContent = 'Criar música';
 }
-function mostrarPainelVazio(){
-  $('resultados').innerHTML =
-    '<div class="vazio"><span class="ic">♫</span>' +
-    'Toda criação devolve <strong>duas versões</strong> da mesma letra.<br/>' +
-    'Você escolhe a que ficou melhor, corta e baixa.</div>';
-}
-
 // ── acompanhamento: TODAS as músicas em andamento (01/12/2026) ──
 // Antes a tela vigiava UMA música (taskAtual) e o botão Criar ficava
 // travado até ela sair. Agora cada geração da coluna tem o seu relógio
@@ -2065,7 +2059,7 @@ async function vigiarGeracoes(){
         g.terminou = true;
         atualizarGeracao(g.taskId, g.dados || null);
         erro('"' + (g.titulo || 'A música') + '" está demorando muito mais que o normal. O pedido continua salvo — ' +
-             'veja na aba Finalizado daqui a pouco.');
+             'ela aparece pronta aqui na lista quando terminar (recarregue daqui a pouco).');
         continue;
       }
       try{
@@ -2079,7 +2073,6 @@ async function vigiarGeracoes(){
         if(d.estado === 'PRONTO'){
           const seg = Math.round((Date.now() - g.inicio)/1000);
           sucesso(nome + ' ficou pronta em ' + seg + ' segundos.', 4000);
-          carregarPedidos(true);   // aparece na aba Finalizado sem recarregar a página
         }else if(d.estado === 'FALHOU'){
           const tentou = Number(d.tentativas) || 0;
           erro('Não deu para criar ' + nome + ' — e por isso ela NÃO foi cobrada. ' +
@@ -2091,67 +2084,156 @@ async function vigiarGeracoes(){
   }finally{
     vigiando = false;
   }
+  atualizarRelogios();
   if(!geracoes.some(emAndamento)) pararPolling();
 }
 
-// ── AS GERAÇÕES (empilhadas, a mais nova em cima) ──────────────
-// Criar de novo NÃO apaga o que já saiu: as duas versões novas
-// entram no topo e as anteriores descem. Tudo que foi criado
-// naquele projeto continua à vista, na ordem em que nasceu.
+// ── A ESTEIRA (01/12/2026): a coluna da direita É a lista de músicas ──
+// A antiga aba Finalizado virou esta coluna (pedido do Thiago). Cada
+// pedido é um bloco #ped-<taskId> com um cartão por versão. A música
+// recém-criada entra no topo NA HORA (antes de o servidor listar) e o
+// vigia troca SÓ o cartão que mudou: quem está ouvindo a versão A
+// enquanto a B termina — ou outra música da lista — não é interrompido.
+let pedidosLista = [];   // os itens da lista, no formato do /historico
 function agora(){
   return new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
 }
-function novaGeracao(taskId, titulo){
-  // inicio = o relógio desta música (cada uma tem o seu desde 01/12/2026)
+function textoGerando(desde){
+  const s = Math.round((Date.now() - (Number(desde) || Date.now())) / 1000);
+  return s > 3 ? ('gerando há ' + s + 's · leva 1 a 2 min') : 'na fila';
+}
+function atualizarRelogios(){
+  document.querySelectorAll('#listaPedidos [data-desde]').forEach(e => {
+    e.textContent = textoGerando(e.getAttribute('data-desde'));
+  });
+}
+function contarCartoes(){
+  const n = document.querySelectorAll('#listaPedidos .musica').length;
+  $('contadorPedidos').textContent = n ? (n + (n === 1 ? ' música' : ' músicas')) : '';
+}
+
+// o /status de uma música em andamento → o item da lista
+function aplicarStatus(item, d){
+  if(!item || !d) return;
+  item.estado = d.estado || item.estado;
+  if(d.titulo) item.titulo = d.titulo;
+  if(d.estilo != null) item.estilo = d.estilo;
+  if(d.tipo) item.tipo = d.tipo;
+  item.status = d;                      // falha e "tentando de novo" de cada versão
+  const prontas = (d.musicas || []).filter(m => m.pronta && m.link);
+  if(prontas.length || !(item.versoes || []).length){
+    item.versoes = prontas.map(m => ({ indice: m.indice, duracao: m.duracao, link: m.link }));
+  }
+}
+
+// Os cartões de um pedido: [{ i, sig, html }]. "sig" resume o que o cartão
+// mostra (sem o relógio): só cartão com sig diferente é redesenhado.
+function cartoesDoPedido(p){
+  const andando = (p.estado === 'GERANDO' || p.estado === 'RETENTANDO');
+  const st = p.status || null;
+  const recente = (Date.now() - (Number(p.criadoTs) || 0)) < 14 * 86400000;   // o original fica ~14 dias no gerador
+  const g = geracoes.find(x => x.taskId === p.taskId);
+  const desde = (g && g.inicio) || p.criadoTs || Date.now();
+  const base = { titulo: p.titulo, tipo: p.tipo, ritmo: p.estilo };
+  const prontas = new Map((p.versoes || []).map(v => [v.indice, v]));
+  const out = [];
+
+  if(!andando && !prontas.size){
+    out.push({ i: 'x', sig: 'fim|' + p.estado, html: cartaoMusica({ ...base, chave: p.taskId, indice: null, estado: 'falhou',
+      textoEstado: p.estado === 'FALHOU' ? 'Não deu para criar esta música — não foi cobrada.' : 'Sem versão pronta para ouvir.' }) });
+    return out;
+  }
+  for(const i of [0, 1]){
+    const chave = p.taskId + '|' + i;
+    const v = prontas.get(i);
+    if(v){
+      const link = WORKER + v.link;
+      cortaveis[chave] = { url: link, nome: nomeDeArquivo(p.titulo) + '.mp3' };
+      linksDasVersoes[chave] = link;
+      out.push({ i, sig: 'pronta|' + v.duracao + '|' + p.titulo + '|' + p.tipo, html: cartaoMusica({ ...base, chave, indice: i,
+        estado: 'pronta', link, duracao: v.duracao, taskId: p.taskId, hora: p.hora,
+        acoes: acoesDaVersao(p.taskId, i, link, p.titulo, { cover: recente, trecho: recente, gestao: true }) }) });
+      continue;
+    }
+    if(!andando) continue;      // pedido terminado: versão que não saiu (ou foi pra lixeira) não aparece
+    const m = st && (st.musicas || [])[i];
+    if(p.estado === 'RETENTANDO'){
+      const txt = 'o gerador falhou — tentando de novo ' + contagem(st || {}) +
+                  ' (' + (((st && st.tentativas) || 0) + 1) + ' de ' + ((st && st.maxTentativas) || 3) + ')';
+      out.push({ i, sig: 'retentando|' + txt, html: cartaoMusica({ ...base, chave, indice: i, estado: 'retentando', textoEstado: txt }) });
+    }else if(m && m.falhou){
+      out.push({ i, sig: 'falhou|' + (m.erro || ''), html: cartaoMusica({ ...base, chave, indice: i, estado: 'falhou', textoEstado: m.erro || 'não deu certo' }) });
+    }else{
+      out.push({ i, sig: 'gerando|' + p.titulo, html: cartaoMusica({ ...base, chave, indice: i, estado: 'gerando',
+        textoEstado: textoGerando(desde), desde }) });
+    }
+  }
+  return out;
+}
+
+function metaDoBloco(p){
+  return esc(p.dia || '') + (p.hora ? ' às ' + esc(p.hora) : '') +
+    (p.custoBRL != null ? ' · ' + esc(reais(p.custoBRL)) : '') +
+    (p.estado === 'FALHOU' ? ' · <span class="nao-cobrado">não cobrado</span>' : '');
+}
+function blocoDoPedido(p){
+  return '<div class="pedido grupo" id="ped-' + esc(p.taskId) + '">' +
+    '<div class="pedido-topo"><div class="pedido-meta">' + metaDoBloco(p) + '</div></div>' +
+    '<div class="pedido-versoes">' +
+      cartoesDoPedido(p).map(c => '<div class="cartao-slot" data-i="' + c.i + '" data-sig="' + esc(c.sig) + '">' + c.html + '</div>').join('') +
+    '</div>' +
+  '</div>';
+}
+
+// Criou agora: entra no topo da lista e no vigia
+function novaGeracao(taskId, titulo, extra){
+  const e = extra || {};
+  geracoes = geracoes.filter(x => x.taskId !== taskId);
   const g = { taskId, titulo: titulo || '', hora: agora(), dados: null, inicio: Date.now(), terminou: false };
   geracoes.unshift(g);
-  // entra no topo SEM refazer os blocos de baixo: se o atendente estiver
-  // ouvindo uma versao anterior, a musica dele nao para.
-  if(geracoes.length === 1) desenharGeracoes();
-  else $('resultados').insertAdjacentHTML('afterbegin', blocoDaGeracao(g));
+  const item = { taskId, titulo: titulo || 'Música', estilo: e.estilo || '', tipo: e.tipo || 'novo', estado: 'GERANDO',
+                 custoBRL: (e.custoBRL != null ? e.custoBRL : null), criadoTs: Date.now(),
+                 dia: new Date().toLocaleDateString('pt-BR'), hora: g.hora, versoes: [] };
+  pedidosLista = pedidosLista.filter(p => p.taskId !== taskId);
+  pedidosLista.unshift(item);
+  const lista = $('listaPedidos');
+  const velho = document.getElementById('ped-' + taskId);
+  if(velho) velho.remove();
+  if(!lista.querySelector('.pedido')) lista.innerHTML = blocoDoPedido(item);   // tira o "vazio"
+  else lista.insertAdjacentHTML('afterbegin', blocoDoPedido(item));
+  contarCartoes();
 }
+
+// O vigia trouxe novidade: atualiza o item e troca SÓ os cartões que mudaram
 function atualizarGeracao(taskId, d){
-  let g = geracoes.find(x => x.taskId === taskId);
-  if(g){ g.dados = d; if(!g.titulo && d && d.titulo) g.titulo = d.titulo; }
-  else {
-    g = { taskId, titulo:(d && d.titulo) || '', hora: agora(), dados: d, terminou: true };
-    // aberta pelo Editar / Letra salva AINDA sendo criada: entra no vigia também
-    if(d && (d.estado === 'GERANDO' || d.estado === 'RETENTANDO')){
-      g.inicio = Date.now(); g.terminou = false; setTimeout(iniciarPolling, 0);
-    }
-    geracoes.unshift(g);
+  const g = geracoes.find(x => x.taskId === taskId);
+  if(g){ g.dados = d || g.dados; if(!g.titulo && d && d.titulo) g.titulo = d.titulo; }
+  const item = pedidosLista.find(p => p.taskId === taskId);
+  if(!item) return;
+  aplicarStatus(item, d);
+  const el = document.getElementById('ped-' + taskId);
+  if(!el) return;
+  const novos = cartoesDoPedido(item);
+  const caixa = el.querySelector('.pedido-versoes');
+  const atuais = [...caixa.children];
+  const mesmaForma = atuais.length === novos.length &&
+                     atuais.every((s, k) => s.getAttribute('data-i') === String(novos[k].i));
+  if(!mesmaForma){
+    el.outerHTML = blocoDoPedido(item);
+  }else{
+    novos.forEach((c, k) => {
+      if(atuais[k].getAttribute('data-sig') !== c.sig){
+        atuais[k].setAttribute('data-sig', c.sig);
+        atuais[k].innerHTML = c.html;
+      }
+    });
+    el.querySelector('.pedido-meta').innerHTML = metaDoBloco(item);
   }
-
-  // troca só o bloco que mudou. Refazer a coluna inteira a cada 3s
-  // reiniciaria o áudio de uma geração anterior que esteja tocando.
-  const el = document.getElementById('ger-' + taskId);
-  if(el) el.innerHTML = conteudoDaGeracao(g);
-  else if(geracoes.length === 1) desenharGeracoes();
-  else $('resultados').insertAdjacentHTML('afterbegin', blocoDaGeracao(g));
+  contarCartoes();
 }
 
-// Editar / Letra salva: põe ESTE pedido no topo da coluna sem tirar as
-// outras músicas da sessão (antes a coluna era zerada — com várias
-// músicas sendo criadas, elas sumiriam da vista).
-function mostrarNoTopo(taskId, d){
-  const i = geracoes.findIndex(x => x.taskId === taskId);
-  if(i >= 0){
-    geracoes.splice(i, 1);
-    const el = document.getElementById('ger-' + taskId);
-    if(el) el.remove();
-  }
-  atualizarGeracao(taskId, d);
-}
-
-function desenharGeracoes(){
-  if(!geracoes.length){ mostrarPainelVazio(); return; }
-  cortaveis = {};
-  $('resultados').innerHTML = geracoes.map(blocoDaGeracao).join('');
-}
-
-function blocoDaGeracao(g){
-  return '<div class="geracao" id="ger-' + esc(g.taskId) + '">' + conteudoDaGeracao(g) + '</div>';
-}
+// Editar / Letra salva: a música já está na lista — nada a mover
+function mostrarNoTopo(){ /* a esteira já mostra tudo (01/12/2026) */ }
 
 // ── CARTÃO DE MÚSICA (01/12/2026) ─────────────────────────────
 // Uma linha fina por versão, como na referência: capa com o play por
@@ -2191,7 +2273,7 @@ function cartaoMusica(o){
     '<div class="musica-topo">' +
       '<span class="musica-nome"><span class="nome-txt"' + (o.taskId ? ' data-task="' + esc(o.taskId) + '"' : '') + '>' +
         esc(o.titulo || 'Música') + '</span></span>' +
-      '<span class="musica-selo ' + tipo + '">' + selo + '</span>' +
+      '<span class="musica-selo tipo-' + tipo + '">' + selo + '</span>' +
       (o.indice != null ? '<span class="musica-versao">Versão ' + String.fromCharCode(65 + o.indice) + '</span>' : '') +
       (o.taskId ? '<button class="btn-lapis" type="button" title="Mudar o nome" aria-label="Mudar o nome da música" ' +
                   'onclick="renomearPedido(\'' + esc(o.taskId) + '\', this)">' + IC.lapis + '</button>' : '') +
@@ -2205,7 +2287,8 @@ function cartaoMusica(o){
       '<div class="musica-capa"' + estiloCapa + '>' +
         (animada ? '<div class="eq">' + barrasCapa(o.indice || 0) + '</div>' : IC.nota) +
       '</div>' +
-      '<div class="musica-corpo">' + topo + '<div class="musica-estado">' + esc(o.textoEstado || '') + '</div></div>' +
+      '<div class="musica-corpo">' + topo + '<div class="musica-estado"' + (o.desde ? ' data-desde="' + Number(o.desde) + '"' : '') + '>' +
+        esc(o.textoEstado || '') + '</div></div>' +
     '</div>';
   }
 
@@ -2241,45 +2324,16 @@ function acoesDaVersao(taskId, i, link, titulo, extras){
         'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>') +
     '<a class="btn btn-gold btn-mp3" href="' + esc(link + '&dl=1') + '">MP3</a>' +
     botaoWav(link, titulo) +
-    botaoPrevia(link, titulo);
-  // 01/12/2026 (Thiago): saiu o "+ Músicas da Lux" daqui — quem define as
-  // músicas da biblioteca é ele, pela área de admin dentro de "Músicas da Lux".
-}
-
-function conteudoDaGeracao(g){
-  const d = g.dados;
-  const musicas = (d && d.musicas && d.musicas.length)
-    ? d.musicas
-    : [{indice:0,pronta:false,falhou:false},{indice:1,pronta:false,falhou:false}];
-
-  const arquivo = (d && d.arquivo) || 'musica.mp3';
-  const titulo  = (d && d.titulo) || g.titulo || 'Música';
-  const decorrido = emAndamento(g) ? Math.round((Date.now() - g.inicio)/1000) : 0;
-
-  return musicas.map((m, i) => {
-    const chave = g.taskId + '|' + i;
-    const base = { chave, titulo, tipo: d && d.tipo, indice: i, ritmo: d && d.estilo, hora: g.hora || '' };
-
-    if(d && d.estado === 'RETENTANDO'){
-      // a ferramenta assumiu a repetição: o atendente não faz nada
-      return cartaoMusica({ ...base, estado: 'retentando',
-        textoEstado: 'o gerador falhou — tentando de novo ' + contagem(d) +
-                     ' (' + ((d.tentativas || 0) + 1) + ' de ' + (d.maxTentativas || 3) + ')' });
-    }
-    if(m.falhou){
-      // o servidor já manda o motivo traduzido e sem citar a origem
-      return cartaoMusica({ ...base, estado: 'falhou', textoEstado: m.erro || 'não deu certo' });
-    }
-    if(m.pronta){
-      const link = WORKER + m.link;
-      cortaveis[chave] = { url: link, nome: arquivo };
-      linksDasVersoes[chave] = link;
-      return cartaoMusica({ ...base, estado: 'pronta', link, duracao: m.duracao, taskId: g.taskId,
-        acoes: acoesDaVersao(g.taskId, i, link, titulo) });
-    }
-    return cartaoMusica({ ...base, estado: 'gerando',
-      textoEstado: decorrido ? ('gerando há ' + decorrido + 's · leva 1 a 2 min') : 'na fila' });
-  }).join('');
+    botaoPrevia(link, titulo) +
+    // 01/12/2026 (Thiago): Editar e a lixeira em CADA versão, ao lado da Prévia
+    // (antes ficavam em cima e valiam para as duas versões juntas)
+    (e.gestao
+      ? '<button class="btn btn-ghost" type="button" onclick="editarPedido(\'' + esc(taskId) + '\')">Editar</button>' +
+        '<button class="btn btn-ghost btn-lixeira" type="button" title="Apagar esta versão" aria-label="Apagar esta versão" ' +
+          'onclick="apagarVersao(\'' + esc(taskId) + '\',' + i + ', this)">' + IC.lixo + '</button>'
+      : '');
+  // (o "+ Músicas da Lux" saiu daqui: quem define a biblioteca é o Thiago,
+  // pela área de admin dentro de "Músicas da Lux")
 }
 
 // "em 4:32" / "agora" — o servidor manda os segundos que faltam e a
@@ -2861,73 +2915,49 @@ async function carregarPedidos(silencioso){
 
 function pintarPedidos(itens, busca){
   const alvo = $('listaPedidos');
-  $('contadorPedidos').textContent = itens.length
-    ? (itens.length + (itens.length === 1 ? ' música' : ' músicas'))
-    : '';
+  pedidosLista = itens.slice();
+
+  // o que o vigia já sabe (músicas desta sessão) vale mais que a lista
+  // do servidor, que pode ter sido montada um instante antes
+  pedidosLista.forEach(p => {
+    const g = geracoes.find(x => x.taskId === p.taskId);
+    if(g && g.dados) aplicarStatus(p, g.dados);
+  });
+  // Ainda sendo criada e a página foi recarregada (ou é da dupla): entra
+  // no vigia, e o cartão fica pronto aqui sem precisar recarregar.
+  let entrouNoVigia = false;
+  pedidosLista.forEach(p => {
+    if((p.estado === 'GERANDO' || p.estado === 'RETENTANDO') &&
+       Date.now() - (Number(p.criadoTs) || 0) < 30 * 60000 && !geracoes.some(g => g.taskId === p.taskId)){
+      geracoes.push({ taskId: p.taskId, titulo: p.titulo, hora: p.hora, dados: null,
+                      inicio: Number(p.criadoTs) || Date.now(), terminou: false });
+      entrouNoVigia = true;
+    }
+  });
 
   if(!itens.length){
+    $('contadorPedidos').textContent = '';
     alvo.innerHTML = '<div class="vazio"><span class="ic">' + (busca ? '🔍' : '🎵') + '</span>' +
       (busca
         ? ('Nenhuma música encontrada para <strong>' + esc(busca) + '</strong>.')
         : ($('dataDe').value || $('dataAte').value
             ? 'Nenhuma música nesse período.'
-            : 'Você ainda não criou nenhuma música.<br/>As que criar aparecem aqui por 1 mês.')) +
+            : 'Você ainda não criou nenhuma música.<br/>Toda criação devolve <strong>duas versões</strong> — elas aparecem aqui e ficam por 1 mês.')) +
       '</div>';
+    if(entrouNoVigia) iniciarPolling();
     return;
   }
 
-  // ESTEIRA: cada pedido mostra as DUAS versões de cara, cada uma com
-  // o seu player e o seu MP3. São músicas diferentes da mesma letra
-  // — o atendente precisa ouvir as duas pra escolher.
   // o servidor já diz quais versões têm joinha — alimenta o conjunto
   itens.forEach(p => (p.versoes || []).forEach(v => {
     if(v.favorito) favoritos.add(p.taskId + '|' + v.indice);
   }));
 
-  // 01/12/2026: cada pedido é um GRUPO leve (data, valor, Editar, lixeira) e
-  // cada versão um cartão fino com capa — o mesmo da coluna de criação.
-  alvo.innerHTML = itens.map(p => {
-    const versoes = p.versoes || [];
-    // o gerador guarda o original ~14 dias: depois disso não dá para trocar trecho
-    const daPraTrocar = (Date.now() - (Number(p.criadoTs) || 0)) < 14 * 86400000;
-    const base = { titulo: p.titulo, tipo: p.tipo, ritmo: p.estilo, taskId: p.taskId };
-    let corpo;
-
-    if(versoes.length){
-      corpo = versoes.map(v => {
-        const link = WORKER + v.link;
-        linksDasVersoes[p.taskId + '|' + v.indice] = link;
-        return cartaoMusica({ ...base, chave: p.taskId + '|' + v.indice, estado: 'pronta', link, duracao: v.duracao,
-          indice: v.indice,
-          acoes: acoesDaVersao(p.taskId, v.indice, link, p.titulo,
-                   { cortar: false, cover: false, trecho: daPraTrocar }) });
-      }).join('');
-    }else{
-      corpo = cartaoMusica({ ...base, chave: p.taskId, indice: null,
-        estado: p.estado === 'GERANDO' || p.estado === 'RETENTANDO' ? 'gerando' : 'falhou',
-        textoEstado: p.estado === 'GERANDO' ? 'Ainda sendo gerada — abra a aba de novo daqui a pouco.'
-                   : p.estado === 'RETENTANDO' ? 'O gerador falhou — a ferramenta está tentando de novo sozinha.'
-                   : p.estado === 'FALHOU' ? 'Não deu para criar esta música — não foi cobrada.'
-                   : 'Sem versão pronta para ouvir.' });
-    }
-
-    const andando = (p.estado === 'GERANDO' || p.estado === 'RETENTANDO');
-    return '<div class="pedido grupo">' +
-      '<div class="pedido-topo">' +
-        '<div class="pedido-info"><div class="pedido-meta">' + esc(p.dia) + ' às ' + esc(p.hora) + '</div></div>' +
-        '<div class="pedido-valor">' + esc(reais(p.custoBRL)) +
-          (p.estado === 'FALHOU' ? '<div class="nao-cobrado">não cobrado</div>' : '') +
-        '</div>' +
-        '<div class="pedido-acoes">' +
-          '<button class="btn btn-ghost" onclick="editarPedido(\'' + esc(p.taskId) + '\')">Editar</button>' +
-          (andando ? '' :
-            '<button class="btn btn-ghost btn-lixeira" type="button" title="Apagar da lista" aria-label="Apagar esta música da lista" ' +
-              'onclick="apagarPedido(\'' + esc(p.taskId) + '\', this)">' + IC.lixo + '</button>') +
-        '</div>' +
-      '</div>' +
-      '<div class="pedido-versoes">' + corpo + '</div>' +
-    '</div>';
-  }).join('');
+  // 01/12/2026: um bloco por pedido (data · valor) e um cartão por versão,
+  // com Editar e lixeira em cada uma — ver blocoDoPedido()
+  alvo.innerHTML = pedidosLista.map(blocoDoPedido).join('');
+  contarCartoes();
+  if(entrouNoVigia) iniciarPolling();
 }
 
 // Editar: volta pra tela de criação com tudo preenchido
@@ -3238,35 +3268,41 @@ document.addEventListener('keydown', e => {
   if(e.key === 'Escape' && !$('biblioModal').hidden) fecharBiblioteca();
 });
 
-// ── LIXEIRA da aba Finalizado (01/12/2026) ─────────────────────
+// ── LIXEIRA de CADA versão (01/12/2026) ────────────────────────
 // Só tira da lista: a música já foi criada, então o valor cobrado não
-// muda; e o que tem joinha continua nos Favoritos.
-async function apagarPedido(taskId, botao){
-  const card = botao.closest('.pedido');
-  const nomeEl = card && card.querySelector('.nome-txt');
+// muda; e o que tem joinha continua nos Favoritos. Apagando as duas
+// versões, o pedido some todo.
+async function apagarVersao(taskId, indice, botao){
+  const slot  = botao.closest('.cartao-slot');
+  const bloco = botao.closest('.pedido');
+  const nomeEl = slot && slot.querySelector('.nome-txt');
   const nome = nomeEl ? nomeEl.textContent : 'esta música';
-  const temJoinha = !!(card && card.querySelector('.joinha.on'));
-  if(!confirm('Apagar "' + nome + '" da lista?\n\n' +
-              'Ela some da aba Finalizado.' + (temJoinha ? ' Como tem joinha, continua na aba Favoritos.' : '') +
+  const temJoinha = !!(slot && slot.querySelector('.joinha.on'));
+  const letra = String.fromCharCode(65 + Number(indice));
+  if(!confirm('Apagar a Versão ' + letra + ' de "' + nome + '"?\n\n' +
+              'Ela some da lista.' + (temJoinha ? ' Como tem joinha, continua na aba Favoritos.' : '') +
               '\nO valor cobrado não muda (a música já foi criada).')) return;
   const antes = botao.innerHTML;
   botao.disabled = true;
   botao.innerHTML = '<span class="spin"></span>';
   try{
-    const r = await window.__luxFetch(WORKER + '/pedido/apagar', { method:'POST', body: JSON.stringify({ taskId }) });
+    const r = await window.__luxFetch(WORKER + '/pedido/apagar', { method:'POST', body: JSON.stringify({ taskId, indice }) });
     const d = await r.json();
-    if(!d.ok){ erro(d.error || 'Não consegui apagar essa música.'); botao.disabled = false; botao.innerHTML = antes; return; }
-    if(card){
-      card.style.transition = 'opacity .2s';
-      card.style.opacity = '0';
+    if(!d.ok){ erro(d.error || 'Não consegui apagar essa versão.'); botao.disabled = false; botao.innerHTML = antes; return; }
+    const item = pedidosLista.find(p => p.taskId === taskId);
+    if(item) item.versoes = (item.versoes || []).filter(v => v.indice !== Number(indice));
+    const sai = (d.pedidoApagado || !bloco || bloco.querySelectorAll('.cartao-slot').length <= 1) ? bloco : slot;
+    if(sai){
+      sai.style.transition = 'opacity .2s';
+      sai.style.opacity = '0';
       setTimeout(() => {
-        card.remove();
-        const restam = document.querySelectorAll('#listaPedidos .pedido').length;
-        if(!restam) carregarPedidos(true);
-        else $('contadorPedidos').textContent = restam + (restam === 1 ? ' música' : ' músicas');
+        sai.remove();
+        if(sai === bloco) pedidosLista = pedidosLista.filter(p => p.taskId !== taskId);
+        if(!document.querySelector('#listaPedidos .pedido')) carregarPedidos(true);
+        else contarCartoes();
       }, 200);
     }
-    sucesso('"' + nome + '" saiu da lista.', 3000);
+    sucesso('Versão ' + letra + ' de "' + nome + '" saiu da lista.', 3000);
   }catch(e){
     erro('Falha ao falar com o servidor: ' + e.message);
     botao.disabled = false; botao.innerHTML = antes;
@@ -3312,12 +3348,14 @@ function renomearPedido(taskId, botao){
       // WAV e Prévia levam o nome no arquivo: acompanham sem redesenhar a linha
       const card = caixa.closest('.pedido');
       if(card) card.querySelectorAll('[data-titulo]').forEach(el => el.setAttribute('data-titulo', d.titulo));
-      // a mesma música na coluna da criação muda junto
+      // a lista e o vigia passam a usar o nome novo (sem redesenhar o cartão:
+      // quem está ouvindo a música não é interrompido)
+      const it = pedidosLista.find(x => x.taskId === taskId);
+      if(it) it.titulo = d.titulo;
       const g = geracoes.find(x => x.taskId === taskId);
       if(g){
         g.titulo = d.titulo;
         if(g.dados){ g.dados.titulo = d.titulo; if(d.arquivo) g.dados.arquivo = d.arquivo; }
-        atualizarGeracao(taskId, g.dados);
       }
       fechar();
       sucesso('Nome salvo.', 2500);
@@ -3448,7 +3486,7 @@ async function enviarTrecho(){
     if(!d.ok){ $('trechoErro').textContent = d.error || 'Não deu para trocar o trecho.'; return; }
     fecharTrecho();
     trocarAba('criar');
-    novaGeracao(d.taskId, d.titulo || 'Música');
+    novaGeracao(d.taskId, d.titulo || 'Música', { tipo: 'trecho', custoBRL: d.custoBRL });
     iniciarPolling();
     setTimeout(() => {
       const alvo = $('resultados');
@@ -3474,6 +3512,7 @@ escolherVoz('male');
 ligarPlayers();
 carregarCusto();
 carregarFavoritos(false);   // só o conjunto, pro joinha nascer certo
+carregarPedidos();          // 01/12/2026: a lista de músicas mora na coluna da direita
 </script>
 </body>
 </html>
