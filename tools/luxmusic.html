@@ -531,8 +531,56 @@
     outline:2px solid var(--azul);outline-offset:2px;
   }
 
+  /* ── 01/12/2026: NOME (lápis), LIXEIRA e TROCAR TRECHO ── */
+  .versao-acoes .btn-trecho{grid-column:1 / -1}
+  .btn-lapis{
+    background:none;border:none;color:var(--txt3);cursor:pointer;padding:4px;margin-left:4px;
+    border-radius:8px;vertical-align:-4px;display:inline-grid;place-items:center;
+  }
+  .btn-lapis:hover{color:var(--txt);background:var(--sup)}
+  .btn-lapis .ic-sv{width:15px;height:15px}
+  .nome-edita{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+  .nome-edita input[type=text]{flex:1;min-width:160px;padding:9px 13px;font-size:14px;border-radius:var(--pill)}
+  .nome-edita .btn{padding:9px 15px;font-size:12.5px;border-radius:var(--pill)}
+  .pedido-acoes .btn-lixeira{padding:9px 11px}
+  .pedido-acoes .btn-lixeira:not(:disabled):hover{color:var(--red)}
+  .pedido-acoes .btn-lixeira .spin{margin:0}
+
+  .modal-fundo{
+    position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+  }
+  .modal-fundo[hidden]{display:none}
+  .modal{
+    background:var(--card);border-radius:var(--r-card);width:min(560px,100%);
+    max-height:calc(100vh - 32px);overflow:auto;padding:18px;
+  }
+  .modal-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .modal-topo .titulo-secao{font-size:16px}
+  .trecho-linhas{display:flex;flex-direction:column;gap:5px;margin:12px 0 14px}
+  .linha-t{
+    display:flex;gap:12px;align-items:baseline;text-align:left;width:100%;
+    background:var(--campo);border:1px solid transparent;border-radius:var(--r);
+    padding:10px 12px;color:var(--txt);font-family:var(--font);font-size:13.5px;
+    line-height:1.4;cursor:pointer;transition:background .12s;
+  }
+  .linha-t:hover{background:var(--sup)}
+  .linha-t.on{background:var(--sup);border-color:var(--txt2)}
+  .linha-tempo{font-size:12px;color:var(--txt3);font-variant-numeric:tabular-nums;min-width:34px;flex-shrink:0}
+  .linha-t.on .linha-tempo{color:var(--txt)}
+  .trecho-faixa{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .trecho-faixa span{font-size:12.5px;color:var(--txt2)}
+  .trecho-faixa .btn{padding:8px 14px;font-size:12.5px;border-radius:var(--pill)}
+  #trechoTexto{min-height:96px}
+  .trecho-erro{color:#F9B4B4;font-size:13px;margin-top:10px;line-height:1.5}
+  .trecho-erro:empty{display:none}
+  .aviso-linha.erro{color:var(--red)}
+  body.com-modal{overflow:hidden}
+
   /* ── MOBILE ── */
   @media (max-width:900px){
+    .modal-fundo{align-items:flex-end;padding:0}
+    .modal{border-radius:var(--r-card) var(--r-card) 0 0;max-height:92vh;padding:16px 14px 22px}
     .layout{grid-template-columns:1fr}
     header{gap:11px}
     h1{font-size:18px}
@@ -657,7 +705,7 @@
         <div class="btn-row" style="margin-top:14px">
           <button class="btn btn-gold dourado" id="btnGerarLetra" onclick="gerarLetra()" style="flex:1">Gerar letra</button>
           <!-- 05/11/2026: padrão = letra para música de ~1 minuto; marcado = letra completa (treinamento Maestro na íntegra) -->
-          <label class="politico" title="Desmarcado: letra para música de cerca de 1 minuto. Marcado: música completa, com mais versos, ponte e solo.">
+          <label class="politico" title="Desmarcado: letra para música de cerca de 1 minuto (o sistema confere o tamanho). Marcado: música completa — o tamanho acompanha a quantidade de informação do briefing.">
             <input type="checkbox" id="letraExtensa"/> Letra extensa
           </label>
         </div>
@@ -721,7 +769,7 @@
 
         <div style="margin-top:16px">
           <span class="titulo-secao solto">Título da música</span>
-          <input type="text" id="titulo" maxlength="100" placeholder="Preenchido sozinho quando a letra é gerada"/>
+          <input type="text" id="titulo" maxlength="80" placeholder="Preenchido sozinho quando a letra é gerada"/>
         </div>
       </div>
 
@@ -811,6 +859,34 @@
 
 </div>
 
+<!-- ═══════════════ TROCAR UM TRECHO (01/12/2026) ═══════════════
+     Refaz só as linhas escolhidas; o resto da música fica igual.
+     O atendente TOCA na linha (cada uma vem com o segundo em que é
+     cantada) — ninguém digita tempo. -->
+<div class="modal-fundo" id="trechoModal" hidden onclick="if(event.target === this) fecharTrecho()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="trechoTitulo">
+    <div class="modal-topo">
+      <span class="titulo-secao" id="trechoTitulo">Trocar um trecho</span>
+      <button class="btn-campo" type="button" onclick="fecharTrecho()" title="Fechar" aria-label="Fechar"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="card-hint" id="trechoSub">—</div>
+    <div class="trecho-linhas" id="trechoLinhas"></div>
+    <div id="trechoEditar" hidden>
+      <div class="trecho-faixa">
+        <span id="trechoFaixa">—</span>
+        <button class="btn btn-ghost" id="btnOuvirTrecho" type="button" onclick="ouvirTrecho()">Ouvir este trecho</button>
+      </div>
+      <span class="titulo-secao solto">Como deve ficar</span>
+      <textarea id="trechoTexto" oninput="avisoTrecho()" placeholder="Escreva as linhas novas"></textarea>
+      <div class="contador" id="trechoAviso"></div>
+      <button class="btn btn-gold btn-lg" id="btnTrocarTrecho" type="button" onclick="enviarTrecho()" style="margin-top:10px">Refazer só este trecho</button>
+      <div class="trecho-erro" id="trechoErro" role="alert"></div>
+      <div class="custo-nota" id="trechoCusto">Devolve duas versões da música inteira, com o resto igual.</div>
+    </div>
+    <audio id="trechoAudio" preload="none"></audio>
+  </div>
+</div>
+
 <script>
 // ═══════════════════════════════════════════════════════════════
 // LUX MUSIC — criação de música
@@ -853,10 +929,10 @@ let vozEscolhida   = 'male';   // masculina por padrão
 // 05/11/2026: Exclude/Weirdness/Influence que a IA da letra devolve; vão
 // junto no "Criar música" (o servidor confere de novo). null = padrão do gerador.
 let ajustesLetra   = null;
-let taskAtual      = null;
-let pollTimer      = null;
-let inicioGeracao  = null;
+let pollTimer      = null;     // o vigia das músicas em andamento (uma por vez, todas)
+let ultimoEnvio    = null;     // {assinatura, ts}: avisa o 2º clique sem querer na mesma música
 let cortaveis      = {};       // {url, nome} por 'taskId|indice'
+let linksDasVersoes = {};      // link do áudio por 'taskId|indice' (o "Ouvir este trecho" usa)
 let geracoes       = [];       // cada clique em Criar música vira um bloco
 let coverObjectUrl = null;     // URL local do MP3 que está tocando no player
 let coverUploadUrl = '';       // preenchido quando o atendente sobe um MP3
@@ -923,6 +999,11 @@ async function carregarCusto(){
     $('notaCusto').innerHTML =
       'Cada criação gasta (' + reais(d.custoPorGeracao) +
       ') e devolve duas versões da mesma música.';
+    if(d.custoPorTrecho){
+      custoTrecho = d.custoPorTrecho;
+      $('trechoCusto').textContent = 'Trocar o trecho custa ' + reais(d.custoPorTrecho) + ' (uma música nova custa ' +
+        reais(d.custoPorGeracao) + ') e devolve duas versões da música inteira, com o resto igual.';
+    }
   }catch(e){ /* silencioso: o custo é informativo */ }
 }
 
@@ -1577,11 +1658,13 @@ function limparCamposDoProjeto(){
   esqueceDesfazer();
 }
 
-// ── ZERAR: volta a tela ao estado de página recém-aberta ───────
+// ── ZERAR: limpa o formulário para começar outra música ────────
 // Não pergunta nada: o que já foi criado está guardado na aba
 // Pedidos, então não há o que perder.
+// 01/12/2026: a COLUNA DA DIREITA FICA. Ela agora é a lista das músicas
+// desta sessão — a que acabou de ser enviada continua sendo acompanhada
+// enquanto o atendente já escreve a próxima.
 function zerarTela(){
-  pararPolling();
   rascunhoAtual = null;      // a próxima letra abre um pedido NOVO no Histórico
 
   limparCamposDoProjeto();
@@ -1596,12 +1679,8 @@ function zerarTela(){
   $('coverArquivo').style.display = 'none';
   $('coverNome').textContent = '—';
 
-  geracoes = [];
-  cortaveis = {};
-  taskAtual = null;
-  inicioGeracao = null;
+  ultimoEnvio = null;
   restaurarBotao();
-  mostrarPainelVazio();
 
   limparAvisos();
   trocarAba('criar');
@@ -1667,11 +1746,19 @@ async function criarMusica(){
   // áudio de origem. Só a música nova exige escolher o ritmo.
   const ehCover = !!(coverUploadUrl || coverDeTask);
   if(!ehCover && !estilo){ erro('Escolha o ritmo da música.'); return; }
+
+  // 01/12/2026: dá pra criar várias seguidas — então um 2º clique sem querer
+  // na MESMA música (mesma letra, ritmo e voz) pergunta antes de cobrar de novo.
+  const assinatura = [letra, estilo, vozEscolhida, coverUploadUrl, coverDeTask && coverDeTask.taskId].join('|');
+  if(ultimoEnvio && ultimoEnvio.assinatura === assinatura && (Date.now() - ultimoEnvio.ts) < 120000 &&
+     !confirm('Você acabou de criar esta mesma música (mesma letra, ritmo e voz).\n\nCriar de novo? Cada criação é cobrada.')){
+    return;
+  }
+
   const btn = $('btnCriar');
   btn.disabled = true;
   btn.innerHTML = '<span class="spin"></span>Enviando...';
   limparAvisos();
-  inicioGeracao = null;
 
   const corpo = {
     lyrics: letra, style: estilo,
@@ -1696,8 +1783,7 @@ async function criarMusica(){
       desenharGeracoes(); restaurarBotao(); return;
     }
 
-    taskAtual = d.taskId;
-    inicioGeracao = Date.now();
+    ultimoEnvio = { assinatura, ts: Date.now() };
     novaGeracao(d.taskId, $('titulo').value.trim());
     // Espera a coluna terminar de redesenhar: novaGeracao troca o
     // painel vazio pelo cartao da musica e a pagina muda de altura.
@@ -1714,7 +1800,11 @@ async function criarMusica(){
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     }, 80);
     guardarRascunho({ taskId: d.taskId });   // o Histórico acompanha
-    btn.innerHTML = '<span class="spin"></span>' + (ehCover ? 'Refazendo...' : 'Gerando as duas versões...');
+    // 01/12/2026 (Thiago): o botão VOLTA na hora — não precisa esperar esta
+    // ficar pronta para criar a próxima. A coluna ao lado acompanha todas.
+    restaurarBotao();
+    sucesso('Música enviada! Ela fica pronta em 1 a 2 minutos ao lado. ' +
+            'Já pode criar a próxima: clique em "Zerar e começar outra música".', 9000);
     iniciarPolling();
   }catch(e){
     erro('Falha ao falar com o servidor: ' + e.message);
@@ -1734,43 +1824,66 @@ function mostrarPainelVazio(){
     'Você escolhe a que ficou melhor, corta e baixa.</div>';
 }
 
-// ── polling ────────────────────────────────────────────────────
+// ── acompanhamento: TODAS as músicas em andamento (01/12/2026) ──
+// Antes a tela vigiava UMA música (taskAtual) e o botão Criar ficava
+// travado até ela sair. Agora cada geração da coluna tem o seu relógio
+// (g.inicio) e um único vigia pergunta, uma por vez, por todas as que
+// ainda não terminaram. O servidor devolve o que já sabe se a mesma
+// música foi conferida há menos de 2,5 s — então duas abas não pesam.
+const VIGIA_MS       = 4000;
+const LIMITE_ESPERA  = 10 * 60000;   // 10 min (o que já era)
+const LIMITE_RETENTA = 30 * 60000;   // a ferramenta tentando de novo sozinha leva mais
+let vigiando = false;
+
+function emAndamento(g){ return !!(g && g.inicio && !g.terminou); }
+
 function iniciarPolling(){
-  pararPolling(); consultar();
-  pollTimer = setInterval(consultar, 3000);
+  if(!pollTimer) pollTimer = setInterval(vigiarGeracoes, VIGIA_MS);
+  vigiarGeracoes();
 }
 function pararPolling(){
   if(pollTimer){ clearInterval(pollTimer); pollTimer = null; }
 }
 
-async function consultar(){
-  if(!taskAtual) return;
-  if(inicioGeracao && (Date.now() - inicioGeracao) > 600000){
-    pararPolling(); restaurarBotao();
-    erro('A música está demorando muito mais que o normal. O pedido continua salvo — ' +
-         'veja na aba Finalizado daqui a pouco.');
-    return;
-  }
+async function vigiarGeracoes(){
+  if(vigiando) return;                  // a rodada anterior ainda não acabou
+  const pendentes = geracoes.filter(emAndamento);
+  if(!pendentes.length){ pararPolling(); return; }
+  vigiando = true;
   try{
-    const r = await window.__luxFetch(WORKER + '/status?taskId=' + encodeURIComponent(taskAtual));
-    const d = await r.json();
-    if(!d.ok) return;
+    for(const g of pendentes){
+      const limite = (g.dados && g.dados.estado === 'RETENTANDO') ? LIMITE_RETENTA : LIMITE_ESPERA;
+      if(Date.now() - g.inicio > limite){
+        g.terminou = true;
+        atualizarGeracao(g.taskId, g.dados || null);
+        erro('"' + (g.titulo || 'A música') + '" está demorando muito mais que o normal. O pedido continua salvo — ' +
+             'veja na aba Finalizado daqui a pouco.');
+        continue;
+      }
+      try{
+        const r = await window.__luxFetch(WORKER + '/status?taskId=' + encodeURIComponent(g.taskId));
+        const d = await r.json();
+        if(!d.ok) continue;
+        if(d.estado === 'PRONTO' || d.estado === 'FALHOU') g.terminou = true;
+        atualizarGeracao(g.taskId, d);
 
-    atualizarGeracao(taskAtual, d);
-
-    if(d.estado === 'PRONTO'){
-      pararPolling(); restaurarBotao();
-      const seg = Math.round((Date.now() - inicioGeracao)/1000);
-      sucesso('Música pronta em ' + seg + ' segundos 👍', 3000);
-      carregarPedidos(true);   // aparece na aba Pedidos sem recarregar a página
-    }else if(d.estado === 'FALHOU'){
-      pararPolling(); restaurarBotao();
-      const tentou = Number(d.tentativas) || 0;
-      erro('Não deu para criar esta música — e por isso ela NÃO foi cobrada. ' +
-           (tentou ? ('Tentei sozinho ' + tentou + ' ' + (tentou === 1 ? 'vez' : 'vezes') + '. ') : '') +
-           'O motivo está em cada versão.');
+        const nome = '"' + (d.titulo || g.titulo || 'Música') + '"';
+        if(d.estado === 'PRONTO'){
+          const seg = Math.round((Date.now() - g.inicio)/1000);
+          sucesso(nome + ' ficou pronta em ' + seg + ' segundos.', 4000);
+          carregarPedidos(true);   // aparece na aba Finalizado sem recarregar a página
+        }else if(d.estado === 'FALHOU'){
+          const tentou = Number(d.tentativas) || 0;
+          erro('Não deu para criar ' + nome + ' — e por isso ela NÃO foi cobrada. ' +
+               (tentou ? ('Tentei sozinho ' + tentou + ' ' + (tentou === 1 ? 'vez' : 'vezes') + '. ') : '') +
+               'O motivo está em cada versão.');
+        }
+      }catch(e){ /* rede instável: a próxima rodada tenta */ }
     }
-  }catch(e){ /* rede instável: o próximo ciclo tenta */ }
+  }finally{
+    vigiando = false;
+  }
+  if(!geracoes.some(emAndamento)) pararPolling();
 }
 
 // ── AS GERAÇÕES (empilhadas, a mais nova em cima) ──────────────
@@ -1781,7 +1894,8 @@ function agora(){
   return new Date().toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
 }
 function novaGeracao(taskId, titulo){
-  const g = { taskId, titulo: titulo || '', hora: agora(), dados: null };
+  // inicio = o relógio desta música (cada uma tem o seu desde 01/12/2026)
+  const g = { taskId, titulo: titulo || '', hora: agora(), dados: null, inicio: Date.now(), terminou: false };
   geracoes.unshift(g);
   // entra no topo SEM refazer os blocos de baixo: se o atendente estiver
   // ouvindo uma versao anterior, a musica dele nao para.
@@ -1791,13 +1905,34 @@ function novaGeracao(taskId, titulo){
 function atualizarGeracao(taskId, d){
   let g = geracoes.find(x => x.taskId === taskId);
   if(g){ g.dados = d; if(!g.titulo && d && d.titulo) g.titulo = d.titulo; }
-  else { g = { taskId, titulo:(d && d.titulo) || '', hora: agora(), dados: d }; geracoes.unshift(g); }
+  else {
+    g = { taskId, titulo:(d && d.titulo) || '', hora: agora(), dados: d, terminou: true };
+    // aberta pelo Editar / Letra salva AINDA sendo criada: entra no vigia também
+    if(d && (d.estado === 'GERANDO' || d.estado === 'RETENTANDO')){
+      g.inicio = Date.now(); g.terminou = false; setTimeout(iniciarPolling, 0);
+    }
+    geracoes.unshift(g);
+  }
 
   // troca só o bloco que mudou. Refazer a coluna inteira a cada 3s
   // reiniciaria o áudio de uma geração anterior que esteja tocando.
   const el = document.getElementById('ger-' + taskId);
   if(el) el.innerHTML = conteudoDaGeracao(g);
-  else desenharGeracoes();
+  else if(geracoes.length === 1) desenharGeracoes();
+  else $('resultados').insertAdjacentHTML('afterbegin', blocoDaGeracao(g));
+}
+
+// Editar / Letra salva: põe ESTE pedido no topo da coluna sem tirar as
+// outras músicas da sessão (antes a coluna era zerada — com várias
+// músicas sendo criadas, elas sumiriam da vista).
+function mostrarNoTopo(taskId, d){
+  const i = geracoes.findIndex(x => x.taskId === taskId);
+  if(i >= 0){
+    geracoes.splice(i, 1);
+    const el = document.getElementById('ger-' + taskId);
+    if(el) el.remove();
+  }
+  atualizarGeracao(taskId, d);
 }
 
 function desenharGeracoes(){
@@ -1818,8 +1953,7 @@ function conteudoDaGeracao(g){
 
   const arquivo = (d && d.arquivo) || 'musica.mp3';
   const titulo  = (d && d.titulo) || g.titulo || 'Música';
-  const ehAtual = (g.taskId === taskAtual);
-  const decorrido = (ehAtual && inicioGeracao) ? Math.round((Date.now() - inicioGeracao)/1000) : 0;
+  const decorrido = emAndamento(g) ? Math.round((Date.now() - g.inicio)/1000) : 0;
 
   const versoes = musicas.map((m, i) => {
     const nome = 'Versão ' + String.fromCharCode(65 + i);
@@ -1840,12 +1974,16 @@ function conteudoDaGeracao(g){
       estado = m.duracao ? (m.duracao + ' segundos') : 'pronta para baixar';
       const link = WORKER + m.link;
       cortaveis[chave] = { url: link, nome: arquivo };
+      linksDasVersoes[chave] = link;
       corpo =
         htmlPlayer(link, m.duracao) +
         '<div class="versao-acoes">' +
           htmlJoinha(g.taskId, i) +
           '<button class="btn btn-ghost" onclick="cortar(\'' + esc(chave) + '\')">' + IC.tesoura + ' Cortar</button>' +
-          '<button class="btn btn-ghost" onclick="coverDesta(\'' + esc(g.taskId) + '\',' + i + ')">' + IC.mic + ' Cover</button>' +
+          '<button class="btn btn-ghost" onclick="coverDesta(\'' + esc(g.taskId) + '\',' + i + ')" ' +
+            'title="Refaz a música inteira com a MESMA melodia e o mesmo ritmo — você muda a letra antes">' + IC.mic + ' Cover</button>' +
+          '<button class="btn btn-ghost btn-trecho" onclick="abrirTrecho(\'' + esc(g.taskId) + '\',' + i + ')" ' +
+            'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>' +
           '<a class="btn btn-gold btn-mp3" style="text-align:center;text-decoration:none;padding:11px 6px" href="' +
              esc(link + '&dl=1') + '">MP3</a>' +
           botaoWav(link, titulo) +
@@ -1873,7 +2011,8 @@ function conteudoDaGeracao(g){
 
   return '' +
     '<div class="geracao-head">' +
-      '<span class="geracao-nome">' + esc(titulo) + '</span>' +
+      '<span class="geracao-nome">' + esc(titulo) +
+        ((d && d.tipo === 'trecho') ? '<span class="selo-cover">TRECHO NOVO</span>' : '') + '</span>' +
       '<span class="geracao-hora">' + esc(g.hora || '') + '</span>' +
     '</div>' +
     versoes;
@@ -2048,7 +2187,16 @@ async function coverDesta(taskId, indice){
 
     coverUploadUrl = '';
     coverDeTask = { taskId, indice };
-    limparCamposDoProjeto();      // no cover quem manda é a melodia, não o ritmo
+    limparCamposDoProjeto();
+    // 01/12/2026 ("refazer mantendo a MESMA música"): a música é nossa, então
+    // o ritmo original é conhecido — volta preenchido. Antes ficava vazio e o
+    // gerador inventava outro arranjo. Quer mudar o ritmo? É só trocar.
+    if(d.estilo){
+      $('estilo').value = d.estilo;
+      const parR = RITMOS.find(([, prompt]) => prompt === d.estilo);
+      const chipR = parR && document.querySelector('.chip[data-r="' + parR[0] + '"]');
+      if(chipR) chipR.classList.add('on');
+    }
     $('coverNome').textContent = 'Versão ' + String.fromCharCode(65 + indice) + ' de "' + (d.titulo || 'música') + '"';
     $('coverArquivo').style.display = 'flex';
 
@@ -2057,7 +2205,8 @@ async function coverDesta(taskId, indice){
     if(orig) montarPlayer(WORKER + orig.link, orig.duracao); else fecharPlayer();
 
     trocarAba('criar');
-    sucesso('Letra carregada. Mude o que quiser (palavra, voz, ritmo) e clique em Criar música — a melodia é mantida.');
+    sucesso('Letra carregada, com o mesmo ritmo. Mude as palavras e clique em Criar música — a melodia é mantida. ' +
+            'Se for mudar só uma ou duas linhas, "Trocar trecho" deixa o resto da música idêntico.', 10000);
     $('letra').scrollIntoView({behavior:'smooth', block:'center'});
   }catch(e){
     erro('Falha ao carregar a música: ' + e.message);
@@ -2137,7 +2286,10 @@ const IC = {
   play: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
   pausa: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>',
   // fone de ouvido — o botão Prévia (Material Icons "headphones")
-  fone: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9z"/></svg>'
+  fone: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9z"/></svg>',
+  // 01/12/2026: lápis do nome (Material "edit") e trocar trecho (Material "edit_note")
+  lapis: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+  trecho: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h11v2H3v-2zm0-2h11V6H3v2zm0 8h7v-2H3v2zm15.01-3.13.71-.71a.996.996 0 0 1 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.3 5.3V21h2.12l5.3-5.3-2.12-2.12z"/></svg>'
 };
 
 const SVG_JOINHA = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
@@ -2389,19 +2541,14 @@ async function continuarRascunho(id){
 
     rascunhoAtual = id;
 
-    // se já tinha virado música, mostra as versões junto
-    geracoes = [];
+    // se já tinha virado música, mostra as versões junto (no topo da
+    // coluna, sem tirar as outras músicas da sessão)
     if(d.taskId){
-      taskAtual = d.taskId;
-      inicioGeracao = null;
       try{
         const rs = await window.__luxFetch(WORKER + '/pedido?taskId=' + encodeURIComponent(d.taskId));
         const ds = await rs.json();
-        if(ds.ok) atualizarGeracao(d.taskId, ds);
-      }catch(e){ mostrarPainelVazio(); }
-    }else{
-      taskAtual = null;
-      mostrarPainelVazio();
+        if(ds.ok) mostrarNoTopo(d.taskId, ds);
+      }catch(e){ /* a coluna fica como estava */ }
     }
 
     trocarAba('criar');
@@ -2483,11 +2630,14 @@ function pintarPedidos(itens, busca){
 
   alvo.innerHTML = itens.map(p => {
     const versoes = p.versoes || [];
+    // o gerador guarda o original ~14 dias: depois disso não dá para trocar trecho
+    const daPraTrocar = (Date.now() - (Number(p.criadoTs) || 0)) < 14 * 86400000;
     let corpo;
 
     if(versoes.length){
       corpo = versoes.map(v => {
         const link = WORKER + v.link;
+        linksDasVersoes[p.taskId + '|' + v.indice] = link;
         return '<div class="faixa">' +
           '<span class="faixa-nome">Versão ' + String.fromCharCode(65 + v.indice) + '</span>' +
           htmlJoinha(p.taskId, v.indice) +
@@ -2495,6 +2645,10 @@ function pintarPedidos(itens, busca){
           '<a class="btn btn-gold faixa-baixar" href="' + esc(link + '&dl=1') + '">MP3</a>' +
           botaoWav(link, p.titulo) +
           botaoPrevia(link, p.titulo, 'faixa-baixar') +
+          (daPraTrocar
+            ? '<button class="btn btn-ghost faixa-baixar" type="button" onclick="abrirTrecho(\'' + esc(p.taskId) + '\',' + v.indice + ')" ' +
+              'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>'
+            : '') +
         '</div>';
       }).join('');
     }else{
@@ -2505,11 +2659,15 @@ function pintarPedidos(itens, busca){
       ) + '</div>';
     }
 
+    const andando = (p.estado === 'GERANDO' || p.estado === 'RETENTANDO');
     return '<div class="pedido">' +
       '<div class="pedido-topo">' +
         '<div class="pedido-info">' +
-          '<div class="pedido-nome">' + esc(p.titulo) +
+          '<div class="pedido-nome"><span class="nome-txt">' + esc(p.titulo) + '</span>' +
             (p.tipo === 'cover' ? '<span class="selo-cover">COVER</span>' : '') +
+            (p.tipo === 'trecho' ? '<span class="selo-cover">TRECHO NOVO</span>' : '') +
+            '<button class="btn-lapis" type="button" title="Mudar o nome" aria-label="Mudar o nome da música" ' +
+              'onclick="renomearPedido(\'' + esc(p.taskId) + '\', this)">' + IC.lapis + '</button>' +
           '</div>' +
           '<div class="pedido-meta">' + esc(p.dia) + ' às ' + esc(p.hora) +
             (p.estilo ? ' · ' + esc(String(p.estilo).slice(0, 42)) : '') +
@@ -2520,6 +2678,9 @@ function pintarPedidos(itens, busca){
       '</div>' +
         '<div class="pedido-acoes">' +
           '<button class="btn btn-ghost" onclick="editarPedido(\'' + esc(p.taskId) + '\')">Editar</button>' +
+          (andando ? '' :
+            '<button class="btn btn-ghost btn-lixeira" type="button" title="Apagar da lista" aria-label="Apagar esta música da lista" ' +
+              'onclick="apagarPedido(\'' + esc(p.taskId) + '\', this)">' + IC.lixo + '</button>') +
         '</div>' +
       '</div>' +
       '<div class="pedido-versoes">' + corpo + '</div>' +
@@ -2554,23 +2715,249 @@ async function editarPedido(taskId){
       if(el) el.classList.add('on');
     }
 
-    // mostra as músicas daquele pedido na coluna da direita
-    // abrir um pedido recomeça a coluna: aparece só ele. Criar de
-    // novo daqui empilha por cima.
-    taskAtual = taskId;
-    inicioGeracao = null;
+    // mostra as músicas daquele pedido no TOPO da coluna da direita
+    // (01/12/2026: as outras músicas da sessão continuam lá embaixo)
     coverUploadUrl = ''; coverDeTask = null;
     $('coverArquivo').style.display = 'none';
     fecharPlayer();
-    geracoes = [];
-    atualizarGeracao(taskId, d);
+    mostrarNoTopo(taskId, d);
 
     trocarAba('criar');
-    sucesso('Pedido carregado. Altere o que quiser e crie de novo — ou use o botão Cover numa das versões para manter a melodia.');
+    // Criar música daqui = música NOVA (melodia diferente). Para manter a
+    // mesma música, os dois caminhos ficam em cada versão ao lado.
+    sucesso('Pedido carregado. Atenção: "Criar música" daqui faz uma música NOVA, com outra melodia. ' +
+            'Para manter a mesma música, use nas versões ao lado: "Trocar trecho" (muda só umas linhas) ' +
+            'ou "Cover" (refaz a letra inteira com a mesma melodia).', 12000);
   }catch(e){
     erro('Falha ao abrir o pedido: ' + e.message);
   }
 }
+
+// ── LIXEIRA da aba Finalizado (01/12/2026) ─────────────────────
+// Só tira da lista: a música já foi criada, então o valor cobrado não
+// muda; e o que tem joinha continua nos Favoritos.
+async function apagarPedido(taskId, botao){
+  const card = botao.closest('.pedido');
+  const nomeEl = card && card.querySelector('.nome-txt');
+  const nome = nomeEl ? nomeEl.textContent : 'esta música';
+  const temJoinha = !!(card && card.querySelector('.joinha.on'));
+  if(!confirm('Apagar "' + nome + '" da lista?\n\n' +
+              'Ela some da aba Finalizado.' + (temJoinha ? ' Como tem joinha, continua na aba Favoritos.' : '') +
+              '\nO valor cobrado não muda (a música já foi criada).')) return;
+  const antes = botao.innerHTML;
+  botao.disabled = true;
+  botao.innerHTML = '<span class="spin"></span>';
+  try{
+    const r = await window.__luxFetch(WORKER + '/pedido/apagar', { method:'POST', body: JSON.stringify({ taskId }) });
+    const d = await r.json();
+    if(!d.ok){ erro(d.error || 'Não consegui apagar essa música.'); botao.disabled = false; botao.innerHTML = antes; return; }
+    if(card){
+      card.style.transition = 'opacity .2s';
+      card.style.opacity = '0';
+      setTimeout(() => {
+        card.remove();
+        const restam = document.querySelectorAll('#listaPedidos .pedido').length;
+        if(!restam) carregarPedidos(true);
+        else $('contadorPedidos').textContent = restam + (restam === 1 ? ' música' : ' músicas');
+      }, 200);
+    }
+    sucesso('"' + nome + '" saiu da lista.', 3000);
+  }catch(e){
+    erro('Falha ao falar com o servidor: ' + e.message);
+    botao.disabled = false; botao.innerHTML = antes;
+  }
+}
+
+// ── LÁPIS: mudar o nome da música (01/12/2026) ─────────────────
+// Edita ali mesmo, na linha. Enter salva, Esc cancela. O servidor leva o
+// nome novo também para o joinha e para o Financeiro.
+function renomearPedido(taskId, botao){
+  const caixa = botao.closest('.pedido-nome');
+  if(!caixa || caixa.nextElementSibling && caixa.nextElementSibling.classList.contains('nome-edita')) return;
+  const span  = caixa.querySelector('.nome-txt');
+  const atual = span ? span.textContent : '';
+
+  const form = document.createElement('div');
+  form.className = 'nome-edita';
+  form.innerHTML = '<input type="text" maxlength="80" aria-label="Nome da música"/>' +
+                   '<button class="btn btn-gold" type="button">Salvar</button>' +
+                   '<button class="btn btn-ghost" type="button">Cancelar</button>';
+  const inp = form.querySelector('input');
+  const [btnS, btnC] = form.querySelectorAll('button');
+  inp.value = atual;
+  caixa.style.display = 'none';
+  caixa.after(form);
+  inp.focus(); inp.select();
+
+  const fechar = () => { form.remove(); caixa.style.display = ''; };
+  const salvar = async () => {
+    const novo = inp.value.replace(/\s+/g, ' ').trim();
+    if(!novo){ inp.focus(); return; }
+    if(novo === atual){ fechar(); return; }
+    btnS.disabled = true;
+    btnS.innerHTML = '<span class="spin"></span>';
+    try{
+      const r = await window.__luxFetch(WORKER + '/pedido/renomear', { method:'POST', body: JSON.stringify({ taskId, titulo: novo }) });
+      const d = await r.json();
+      if(!d.ok){ erro(d.error || 'Não consegui salvar o nome.'); btnS.disabled = false; btnS.textContent = 'Salvar'; return; }
+      if(span) span.textContent = d.titulo;
+      // WAV e Prévia levam o nome no arquivo: acompanham sem redesenhar a linha
+      const card = caixa.closest('.pedido');
+      if(card) card.querySelectorAll('[data-titulo]').forEach(el => el.setAttribute('data-titulo', d.titulo));
+      // a mesma música na coluna da criação muda junto
+      const g = geracoes.find(x => x.taskId === taskId);
+      if(g){
+        g.titulo = d.titulo;
+        if(g.dados){ g.dados.titulo = d.titulo; if(d.arquivo) g.dados.arquivo = d.arquivo; }
+        atualizarGeracao(taskId, g.dados);
+      }
+      fechar();
+      sucesso('Nome salvo.', 2500);
+    }catch(e){
+      erro('Falha ao falar com o servidor: ' + e.message);
+      btnS.disabled = false; btnS.textContent = 'Salvar';
+    }
+  };
+  btnS.onclick = salvar;
+  btnC.onclick = fechar;
+  inp.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); salvar(); }
+    else if(e.key === 'Escape'){ e.preventDefault(); fechar(); }
+  });
+}
+
+// ── TROCAR UM TRECHO (01/12/2026) ──────────────────────────────
+// "Refazer parte da música mantendo a mesma música." O servidor diz em
+// que segundo cada linha é cantada; o atendente toca na(s) linha(s),
+// escreve como deve ficar e o gerador refaz SÓ aquele pedaço — o resto
+// fica igual. Medido: só a janela trocada muda.
+let trecho = null;          // { taskId, indice, linhas, de, ate, link, titulo }
+let custoTrecho = null;     // preço do trecho (vem do /saldo)
+let ouvirTimer = null;
+
+function contaPalavras(t){ return String(t || '').split(/\s+/).filter(p => /[a-z0-9à-ú]/i.test(p)).length; }
+
+async function abrirTrecho(taskId, indice){
+  trecho = { taskId, indice, linhas: [], de: -1, ate: -1, link: linksDasVersoes[taskId + '|' + indice] || '', titulo: '' };
+  const versao = 'Versão ' + String.fromCharCode(65 + indice);
+  $('trechoSub').textContent = versao + ' — lendo em que segundo cada linha é cantada…';
+  $('trechoLinhas').innerHTML = '<div class="aviso-linha"><span class="spin"></span>Carregando a letra…</div>';
+  $('trechoEditar').hidden = true;
+  $('trechoErro').textContent = '';
+  $('btnOuvirTrecho').style.display = trecho.link ? '' : 'none';
+  $('trechoModal').hidden = false;
+  document.body.classList.add('com-modal');
+  try{
+    const r = await window.__luxFetch(WORKER + '/trecho/linhas?taskId=' + encodeURIComponent(taskId) + '&indice=' + indice);
+    const d = await r.json();
+    if(!trecho || trecho.taskId !== taskId || trecho.indice !== indice) return;   // fechou ou abriu outra no meio
+    if(!d.ok){
+      $('trechoLinhas').innerHTML = '<div class="aviso-linha erro">' + esc(d.error || 'Não consegui ler a letra desta versão.') + '</div>';
+      return;
+    }
+    trecho.linhas = d.linhas || [];
+    trecho.titulo = d.titulo || '';
+    $('trechoSub').innerHTML = versao + ' de <strong>' + esc(trecho.titulo || 'Música') + '</strong>. ' +
+      'Toque na linha que vai mudar — para um pedaço maior, toque na primeira e depois na última. O resto da música fica igual.';
+    pintarLinhasTrecho();
+  }catch(e){
+    $('trechoLinhas').innerHTML = '<div class="aviso-linha erro">Falha ao falar com o servidor: ' + esc(e.message) + '</div>';
+  }
+}
+
+function pintarLinhasTrecho(){
+  $('trechoLinhas').innerHTML = trecho.linhas.map((l, i) => {
+    const sel = trecho.de >= 0 && i >= trecho.de && i <= trecho.ate;
+    return '<button type="button" class="linha-t' + (sel ? ' on' : '') + '" aria-pressed="' + sel + '" onclick="escolherLinhaTrecho(' + i + ')">' +
+             '<span class="linha-tempo">' + mmss(l.ini) + '</span><span>' + esc(l.texto) + '</span></button>';
+  }).join('');
+}
+
+// 1º toque: uma linha. Toque fora: estica até ela. Toque dentro de um
+// pedaço de várias linhas: recomeça só com aquela.
+function escolherLinhaTrecho(i){
+  if(!trecho) return;
+  if(trecho.de < 0 || (trecho.de !== trecho.ate && i >= trecho.de && i <= trecho.ate)){ trecho.de = trecho.ate = i; }
+  else { trecho.de = Math.min(trecho.de, i); trecho.ate = Math.max(trecho.ate, i); }
+  pintarLinhasTrecho();
+  const sel = trecho.linhas.slice(trecho.de, trecho.ate + 1);
+  $('trechoTexto').value = sel.map(l => l.texto).join('\n');
+  $('trechoFaixa').textContent = (sel.length === 1 ? 'Linha ' + (trecho.de + 1) : 'Linhas ' + (trecho.de + 1) + ' a ' + (trecho.ate + 1)) +
+    ' · ' + mmss(sel[0].ini) + ' a ' + mmss(sel[sel.length - 1].fim);
+  $('trechoEditar').hidden = false;
+  $('trechoErro').textContent = '';
+  avisoTrecho();
+  $('trechoTexto').focus();
+}
+
+function avisoTrecho(){
+  if(!trecho || trecho.de < 0) return;
+  const antes  = contaPalavras(trecho.linhas.slice(trecho.de, trecho.ate + 1).map(l => l.texto).join(' '));
+  const depois = contaPalavras($('trechoTexto').value);
+  let msg = '';
+  if(depois > antes * 1.5 + 2) msg = 'O texto novo tem bem mais palavras que o original (' + depois + ' × ' + antes + ') — pode ficar corrido. Tente enxugar.';
+  else if(antes && (trecho.linhas[trecho.ate].fim - trecho.linhas[trecho.de].ini) < 10) msg = 'Trecho curto: as linhas vizinhas entram junto, iguais, para completar 10 segundos.';
+  $('trechoAviso').textContent = msg;
+  $('trechoAviso').className = 'contador' + (depois > antes * 1.5 + 2 ? ' estourou' : '');
+}
+
+function ouvirTrecho(){
+  if(!trecho || trecho.de < 0 || !trecho.link) return;
+  const a = $('trechoAudio');
+  const ini = Math.max(0, trecho.linhas[trecho.de].ini - 1);
+  const fim = trecho.linhas[trecho.ate].fim + 0.6;
+  document.querySelectorAll('audio').forEach(x => { if(x !== a) x.pause(); });
+  const comecar = () => {
+    try{ a.currentTime = ini; }catch(e){}
+    a.play().catch(() => {});
+    clearInterval(ouvirTimer);
+    ouvirTimer = setInterval(() => { if(a.currentTime >= fim || a.ended){ a.pause(); clearInterval(ouvirTimer); } }, 150);
+  };
+  if(a.getAttribute('src') === trecho.link && a.readyState >= 1) comecar();
+  else { a.src = trecho.link; a.addEventListener('loadedmetadata', comecar, { once:true }); a.load(); }
+}
+
+function fecharTrecho(){
+  const a = $('trechoAudio');
+  if(a){ a.pause(); clearInterval(ouvirTimer); }
+  $('trechoModal').hidden = true;
+  document.body.classList.remove('com-modal');
+  trecho = null;
+}
+
+async function enviarTrecho(){
+  if(!trecho || trecho.de < 0) return;
+  const texto = $('trechoTexto').value.trim();
+  if(!texto){ $('trechoErro').textContent = 'Escreva como o trecho deve ficar.'; $('trechoTexto').focus(); return; }
+  const btn = $('btnTrocarTrecho');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Enviando...';
+  $('trechoErro').textContent = '';
+  try{
+    const r = await window.__luxFetch(WORKER + '/trocarTrecho', { method:'POST', body: JSON.stringify({
+      taskId: trecho.taskId, indice: trecho.indice, de: trecho.de, ate: trecho.ate, texto }) });
+    const d = await r.json();
+    if(!d.ok){ $('trechoErro').textContent = d.error || 'Não deu para trocar o trecho.'; return; }
+    fecharTrecho();
+    trocarAba('criar');
+    novaGeracao(d.taskId, d.titulo || 'Música');
+    iniciarPolling();
+    setTimeout(() => {
+      const alvo = $('resultados');
+      if(alvo) window.scrollTo({ top: Math.max(0, alvo.getBoundingClientRect().top + window.scrollY - 12), behavior: 'smooth' });
+    }, 80);
+    sucesso('Trecho enviado! A música volta em 1 a 2 minutos ao lado, com o resto igual. Ouça as duas versões e escolha.', 9000);
+  }catch(e){
+    $('trechoErro').textContent = 'Falha ao falar com o servidor: ' + e.message;
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'Refazer só este trecho';
+  }
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape' && !$('trechoModal').hidden) fecharTrecho();
+});
 
 // ── início ─────────────────────────────────────────────────────
 montarChips();
