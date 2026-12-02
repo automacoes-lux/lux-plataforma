@@ -726,10 +726,42 @@
   .pedido.grupo .nao-cobrado{display:inline;font-size:12.5px}
   #resultados .periodo{margin-bottom:10px}
 
+  /* ── 01/12/2026 (Thiago): bolinha "⋯" no meio do lado direito do cartão, como na
+     referência. Cortar, WAV, Prévia e Apagar moram dentro dela; no cartão ficam só
+     joinha · Baixar · Editar · Trocar trecho. ── */
+  .musica-mais{position:relative;align-self:center;flex-shrink:0}
+  .btn-mais{
+    width:38px;height:38px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--sup);color:var(--txt);display:grid;place-items:center;
+    transition:background .15s,transform .15s;
+  }
+  .btn-mais svg{width:22px;height:22px;fill:currentColor}
+  .btn-mais:hover,.btn-mais[aria-expanded="true"]{background:#3A3B41}
+  .btn-mais:focus-visible{outline:2px solid var(--txt2);outline-offset:2px}
+  .menu-versao{
+    position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:214px;
+    background:#232428;border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.55);
+    display:flex;flex-direction:column;gap:2px;
+  }
+  .menu-versao[hidden]{display:none}
+  .menu-versao.acima{top:auto;bottom:calc(100% + 6px)}
+  .menu-item{
+    display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:none;cursor:pointer;
+    background:transparent;color:var(--txt);font-family:var(--font);font-size:13.5px;
+    padding:10px 12px;border-radius:10px;white-space:nowrap;
+  }
+  .menu-item:hover:not(:disabled),.menu-item:focus-visible{background:var(--sup);outline:none}
+  .menu-item:disabled{color:var(--txt2);cursor:default}
+  .menu-item .ic-sv{width:17px;height:17px;fill:currentColor;flex-shrink:0}
+  .menu-item .spin{margin:0}
+  .menu-item.perigo{color:var(--red)}
+  .menu-sep{height:1px;background:var(--line);margin:4px 6px}
+
   /* ── MOBILE ── */
   @media (max-width:900px){
     .musica-capa{width:64px;height:64px;border-radius:10px}
     .musica,.musica.player{gap:11px;align-items:flex-start}
+    .btn-mais{width:36px;height:36px}
     .musica-hora{display:none}
     .musica-acoes .btn{padding:6px 10px}
     .modal-fundo{align-items:flex-end;padding:0}
@@ -1754,7 +1786,8 @@ async function baixarWav(botao){
   if(botao.disabled) return;
   const antes = botao.innerHTML;
   botao.disabled = true;
-  botao.innerHTML = '<span class="spin"></span>';
+  // no menu "⋯" o item mostra o que está fazendo (o botão antigo só girava)
+  botao.innerHTML = '<span class="spin"></span>' + (botao.classList.contains('menu-item') ? 'Montando o WAV…' : '');
   let ctx = null;
   try{
     // o link do áudio é público (token na URL): dá pra buscar direto.
@@ -1776,7 +1809,7 @@ async function baixarWav(botao){
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }catch(e){
     if(e.message === MUSICA_EXPIRADA) erro(MUSICA_EXPIRADA);
-    else erro('Não consegui montar o WAV: ' + e.message + '. O MP3 continua disponível no botão ao lado.');
+    else erro('Não consegui montar o WAV: ' + e.message + '. O MP3 continua disponível no botão Baixar.');
   }finally{
     if(ctx) try{ ctx.close(); }catch(e){}
     botao.disabled = false;
@@ -2277,7 +2310,8 @@ function cartoesDoPedido(p){
       const manter = recente || favoritos.has(chave);
       out.push({ i, sig: 'pronta|' + v.duracao + '|' + p.titulo + '|' + p.tipo + '|' + manter, html: cartaoMusica({ ...base, chave, indice: i,
         estado: 'pronta', link, duracao: v.duracao, taskId: p.taskId, hora: p.hora,
-        acoes: acoesDaVersao(p.taskId, i, link, p.titulo, { trecho: recente, gestao: true, manter }) }) });
+        acoes: acoesDaVersao(p.taskId, i, link, p.titulo, { trecho: recente, gestao: true, manter }),
+        mais:  menuDaVersao(p.taskId, i, link, p.titulo, { gestao: true }) }) });
       continue;
     }
     if(!andando) continue;      // pedido terminado: versão que não saiu (ou foi pra lixeira) não aparece
@@ -2441,36 +2475,90 @@ function cartaoMusica(o){
       '<div class="musica-linha"><div class="trilha"><div class="cheio"></div><div class="bolinha"></div></div>' +
         '<span class="tempo">0:00 / ' + mmss(d) + '</span>' + quemGerou(o.atendente) + '</div>' +
     '</div>' +
+    (o.mais || '') +                       // a bolinha "⋯" (01/12/2026)
     '<audio preload="' + (d ? 'none' : 'metadata') + '" src="' + esc(o.link) + '"></audio>' +
   '</div>';
 }
 
-// As pílulas de ação de uma versão (as mesmas de sempre, menores)
+// As pílulas de ação de uma versão.
+// (01/12/2026, Thiago) No cartão ficam só 4: joinha · Baixar (o MP3) · Editar ·
+// Trocar trecho. Cortar, WAV, Prévia e Apagar foram para a bolinha "⋯" no lado
+// direito do cartão — ver menuDaVersao(). O botão Cover saiu: o Editar faz o
+// mesmo (mantém a melodia).
 function acoesDaVersao(taskId, i, link, titulo, extras){
-  const chave = taskId + '|' + i;
   const e = extras || {};
   return htmlJoinha(taskId, i) +
-    (e.cortar === false ? '' :
-      '<button class="btn btn-ghost" type="button" onclick="cortar(\'' + esc(chave) + '\')">' + IC.tesoura + ' Cortar</button>') +
-    // (01/12/2026, Thiago) o botão Cover saiu: o Editar faz o mesmo (mantém a melodia)
-    (e.trecho === false ? '' :
-      '<button class="btn btn-ghost btn-trecho" type="button" onclick="abrirTrecho(\'' + esc(taskId) + '\',' + i + ')" ' +
-        'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>') +
-    '<a class="btn btn-gold btn-mp3" href="' + esc(link + '&dl=1') + '">MP3</a>' +
-    botaoWav(link, titulo) +
-    botaoPrevia(link, titulo) +
-    // 01/12/2026 (Thiago): Editar e a lixeira em CADA versão, ao lado da Prévia
-    // (antes ficavam em cima e valiam para as duas versões juntas)
+    '<a class="btn btn-gold btn-mp3" href="' + esc(link + '&dl=1') + '" title="Baixa a música em MP3">' + IC.baixar + ' Baixar</a>' +
     (e.gestao
       ? '<button class="btn btn-ghost" type="button" onclick="editarPedido(\'' + esc(taskId) + '\',' + i + ',' + (e.manter ? 'true' : 'false') + ')" ' +
           'title="' + (e.manter ? 'Traz tudo de volta para você mudar — a melodia desta versão é mantida'
-                                : 'Traz tudo de volta para você mudar (música com mais de 14 dias: sai outra melodia)') + '">Editar</button>' +
-        '<button class="btn btn-ghost btn-lixeira" type="button" title="Apagar esta versão" aria-label="Apagar esta versão" ' +
-          'onclick="apagarVersao(\'' + esc(taskId) + '\',' + i + ', this)">' + IC.lixo + '</button>'
-      : '');
+                                : 'Traz tudo de volta para você mudar (música com mais de 14 dias: sai outra melodia)') + '">Editar</button>'
+      : '') +
+    (e.trecho === false ? '' :
+      '<button class="btn btn-ghost btn-trecho" type="button" onclick="abrirTrecho(\'' + esc(taskId) + '\',' + i + ')" ' +
+        'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>');
   // (o "+ Músicas da Lux" saiu daqui: quem define a biblioteca é o Thiago,
   // pela área de admin dentro de "Músicas da Lux")
 }
+
+// A bolinha "⋯" (01/12/2026): o resto das funções da versão, num menu.
+// Link e título vão em ATRIBUTO (título é texto livre — ver botaoWav).
+// WAV e Prévia mostram o andamento no próprio item (o menu fica aberto).
+function menuDaVersao(taskId, i, link, titulo, extras){
+  const e = extras || {};
+  const chave = taskId + '|' + i;
+  const dados = ' data-link="' + esc(link) + '" data-titulo="' + esc(titulo || 'musica') + '"';
+  return '<div class="musica-mais">' +
+    '<button class="btn-mais" type="button" title="Mais opções" aria-label="Mais opções desta versão" aria-haspopup="menu" aria-expanded="false" ' +
+      'onclick="alternarMenuVersao(this)">' + IC.mais + '</button>' +
+    '<div class="menu-versao" role="menu" hidden>' +
+      '<button class="menu-item" role="menuitem" type="button" onclick="fecharMenusVersao(); cortar(\'' + esc(chave) + '\')">' + IC.tesoura + 'Cortar</button>' +
+      '<button class="menu-item" role="menuitem" type="button"' + dados + ' title="Mesmo áudio do MP3, em .wav — para quando o cliente exige esse formato" ' +
+        'onclick="baixarWav(this)">' + IC.baixar + 'Baixar em WAV</button>' +
+      '<button class="menu-item" role="menuitem" type="button"' + dados + ' title="Trecho de 20 s com a voz da Lux por cima — para mandar ao cliente antes do pagamento" ' +
+        'onclick="baixarPrevia(this)">' + IC.fone + 'Prévia para o cliente</button>' +
+      (e.gestao
+        ? '<div class="menu-sep"></div>' +
+          '<button class="menu-item perigo" role="menuitem" type="button" onclick="apagarVersao(\'' + esc(taskId) + '\',' + i + ', this)">' + IC.lixo + 'Apagar esta versão</button>'
+        : '') +
+    '</div>' +
+  '</div>';
+}
+
+// Abre/fecha o menu "⋯". Um aberto por vez; abre para cima quando não cabe embaixo.
+function alternarMenuVersao(botao){
+  const menu = botao.nextElementSibling;
+  if(!menu) return;
+  const abrir = menu.hidden;
+  fecharMenusVersao();
+  if(!abrir) return;
+  menu.classList.remove('acima');
+  menu.hidden = false;
+  botao.setAttribute('aria-expanded', 'true');
+  const r = botao.getBoundingClientRect();
+  if(r.bottom + 6 + menu.offsetHeight > window.innerHeight - 8 && r.top - 6 - menu.offsetHeight > 8) menu.classList.add('acima');
+  const primeiro = menu.querySelector('.menu-item');
+  if(primeiro) primeiro.focus({ preventScroll: true });
+}
+function fecharMenusVersao(){
+  document.querySelectorAll('.menu-versao:not([hidden])').forEach(m => {
+    m.hidden = true;
+    const b = m.previousElementSibling;
+    if(b) b.setAttribute('aria-expanded', 'false');
+  });
+}
+// clique fora fecha; Esc fecha e devolve o foco à bolinha
+document.addEventListener('click', ev => {
+  if(!ev.target.closest('.musica-mais')) fecharMenusVersao();
+});
+document.addEventListener('keydown', ev => {
+  if(ev.key !== 'Escape') return;
+  const aberto = document.querySelector('.menu-versao:not([hidden])');
+  if(!aberto) return;
+  fecharMenusVersao();
+  const b = aberto.previousElementSibling;
+  if(b) b.focus();
+});
 
 // "em 4:32" / "agora" — o servidor manda os segundos que faltam e a
 // tela só escreve; a cada consulta (3s) o número desce sozinho.
@@ -2701,7 +2789,10 @@ const IC = {
   fone: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4.97 0-9 4.03-9 9v7c0 1.1.9 2 2 2h4v-8H5v-1c0-3.87 3.13-7 7-7s7 3.13 7 7v1h-4v8h4c1.1 0 2-.9 2-2v-7c0-4.97-4.03-9-9-9z"/></svg>',
   // 01/12/2026: lápis do nome (Material "edit") e trocar trecho (Material "edit_note")
   lapis: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
-  trecho: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h11v2H3v-2zm0-2h11V6H3v2zm0 8h7v-2H3v2zm15.01-3.13.71-.71a.996.996 0 0 1 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.3 5.3V21h2.12l5.3-5.3-2.12-2.12z"/></svg>'
+  trecho: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h11v2H3v-2zm0-2h11V6H3v2zm0 8h7v-2H3v2zm15.01-3.13.71-.71a.996.996 0 0 1 1.41 0l.71.71c.39.39.39 1.02 0 1.41l-.71.71-2.12-2.12zm-.71.71-5.3 5.3V21h2.12l5.3-5.3-2.12-2.12z"/></svg>',
+  // 01/12/2026: Baixar (Material "download") e a bolinha "⋯" (três pontos grandes)
+  baixar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.3"/><circle cx="12" cy="12" r="2.3"/><circle cx="19" cy="12" r="2.3"/></svg>'
 };
 
 const SVG_JOINHA = '<svg viewBox="0 0 24 24" aria-hidden="true">' +
@@ -2815,7 +2906,8 @@ function pintarFavoritos(itens, busca){
       '<div class="pedido-versoes">' +
         cartaoMusica({ chave: p.taskId + '|' + p.indice, estado: 'pronta', link, duracao: p.duracao,
           titulo: p.titulo, tipo: p.tipo, indice: p.indice, ritmo: p.estilo || '',
-          acoes: acoesDaVersao(p.taskId, p.indice, link, p.titulo, { trecho: false }) }) +
+          acoes: acoesDaVersao(p.taskId, p.indice, link, p.titulo, { trecho: false }),
+          mais:  menuDaVersao(p.taskId, p.indice, link, p.titulo) }) +
       '</div>' +
     '</div>';
   }).join('');
