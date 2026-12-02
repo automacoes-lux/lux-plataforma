@@ -578,6 +578,13 @@
   .trecho-erro:empty{display:none}
   .aviso-linha.erro{color:var(--red)}
   body.com-modal{overflow:hidden}
+  /* 01/12/2026: aviso de música longa para o ritmo (antes de criar) */
+  .modal-tamanho{width:min(460px,100%)}
+  .tamanho-texto{font-size:14px;line-height:1.6;color:var(--txt2);margin:2px 0 14px}
+  .tamanho-texto b{color:var(--txt);font-weight:600}
+  .tamanho-acoes{display:flex;flex-direction:column;gap:8px}
+  .tamanho-acoes .btn{width:100%;justify-content:center}
+  #tamanhoErro{margin:0 0 12px}
 
   /* ── 01/12/2026: COVER — três origens + biblioteca "Músicas da Lux" ── */
   .cover-box .titulo-secao{color:var(--cta-b)}     /* título em amarelo (Thiago, 01/12/2026) */
@@ -1087,6 +1094,27 @@
       <div class="custo-nota" id="trechoCusto">Devolve duas versões da música inteira, com o resto igual.</div>
     </div>
     <audio id="trechoAudio" preload="none"></audio>
+  </div>
+</div>
+
+<!-- 01/12/2026, 22h (Thiago: "fique entre 1 minuto e 1 minuto e 15"). A letra padrão que,
+     NO RITMO ESCOLHIDO, passaria disso pergunta antes de criar — ritmo lento canta cada
+     sílaba devagar (o Gospel da Roberta deu 2:08 com 93 palavras). O texto da atendente
+     só muda se ela pedir. -->
+<div class="modal-fundo" id="tamanhoModal" hidden onclick="if(event.target === this) fecharTamanho()">
+  <div class="modal modal-tamanho" role="dialog" aria-modal="true" aria-labelledby="tamanhoTitulo">
+    <div class="modal-topo">
+      <span class="titulo-secao" id="tamanhoTitulo">Essa música vai ficar longa</span>
+      <button class="btn-campo" type="button" onclick="fecharTamanho()" title="Fechar" aria-label="Fechar"><svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="tamanho-texto" id="tamanhoTexto">—</div>
+    <div class="trecho-erro" id="tamanhoErro" role="alert"></div>
+    <div class="tamanho-acoes">
+      <button class="btn btn-gold btn-lg dourado" type="button" onclick="criarMusica({ encurtar: true })">Encurtar a letra e criar</button>
+      <button class="btn btn-ghost" type="button" onclick="criarMusica({ criarAssim: true })">Criar assim mesmo</button>
+      <button class="btn btn-ghost" type="button" onclick="fecharTamanho()">Voltar e editar a letra</button>
+    </div>
+    <div class="custo-nota">Encurtar não muda o preço. Se o cliente quer uma música maior, marque "Letra extensa".</div>
   </div>
 </div>
 
@@ -1944,7 +1972,12 @@ async function gerarLetra(){
 }
 
 // ── criar música (ou cover, se houver áudio de origem) ─────────
-async function criarMusica(){
+// opcoes (vem da janela "Essa música vai ficar longa", 01/12/2026):
+//   { encurtar:true }   → o servidor encurta a letra para o ritmo e cria
+//   { criarAssim:true } → cria com a letra como está
+async function criarMusica(opcoes){
+  opcoes = (opcoes && typeof opcoes === 'object' && !opcoes.target) ? opcoes : {};
+  if(!$('tamanhoModal').hidden) fecharTamanho();
   const letra  = $('letra').value.trim();
   const estilo = $('estilo').value.trim();
 
@@ -1958,8 +1991,9 @@ async function criarMusica(){
 
   // 01/12/2026: dá pra criar várias seguidas — então um 2º clique sem querer
   // na MESMA música (mesma letra, ritmo e voz) pergunta antes de cobrar de novo.
-  const assinatura = [letra, estilo, vozEscolhida, coverUploadUrl, coverDeTask && coverDeTask.taskId,
-                      coverDeBiblioteca && coverDeBiblioteca.id].join('|');
+  const restoAssinatura = [estilo, vozEscolhida, coverUploadUrl, coverDeTask && coverDeTask.taskId,
+                           coverDeBiblioteca && coverDeBiblioteca.id].join('|');
+  const assinatura = letra + '|' + restoAssinatura;
   if(ultimoEnvio && ultimoEnvio.assinatura === assinatura && (Date.now() - ultimoEnvio.ts) < 120000 &&
      !confirm('Você acabou de criar esta mesma música (mesma letra, ritmo e voz).\n\nCriar de novo? Cada criação é cobrada.')){
     return;
@@ -1967,7 +2001,7 @@ async function criarMusica(){
 
   const btn = $('btnCriar');
   btn.disabled = true;
-  btn.innerHTML = '<span class="spin"></span>Enviando...';
+  btn.innerHTML = '<span class="spin"></span>' + (opcoes.encurtar ? 'Encurtando a letra...' : 'Enviando...');
   limparAvisos();
 
   const corpo = {
@@ -1986,6 +2020,13 @@ async function criarMusica(){
   else if(coverDeBiblioteca) corpo.bibliotecaId = coverDeBiblioteca.id;   // o servidor manda o original
   else if(coverDeTask){ corpo.taskId = coverDeTask.taskId; corpo.indice = coverDeTask.indice; }
   else if(ajustesLetra) corpo.ajustes = ajustesLetra;   // só música nova (o cover tem ajustes fixos)
+  // 01/12/2026: música nova — o servidor confere se a letra cabe em ~1 min NESTE ritmo
+  if(!ehCover){
+    corpo.conferirTamanho = true;
+    corpo.extensa = $('letraExtensa').checked;
+    if(opcoes.encurtar)   corpo.encurtar = true;
+    if(opcoes.criarAssim) corpo.criarAssim = true;
+  }
 
   try{
     const r = await window.__luxFetch(WORKER + (ehCover ? '/cover' : '/gerarMusica'), {
@@ -1993,11 +2034,19 @@ async function criarMusica(){
     });
     const d = await r.json();
     if(!d.ok){
+      restaurarBotao();
+      if(d.longa){ abrirTamanho(d); return; }   // pergunta antes de criar (nada foi cobrado)
       erro(d.error || 'Não deu para criar a música.');
-      restaurarBotao(); return;
+      return;
     }
 
     ultimoEnvio = { assinatura, ts: Date.now() };
+    // encurtada no servidor: a caixa passa a mostrar a letra que foi cantada
+    // (e o "2º clique sem querer" passa a valer para ela, não para a longa)
+    if(d.encurtou && d.lyrics){
+      $('letra').value = d.lyrics; contarLetra();
+      ultimoEnvio.assinatura = d.lyrics.trim() + '|' + restoAssinatura;
+    }
     // entra no topo da lista da direita na hora, já com ritmo, tipo e valor
     novaGeracao(d.taskId, $('titulo').value.trim(), { tipo: ehCover ? 'cover' : 'novo', estilo, custoBRL: d.custoBRL });
     // Espera a coluna terminar de redesenhar: novaGeracao troca o
@@ -2018,13 +2067,43 @@ async function criarMusica(){
     // 01/12/2026 (Thiago): o botão VOLTA na hora — não precisa esperar esta
     // ficar pronta para criar a próxima. A coluna ao lado acompanha todas.
     restaurarBotao();
-    sucesso('Música enviada! Ela fica pronta em 1 a 2 minutos ao lado. ' +
-            'Já pode criar a próxima: clique em "Zerar e começar outra música".', 9000);
+    sucesso((d.encurtou ? 'Encurtei a letra para a música ficar com cerca de 1 minuto neste ritmo (a letra nova está na caixa) e enviei. ' : 'Música enviada! ') +
+            'Ela fica pronta em 1 a 2 minutos ao lado. ' +
+            'Já pode criar a próxima: clique em "Zerar e começar outra música".', d.encurtou ? 14000 : 9000);
     iniciarPolling();
   }catch(e){
     erro('Falha ao falar com o servidor: ' + e.message);
     restaurarBotao();
   }
+}
+
+// ── "Essa música vai ficar longa" (01/12/2026) ─────────────────
+// O servidor estima a duração pela letra E pelo andamento do ritmo
+// (ritmo lento canta cada sílaba devagar). Passou de ~1min15 com a
+// letra padrão → a atendente escolhe: encurtar e criar, criar assim
+// mesmo, ou voltar e mexer na letra. Nada é cobrado antes da escolha.
+function minutos(s){
+  s = Math.round(Number(s) || 0);
+  if(s < 60) return s + ' segundos';
+  const m = Math.floor(s / 60), r = s % 60;
+  return (m === 1 ? '1 minuto' : m + ' minutos') + (r ? ' e ' + r + ' segundos' : '');
+}
+function abrirTamanho(d){
+  const chip = document.querySelector('.chip.on');
+  const ritmo = chip ? 'no ritmo <b>' + esc(chip.dataset.r) + '</b>' : 'neste ritmo';
+  const lento = d.andamento === 'lento';
+  $('tamanhoTexto').innerHTML =
+    'Com esta letra, ' + ritmo + ', a música vai dar uns <b>' + esc(minutos(d.estimativaS)) + '</b>. ' +
+    'O padrão é de 1 minuto a 1 minuto e 15.<br><br>' +
+    (lento ? 'Ritmo lento canta cada palavra devagar: para caber, a letra' : 'Para caber, a letra') +
+    ' precisa ter umas <b>' + esc(d.palavrasAlvo) + ' palavras</b> cantadas (hoje tem ' + esc(d.palavras) + ').';
+  $('tamanhoErro').textContent = d.falhouEncurtar ? (d.error || '') : '';
+  $('tamanhoModal').hidden = false;
+  document.body.classList.add('com-modal');
+}
+function fecharTamanho(){
+  $('tamanhoModal').hidden = true;
+  if($('trechoModal').hidden && $('biblioModal').hidden) document.body.classList.remove('com-modal');
 }
 
 function restaurarBotao(){
