@@ -679,6 +679,16 @@
   .musica-selo{font-size:10.5px;font-weight:600;color:var(--txt2);flex-shrink:0}
   /* "tipo-": o selo não pode ter a classe "musica" — é o nome do próprio cartão */
   .musica-selo.tipo-cover{color:var(--cta-b)}
+  .musica-selo.tipo-edicao{color:var(--txt)}
+  /* 01/12/2026: "Editando a Versão A de …" — o Editar mantém a melodia */
+  .editando{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--campo);
+    border-radius:var(--r);padding:11px 14px;margin-bottom:12px;font-size:13px;line-height:1.5}
+  .editando[hidden]{display:none}
+  .editando-txt{flex:1;min-width:0}
+  .editando-txt b{display:block;color:var(--txt);font-weight:600;overflow-wrap:anywhere}
+  .editando-txt span{color:var(--txt2)}
+  .editando .btn{padding:8px 14px;font-size:12.5px;border-radius:var(--pill);flex-shrink:0}
+  @media (max-width:600px){ .editando .btn{width:100%;justify-content:center} }
   .musica-selo.tipo-trecho{color:var(--azul-previa-claro)}
   .musica-versao{font-size:11.5px;color:var(--txt3);flex-shrink:0}
   .musica-topo .btn-lapis{margin-left:0;flex-shrink:0}
@@ -941,6 +951,13 @@
 
       <!-- 5. CRIAR -->
       <div class="card">
+        <!-- 01/12/2026 (Thiago): o Editar de uma versão MANTÉM A MELODIA (era o botão Cover,
+             que saiu dos cartões). Esta faixa mostra de qual versão; "Usar outra melodia"
+             volta ao Criar de sempre (música nova). -->
+        <div class="editando" id="editando" hidden>
+          <div class="editando-txt"><b id="editandoNome">—</b><span>A melodia desta versão é mantida. Mude o que quiser e clique em Criar música.</span></div>
+          <button class="btn btn-ghost" type="button" onclick="sairDaEdicao()" title="Criar uma música nova, com outra melodia">Usar outra melodia</button>
+        </div>
         <button class="btn btn-gold btn-lg" id="btnCriar" onclick="criarMusica()">Criar música</button>
         <!-- Zerar mora aqui, no fim do fluxo: é o "terminei, começar outra".
              Longe das abas de propósito, pra ninguém apagar a tela sem querer. -->
@@ -1599,7 +1616,23 @@ function limparCover(calado){
   fecharEtapas();
   $('coverArquivo').style.display = 'none';
   $('coverNome').textContent = '—';
+  sincronizarEdicao();
   if(!calado) sucesso('Áudio removido. A próxima criação será uma música nova.');
+}
+
+// ── EDITAR mantendo a melodia (01/12/2026) ─────────────────────
+// A faixa "Editando a Versão A de …" aparece enquanto o Criar música vai
+// refazer em cima daquela versão. Outro áudio de cover (Enviar sem/com
+// filtro, Músicas da Lux) passa na frente — aí a edição deixa de valer.
+function sincronizarEdicao(){
+  if(coverDeTask && coverDeTask.edicao && (coverUploadUrl || coverDeBiblioteca)) coverDeTask = null;
+  const ativo = !!(coverDeTask && coverDeTask.edicao);
+  $('editando').hidden = !ativo;
+}
+function sairDaEdicao(){
+  coverDeTask = null;
+  sincronizarEdicao();
+  sucesso('Certo: a próxima criação será uma música nova, com outra melodia.', 7000);
 }
 
 // ══════════════════════════════════════════════════════════════
@@ -2018,8 +2051,12 @@ async function criarMusica(opcoes){
     corpo.coverModo = (coverModoAtual === 'direto') ? 'direto' : 'efeitos';   // só registro
   }
   else if(coverDeBiblioteca) corpo.bibliotecaId = coverDeBiblioteca.id;   // o servidor manda o original
-  else if(coverDeTask){ corpo.taskId = coverDeTask.taskId; corpo.indice = coverDeTask.indice; }
+  else if(coverDeTask){
+    corpo.taskId = coverDeTask.taskId; corpo.indice = coverDeTask.indice;
+    if(coverDeTask.edicao) corpo.edicao = true;   // veio do Editar (selo EDITADA)
+  }
   else if(ajustesLetra) corpo.ajustes = ajustesLetra;   // só música nova (o cover tem ajustes fixos)
+  const edicao = !!corpo.edicao;
   // 01/12/2026: música nova — o servidor confere se a letra cabe em ~1 min NESTE ritmo
   if(!ehCover){
     corpo.conferirTamanho = true;
@@ -2048,7 +2085,7 @@ async function criarMusica(opcoes){
       ultimoEnvio.assinatura = d.lyrics.trim() + '|' + restoAssinatura;
     }
     // entra no topo da lista da direita na hora, já com ritmo, tipo e valor
-    novaGeracao(d.taskId, $('titulo').value.trim(), { tipo: ehCover ? 'cover' : 'novo', estilo, custoBRL: d.custoBRL });
+    novaGeracao(d.taskId, $('titulo').value.trim(), { tipo: ehCover ? 'cover' : 'novo', edicao, estilo, custoBRL: d.custoBRL });
     // Espera a coluna terminar de redesenhar: novaGeracao troca o
     // painel vazio pelo cartao da musica e a pagina muda de altura.
     // Rolando antes disso, a rolagem para 344px fora do alvo (medido).
@@ -2220,7 +2257,7 @@ function cartoesDoPedido(p){
   const g = geracoes.find(x => x.taskId === p.taskId);
   const desde = (g && g.inicio) || p.criadoTs || Date.now();
   // quem gerou: o admin vê em todos; o atendente, só quando é do parceiro da dupla
-  const base = { titulo: p.titulo, tipo: p.tipo, ritmo: p.estilo, atendente: souAdmin ? (p.atendente || p.de || '') : (p.de || '') };
+  const base = { titulo: p.titulo, tipo: p.tipo, edicao: !!p.edicao, ritmo: p.estilo, atendente: souAdmin ? (p.atendente || p.de || '') : (p.de || '') };
   const prontas = new Map((p.versoes || []).map(v => [v.indice, v]));
   const out = [];
 
@@ -2236,9 +2273,11 @@ function cartoesDoPedido(p){
       const link = WORKER + v.link;
       cortaveis[chave] = { url: link, nome: nomeDeArquivo(p.titulo) + '.mp3' };
       linksDasVersoes[chave] = link;
-      out.push({ i, sig: 'pronta|' + v.duracao + '|' + p.titulo + '|' + p.tipo, html: cartaoMusica({ ...base, chave, indice: i,
+      // Editar mantém a melodia enquanto o original existe: ~14 dias no gerador, ou sempre com joinha (cópia nossa)
+      const manter = recente || favoritos.has(chave);
+      out.push({ i, sig: 'pronta|' + v.duracao + '|' + p.titulo + '|' + p.tipo + '|' + manter, html: cartaoMusica({ ...base, chave, indice: i,
         estado: 'pronta', link, duracao: v.duracao, taskId: p.taskId, hora: p.hora,
-        acoes: acoesDaVersao(p.taskId, i, link, p.titulo, { cover: recente, trecho: recente, gestao: true }) }) });
+        acoes: acoesDaVersao(p.taskId, i, link, p.titulo, { trecho: recente, gestao: true, manter }) }) });
       continue;
     }
     if(!andando) continue;      // pedido terminado: versão que não saiu (ou foi pra lixeira) não aparece
@@ -2277,7 +2316,7 @@ function novaGeracao(taskId, titulo, extra){
   geracoes = geracoes.filter(x => x.taskId !== taskId);
   const g = { taskId, titulo: titulo || '', hora: agora(), dados: null, inicio: Date.now(), terminou: false };
   geracoes.unshift(g);
-  const item = { taskId, titulo: titulo || 'Música', estilo: e.estilo || '', tipo: e.tipo || 'novo', estado: 'GERANDO',
+  const item = { taskId, titulo: titulo || 'Música', estilo: e.estilo || '', tipo: e.tipo || 'novo', edicao: !!e.edicao, estado: 'GERANDO',
                  custoBRL: (e.custoBRL != null ? e.custoBRL : null), criadoTs: Date.now(),
                  dia: new Date().toLocaleDateString('pt-BR'), hora: g.hora, versoes: [] };
   pedidosLista = pedidosLista.filter(p => p.taskId !== taskId);
@@ -2362,8 +2401,9 @@ function linkDaCapa(link){ return link ? String(link).replace('/baixar/', '/capa
 function cartaoMusica(o){
   const [c1, c2] = corDaCapa(o.chave);
   const pronta = o.estado === 'pronta' && o.link;
-  const tipo = o.tipo === 'cover' ? 'cover' : o.tipo === 'trecho' ? 'trecho' : 'musica';
-  const selo = tipo === 'cover' ? 'COVER' : tipo === 'trecho' ? 'TRECHO NOVO' : 'MÚSICA';
+  // EDITADA = refeita pelo Editar, com a mesma melodia (por dentro é um cover da versão)
+  const tipo = (o.tipo === 'cover' && o.edicao) ? 'edicao' : o.tipo === 'cover' ? 'cover' : o.tipo === 'trecho' ? 'trecho' : 'musica';
+  const selo = tipo === 'edicao' ? 'EDITADA' : tipo === 'cover' ? 'COVER' : tipo === 'trecho' ? 'TRECHO NOVO' : 'MÚSICA';
   const topo =
     '<div class="musica-topo">' +
       '<span class="musica-nome"><span class="nome-txt"' + (o.taskId ? ' data-task="' + esc(o.taskId) + '"' : '') + '>' +
@@ -2412,9 +2452,7 @@ function acoesDaVersao(taskId, i, link, titulo, extras){
   return htmlJoinha(taskId, i) +
     (e.cortar === false ? '' :
       '<button class="btn btn-ghost" type="button" onclick="cortar(\'' + esc(chave) + '\')">' + IC.tesoura + ' Cortar</button>') +
-    (e.cover === false ? '' :
-      '<button class="btn btn-ghost" type="button" onclick="coverDesta(\'' + esc(taskId) + '\',' + i + ')" ' +
-        'title="Refaz a música inteira com a MESMA melodia e o mesmo ritmo — você muda a letra antes">' + IC.mic + ' Cover</button>') +
+    // (01/12/2026, Thiago) o botão Cover saiu: o Editar faz o mesmo (mantém a melodia)
     (e.trecho === false ? '' :
       '<button class="btn btn-ghost btn-trecho" type="button" onclick="abrirTrecho(\'' + esc(taskId) + '\',' + i + ')" ' +
         'title="Muda só algumas linhas; o resto da música fica igual">' + IC.trecho + ' Trocar trecho</button>') +
@@ -2424,7 +2462,9 @@ function acoesDaVersao(taskId, i, link, titulo, extras){
     // 01/12/2026 (Thiago): Editar e a lixeira em CADA versão, ao lado da Prévia
     // (antes ficavam em cima e valiam para as duas versões juntas)
     (e.gestao
-      ? '<button class="btn btn-ghost" type="button" onclick="editarPedido(\'' + esc(taskId) + '\')">Editar</button>' +
+      ? '<button class="btn btn-ghost" type="button" onclick="editarPedido(\'' + esc(taskId) + '\',' + i + ',' + (e.manter ? 'true' : 'false') + ')" ' +
+          'title="' + (e.manter ? 'Traz tudo de volta para você mudar — a melodia desta versão é mantida'
+                                : 'Traz tudo de volta para você mudar (música com mais de 14 dias: sai outra melodia)') + '">Editar</button>' +
         '<button class="btn btn-ghost btn-lixeira" type="button" title="Apagar esta versão" aria-label="Apagar esta versão" ' +
           'onclick="apagarVersao(\'' + esc(taskId) + '\',' + i + ', this)">' + IC.lixo + '</button>'
       : '');
@@ -2583,51 +2623,7 @@ function fecharPlayer(){
 }
 
 
-// ── COVER a partir de uma música já pronta ─────────────────────
-// Traz a letra de volta e marca a origem: ao clicar em Criar música,
-// a melodia desta versão é mantida e só a letra/voz mudam.
-async function coverDesta(taskId, indice){
-  if(!taskId){ erro('Não consegui identificar essa música.'); return; }
-  try{
-    const r = await window.__luxFetch(WORKER + '/pedido?taskId=' + encodeURIComponent(taskId));
-    const d = await r.json();
-    if(!d.ok){ erro(d.error || 'Não consegui abrir essa música.'); return; }
-
-    $('letra').value = d.letra || '';
-    // o titulo do cover segue o padrao "Cover - nome da musica"
-    const base = String(d.titulo || 'musica').replace(/^Cover\s*-\s*/i, '');
-    $('titulo').value = ('Cover - ' + base).slice(0, 80);
-    if(d.genero) escolherVoz(d.genero);
-    contarLetra();
-
-    coverUploadUrl = '';
-    coverDeBiblioteca = null; coverModoAtual = '';
-    coverDeTask = { taskId, indice };
-    limparCamposDoProjeto();
-    // 01/12/2026 ("refazer mantendo a MESMA música"): a música é nossa, então
-    // o ritmo original é conhecido — volta preenchido. Antes ficava vazio e o
-    // gerador inventava outro arranjo. Quer mudar o ritmo? É só trocar.
-    if(d.estilo){
-      $('estilo').value = d.estilo;
-      const parR = RITMOS.find(([, prompt]) => prompt === d.estilo);
-      const chipR = parR && document.querySelector('.chip[data-r="' + parR[0] + '"]');
-      if(chipR) chipR.classList.add('on');
-    }
-    $('coverNome').textContent = 'Versão ' + String.fromCharCode(65 + indice) + ' de "' + (d.titulo || 'música') + '"';
-    $('coverArquivo').style.display = 'flex';
-
-    // deixa a versão de origem tocável, pra conferir a melodia antes
-    const orig = (d.musicas || []).find(m => m.indice === indice && m.link);
-    if(orig) montarPlayer(WORKER + orig.link, orig.duracao); else fecharPlayer();
-
-    trocarAba('criar');
-    sucesso('Letra carregada, com o mesmo ritmo. Mude as palavras e clique em Criar música — a melodia é mantida. ' +
-            'Se for mudar só uma ou duas linhas, "Trocar trecho" deixa o resto da música idêntico.', 10000);
-    $('letra').scrollIntoView({behavior:'smooth', block:'center'});
-  }catch(e){
-    erro('Falha ao carregar a música: ' + e.message);
-  }
-}
+// (01/12/2026, Thiago) o "Cover" de uma versão virou o EDITAR — ver editarPedido().
 
 // ── mandar pro Corte ───────────────────────────────────────────
 function cortar(chave){
@@ -2812,13 +2808,14 @@ function pintarFavoritos(itens, busca){
       '<div class="pedido-topo">' +
         '<div class="pedido-info"><div class="pedido-meta">guardada em ' + esc(p.dia) + ' às ' + esc(p.hora) + '</div></div>' +
         '<div class="pedido-acoes">' +
-          '<button class="btn btn-ghost" onclick="editarPedido(\'' + esc(p.taskId) + '\')">Editar</button>' +
+          // favorito tem cópia nossa do áudio: o Editar sempre mantém a melodia
+          '<button class="btn btn-ghost" onclick="editarPedido(\'' + esc(p.taskId) + '\',' + Number(p.indice) + ',true)">Editar</button>' +
         '</div>' +
       '</div>' +
       '<div class="pedido-versoes">' +
         cartaoMusica({ chave: p.taskId + '|' + p.indice, estado: 'pronta', link, duracao: p.duracao,
           titulo: p.titulo, tipo: p.tipo, indice: p.indice, ritmo: p.estilo || '',
-          acoes: acoesDaVersao(p.taskId, p.indice, link, p.titulo, { cover: false, trecho: false }) }) +
+          acoes: acoesDaVersao(p.taskId, p.indice, link, p.titulo, { trecho: false }) }) +
       '</div>' +
     '</div>';
   }).join('');
@@ -3061,8 +3058,12 @@ function pintarPedidos(itens, busca){
   if(entrouNoVigia) iniciarPolling();
 }
 
-// Editar: volta pra tela de criação com tudo preenchido
-async function editarPedido(taskId){
+// Editar: volta pra tela de criação com tudo preenchido.
+// (01/12/2026, 23h, Thiago: "deixar o botão editar como se fosse o cover")
+// Com `indice` e `manter`, o "Criar música" refaz MANTENDO A MELODIA daquela
+// versão (por dentro é o cover dela — o botão Cover saiu dos cartões). Sem o
+// original (mais de 14 dias e sem joinha) volta ao jeito antigo: música nova.
+async function editarPedido(taskId, indice, manter){
   try{
     const r = await window.__luxFetch(WORKER + '/pedido?taskId=' + encodeURIComponent(taskId));
     const d = await r.json();
@@ -3088,19 +3089,30 @@ async function editarPedido(taskId){
       if(el) el.classList.add('on');
     }
 
-    // mostra as músicas daquele pedido no TOPO da coluna da direita
-    // (01/12/2026: as outras músicas da sessão continuam lá embaixo)
+    // nenhum áudio de cover de antes fica valendo
     coverUploadUrl = ''; coverDeTask = null; coverDeBiblioteca = null; coverModoAtual = '';
     $('coverArquivo').style.display = 'none';
     fecharPlayer();
+    fecharEtapas();
     mostrarNoTopo(taskId, d);
 
+    const ix = parseInt(indice, 10);
+    const versaoPronta = isFinite(ix) && (d.musicas || []).some(m => m.indice === ix && m.link);
+    if(manter && versaoPronta){
+      coverDeTask = { taskId, indice: ix, edicao: true };
+      $('editandoNome').textContent = 'Editando a Versão ' + String.fromCharCode(65 + ix) + ' de "' + (d.titulo || 'música') + '"';
+    }
+    sincronizarEdicao();
+
     trocarAba('criar');
-    // Criar música daqui = música NOVA (melodia diferente). Para manter a
-    // mesma música, os dois caminhos ficam em cada versão ao lado.
-    sucesso('Pedido carregado. Atenção: "Criar música" daqui faz uma música NOVA, com outra melodia. ' +
-            'Para manter a mesma música, use nas versões ao lado: "Trocar trecho" (muda só umas linhas) ' +
-            'ou "Cover" (refaz a letra inteira com a mesma melodia).', 12000);
+    if(coverDeTask){
+      sucesso('Tudo carregado. Mude a letra, o ritmo ou a voz e clique em Criar música: a melodia desta versão é mantida. ' +
+              'Para trocar só uma ou duas linhas, "Trocar trecho" deixa o resto da música idêntico.', 12000);
+    }else{
+      sucesso('Tudo carregado. Esta música tem mais de 14 dias e o original não fica guardado: ' +
+              '"Criar música" daqui faz uma música NOVA, com outra melodia.', 12000);
+    }
+    $('letra').scrollIntoView({behavior:'smooth', block:'center'});
   }catch(e){
     erro('Falha ao abrir o pedido: ' + e.message);
   }
@@ -3125,7 +3137,13 @@ function alternarPainel(qual, abrir){
     const el = document.getElementById(id);
     if(!el) return;
     new MutationObserver(() => {
-      if(el.style.display && el.style.display !== 'none') alternarPainel('cover', true);
+      if(el.style.display && el.style.display !== 'none'){
+        alternarPainel('cover', true);
+        // o Editar não usa este quadro: se ele apareceu, entrou OUTRO áudio de
+        // cover — a edição em cima da versão deixa de valer (e a faixa sai)
+        if(coverDeTask && coverDeTask.edicao) coverDeTask = null;
+      }
+      sincronizarEdicao();
     }).observe(el, { attributes:true, attributeFilter:['style'] });
   });
 })();
