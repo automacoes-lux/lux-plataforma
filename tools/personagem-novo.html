@@ -805,7 +805,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
       <div class="field"><label for="bfOferta">Oferta <span class="ouro">*</span></label><textarea id="bfOferta" maxlength="1500" rows="4" placeholder="Ex: Até 40% de desconto em pães e bolos, de 24/11 a 30/11. Pão francês quentinho o dia todo."></textarea></div>
       <button type="button" class="btn-mini" id="bfBtnFala" onclick="escreverFalaBF()">Escrever a fala</button>
       <div id="bfBlocoFala" class="hide" style="margin-top:14px">
-        <div class="field" style="margin-bottom:0"><label for="bfFala">Fala do personagem</label><textarea id="bfFala" maxlength="900" rows="7"></textarea><div class="conta" id="bfCont"></div></div>
+        <div class="field" style="margin-bottom:0"><label for="bfFala">Fala do personagem</label><textarea id="bfFala" maxlength="1300" rows="7"></textarea><div class="conta" id="bfCont"></div></div>
       </div>
       <div id="vozBF" class="voz-cx" style="margin-top:16px"></div>
     </div>
@@ -1106,7 +1106,7 @@ let rascT = null, rascRodando = null, rascDeNovo = false;
 // (09/11, Thiago) ÁUDIO DO CLIENTE (Padrão e Black Friday): o personagem fala com a gravação do cliente, no lugar da voz gerada
 let vozModo = 'ia', vozBusy = '';
 const temVozCliente = () => !!(proj && proj.vozCliente);
-const vozMax = () => (bf() ? 45 : 50);
+const vozMax = () => (bf() ? 60 : 50);   // (02/12, Diogo/Marcela) Black Friday: 45 → 60 s
 const INPUT_VOZ = '<input type="file" accept="audio/*,.mp3,.ogg,.oga,.opus,.m4a,.wav,.aac,.mp4" hidden onchange="enviarVozCliente(event)"/>';
 function pintarVozCli(){
   $('vozBF').innerHTML = ''; $('vozP1').innerHTML = '';
@@ -1435,7 +1435,7 @@ const SEG_POR_PALAVRA_BF = 0.36;
 function contaBF(){
   const vcS = temVozCliente() ? Math.round(proj.vozCliente.seg) : 0;
   const n = palavras($('bfFala').value), seg = vcS || Math.round(n * SEG_POR_PALAVRA_BF);
-  $('bfCont').textContent = vcS ? vcS + ' s de áudio do cliente' : (n + ' palavras · ~' + seg + ' s' + (seg > 45 ? ' · ⚠️ passa de 45 s: encurte a fala' : ''));
+  $('bfCont').textContent = vcS ? vcS + ' s de áudio do cliente' : (n + ' palavras · ~' + seg + ' s' + (seg > 60 ? ' · ⚠️ passa de 60 s: encurte a fala' : ''));
   $('bfDur').textContent = n ? '~' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') : '—';
   const preco = Date.now() < Date.UTC(2026, 10, 16, 3) ? 0.028 : 0.04;
   const brl = n ? ((seg + 1.2) * preco + 0.35) * ((proj && proj.cotacao) || 5.3) : 0;
