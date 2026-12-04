@@ -55,6 +55,22 @@ function showDashboard() {
   document.getElementById('mainContent').scrollTo(0, 0);
 }
 
+// (03/12, Thiago) "← Voltar" de ferramenta que tem um início próprio (Personagem Animado: a escolha
+// Padrão / Natal / Black Friday / Promo). A tela responde por window.luxVoltar(): false = já está no
+// início dela e aí sim volta pro Dashboard; qualquer outra resposta = ela mesma cuidou do Voltar.
+// Ferramenta sem luxVoltar (ou com erro) segue o Voltar de sempre.
+function voltarFerramenta(name) {
+  try {
+    const f = _toolIframe(name);
+    const w = f && f.contentWindow;
+    if (w && typeof w.luxVoltar === 'function' && w.luxVoltar() !== false) {
+      document.getElementById('mainContent').scrollTo(0, 0);
+      return;
+    }
+  } catch (e) { /* tela de outro endereço ou com erro: Voltar normal */ }
+  showDashboard();
+}
+
 // ── LEMBRAR A TELA ABERTA (pra F5 não jogar pro Dashboard) ──
 // Guarda a ferramenta aberta no endereço da página (ex.: .../#suno).
 // Assim, recarregar volta pra mesma tela — e o botão Voltar do

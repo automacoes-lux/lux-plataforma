@@ -72,7 +72,7 @@
 </style>
 
 <!-- ⬇️ TROQUE ESTE NÚMERO a cada atualização de tela no GitHub (força o navegador a baixar a versão nova) -->
-<script>window.__LUX_VERSION = '20261203a';</script>
+<script>window.__LUX_VERSION = '20261203b';</script>
 <script type="module" src="js/auth.js?v=20261120a"></script>
 </head>
 <body>
@@ -456,7 +456,8 @@
     <!-- PERSONAGEM EM CENAS (01/11 — motor novo, só admin enquanto testa) -->
     <div id="view-personagem-cenas" class="tool-panel">
       <div class="tool-panel-header">
-        <button class="btn-back" onclick="showDashboard()">← Voltar</button>
+        <!-- (03/12, Thiago) dentro de um modo, o Voltar volta para a escolha Padrão/Natal/Black Friday/Promo (shell.js voltarFerramenta) -->
+        <button class="btn-back" onclick="voltarFerramenta('personagem-cenas')">← Voltar</button>
         <span class="tool-panel-title">🐱 PERSONAGEM ANIMADO</span>
       </div>
       <!-- iframe injetado lazy pelo shell.js -->
@@ -667,6 +668,6 @@ window.addEventListener('message', (event) => {
 })();
 </script>
 
-<script src="js/shell.js?v=20261120a"></script>
+<script src="js/shell.js?v=20261203b"></script>
 </body>
 </html>

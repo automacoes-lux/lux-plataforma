@@ -1013,6 +1013,27 @@ function voltarModos(){
   pintarLegenda();
   passo = 1; irPara(1); aplicarModo();
 }
+// (03/12, Thiago) o "← Voltar" do topo da plataforma volta para a escolha Padrão / Natal / Black Friday / Promo.
+// Antes ele saía da ferramenta e, ao abrir de novo, o modo continuava aberto: o atendente recarregava a página para trocar.
+// Responde false quando JÁ está nessa escolha: aí a plataforma volta para o painel (shell.js voltarFerramenta).
+let voltandoModos = false;
+function luxVoltar(){
+  if (!modo && !$('abaCriar').classList.contains('hide')) return false;
+  if (voltandoModos) return true;
+  if (ocupado || vozBusy) { toast('⏳ Espere terminar o que está em andamento.'); return true; }
+  if (!modo) { abrirAba('criar'); window.scrollTo({ top: 0 }); return true; }
+  voltandoModos = true;
+  (async () => {
+    try {   // o que acabou de ser digitado (o salvamento automático espera 1,2 s) vai para o servidor antes de limpar a tela
+      if (rascT) { clearTimeout(rascT); rascT = null; if (rascRodando) await rascRodando; await salvarRascunho(); }
+      else if (rascRodando) await rascRodando;
+    } catch (e) {}
+    voltandoModos = false;
+    if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
+    voltarModos(); abrirAba('criar'); window.scrollTo({ top: 0 });
+  })();
+  return true;
+}
 
 // ── abas e passos (mesmo jeito do Personagem antigo) ──
 function abrirAba(a){
@@ -1249,7 +1270,7 @@ async function enviarVozCliente(ev){
   } catch (e) { toast('⚠️ ' + e.message); }
   finally { vozBusy = ''; pintarVozCli(); if (bf()) bfEtapas(); }
 }
-function agendaRascunho(ms){ clearTimeout(rascT); rascT = setTimeout(salvarRascunho, ms == null ? 1200 : ms); }
+function agendaRascunho(ms){ clearTimeout(rascT); rascT = setTimeout(() => { rascT = null; salvarRascunho(); }, ms == null ? 1200 : ms); }   // (03/12) rascT = null quando roda: o luxVoltar sabe se ficou salvamento pendente
 function salvarRascunho(){
   if (rascRodando) { rascDeNovo = true; return rascRodando; }
   if (ocupado) { agendaRascunho(2000); return null; }
