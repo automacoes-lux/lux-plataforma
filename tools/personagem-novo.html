@@ -213,6 +213,31 @@ button.pj-th:hover{border-color:var(--gold)}
 .voz-status{display:flex;align-items:center;gap:.45rem;margin-top:.6rem;font-size:13px;font-weight:600;color:var(--gold)}
 .voz-cx audio{display:block;width:100%;height:42px;margin-top:.6rem}
 /* (04/12, Thiago) "Escolher voz" no briefing: botão com a setinha + lista que abre e fecha (escolher, ouvir, baixar o exemplo) */
+/* (04/12) AJUSTE PERSONALIZADO DA LEGENDA: botão que abre, prévia 9:16 com a faixa e as setas ▲▼ */
+.aj-leg{margin-top:.9rem}
+.aj-abre{width:100%;min-height:44px;display:flex;align-items:center;gap:.5rem;padding:.4rem .95rem;background:var(--bg-input);border:.5px solid var(--border);border-radius:999px;color:var(--text-mid);font:600 13.5px var(--font-body);cursor:pointer;text-align:left}
+.aj-abre svg{width:18px;height:18px;fill:currentColor;flex-shrink:0}
+.aj-abre .aj-nome{flex:1;min-width:0}
+.aj-abre .aj-estado{font-size:12px;font-weight:500;color:var(--text-dim);white-space:nowrap}
+.aj-abre svg:last-child{transition:transform .2s}
+.aj-abre[aria-expanded="true"] svg:last-child{transform:rotate(180deg)}
+.aj-corpo{display:flex;gap:14px;align-items:center;margin-top:.75rem}
+.aj-tela{position:relative;flex:none;width:126px;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#0b0b0d}
+.aj-fundo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.aj-faixa{position:absolute;left:6%;right:6%;display:grid;place-items:center;border:1.5px dashed #F0CE68;border-radius:6px;background:rgba(240,206,104,.32);transition:top .15s}
+.aj-faixa span{font:700 9px var(--font-body);letter-spacing:.04em;color:#fff;text-shadow:0 1px 2px #000}
+.aj-ctl{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.aj-seta{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border:none;border-radius:999px;background:var(--bg4);color:var(--text);font:600 14px var(--font-body);cursor:pointer}
+.aj-seta svg{width:24px;height:24px;fill:currentColor}
+.aj-seta:disabled{opacity:.35;cursor:default}
+.aj-pos{text-align:center;font-size:12.5px;color:var(--text-dim)}
+.aj-zera{align-self:center;background:none;border:none;color:var(--text-dim);font:500 12px var(--font-body);text-decoration:underline;cursor:pointer;padding:2px 6px}
+.aj-nota{font-size:12px;color:var(--text-dim);margin-top:.65rem;line-height:1.45}
+.aj-aplica{margin-top:10px}
+@media(max-width:560px){ .aj-abre{flex-wrap:wrap;row-gap:0;border-radius:18px} .aj-abre .aj-estado{order:3;flex-basis:100%;padding-left:calc(18px + .5rem)} }
+.bfp .aj-abre{background:var(--lx-campo);border:none;color:var(--lx-txt)}
+.bfp .aj-abre .aj-estado,.bfp .aj-pos,.bfp .aj-zera,.bfp .aj-nota{color:var(--lx-txt2)}
+.bfp .aj-seta{background:var(--lx-sup);color:var(--lx-txt)}
 .voz-bt.vz-abre{display:flex;align-items:center;justify-content:center;gap:.3rem}
 .voz-bt.vz-abre svg{width:18px;height:18px;fill:currentColor;flex-shrink:0;transition:transform .2s}
 .voz-bt.vz-abre[aria-expanded="true"] svg{transform:rotate(180deg)}
@@ -799,6 +824,8 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
           <button type="button" class="cor" data-cor="#EC4899" style="background:#EC4899" title="Rosa"></button>
           <button type="button" class="cor" data-cor="#ffffff" style="background:#ffffff" title="Branco (sem destaque)"></button>
         </div>
+        <!-- (04/12, Thiago) setas ▲▼ para subir/descer a legenda (Bárbara: ficou em cima do mascote) -->
+        <div class="aj-leg" id="ajLegP3"></div>
         <!-- (18/11, Thiago) corrigir o texto da legenda sem refazer as cenas: montar de novo só por causa da legenda não é cobrado -->
         <div class="mini" style="margin-top:.9rem">Texto da legenda <span class="mini-obs">(saiu algo escrito errado? corrija aqui)</span></div>
         <div id="legTextos"></div>
@@ -890,6 +917,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
           <div class="conta">Corrija só o que aparece escrito. A voz, o personagem e as fotos continuam iguais, e esta montagem <b>não é cobrada</b>.</div></div>
         <button type="button" class="btn-branco" id="bfLegMontar" onclick="montarLegBF()">Montar de novo com esta legenda</button>
       </div>
+      <div class="aj-leg" id="ajLegBF"></div>   <!-- (04/12) Ajuste personalizado da legenda -->
       <div class="nota" id="bfCustoFinal"></div>
     </div>
   </div><!-- /telaBF -->
@@ -1039,7 +1067,7 @@ function voltarModos(){
   clearTimeout(rascT); clearTimeout(timer);
   proj = null; pers = []; fotosBF = []; bfEstiloOk = false; modo = null; vozModo = 'ia'; vozBusy = ''; vozEsc = ''; vozEscPend = false; vozAberta = false;
   ['bfCategoria', 'bfContato', 'bfEmpresa', 'bfWhats', 'bfEndereco', 'bfOferta', 'bfFala', 'bfAjuste'].forEach(id => { $(id).value = ''; });
-  if (audioTeste) { audioTeste.pause(); audioTeste = null; } fecharTrCli(); trilhaSel = null; legendas = true; estilo = 'real'; conversa = false; nCenas = 'auto'; inicioNatal = 'treno'; corLeg = COR_PADRAO; estiloLeg = LEG_PADRAO;
+  if (audioTeste) { audioTeste.pause(); audioTeste = null; } fecharTrCli(); trilhaSel = null; legendas = true; legDesl = 0; ajAberto = false; estilo = 'real'; conversa = false; nCenas = 'auto'; inicioNatal = 'treno'; corLeg = COR_PADRAO; estiloLeg = LEG_PADRAO;
   $('fCliente').value = ''; $('fCategoria').value = ''; $('fBriefing').value = ''; $('contBriefing').textContent = '0 / 1500'; $('notaSalvo').textContent = ''; $('notaTudo').textContent = '';
   document.querySelectorAll('#chipsEstilo .chip').forEach(x => x.classList.toggle('on', x.dataset.v === 'real'));
   $('telaFinal').classList.add('hide');
@@ -1601,6 +1629,9 @@ function pintarBFFinal(){
   // (18/11) "Corrigir a legenda": some enquanto o vídeo está sendo feito; outro projeto aberto fecha a caixa
   $('bfLegAbre').classList.toggle('hide', rodando);
   if (rodando || !proj || $('bfLegBox').dataset.p !== proj.id) $('bfLegBox').classList.add('hide');
+  // (04/12) Ajuste personalizado da legenda: com o vídeo pronto; só redesenha quando muda o projeto/vídeo (a tela consulta a cada poucos segundos)
+  $('ajLegBF').classList.toggle('hide', rodando || !v);
+  if (v && !rodando && $('ajLegBF').dataset.k !== ajChave()) pintarAjusteLeg();
   $('bfCustoFinal').textContent = v && proj.custoBRL ? 'Custo deste vídeo: ' + reais(proj.custoBRL) : '';
   contaBF();   // (04/12) o vídeo ficou pronto ou a voz/imagem mudou: a estimativa de "Gerar de novo" acompanha
 }
@@ -1622,7 +1653,7 @@ async function gerarVideoBF(){
   try {
     if (audioTeste) { audioTeste.pause(); audioTeste = null; }
     await chama('/pn/salvar', { id: proj.id, bf: corpoFalaBF() });
-    const d = await chama('/pn/bf-gerar', { id: proj.id, trilha: trilhaSel });
+    const d = await chama('/pn/bf-gerar', { id: proj.id, trilha: trilhaSel, legendaDesl: legDesl });
     if (!d.ok) throw new Error(d.error || 'não consegui gerar');
     // (09/11, Thiago) igual ao Avatar 97: vai para Resultados, o vídeo anda sozinho no servidor e o formulário fica limpo para o próximo
     proj = d.projeto;
@@ -1650,7 +1681,7 @@ async function montarLegBF(){
   ocupado = true; $('bfLegMontar').disabled = true; $('bfLegMontar').textContent = 'Montando…';
   try {
     if (audioTeste) { audioTeste.pause(); audioTeste = null; }
-    const d = await chama('/pn/bf-legenda', { id: proj.id, legenda: t });
+    const d = await chama('/pn/bf-legenda', { id: proj.id, legenda: t, legendaDesl: legDesl });
     if (!d.ok) throw new Error(d.error || 'não consegui montar');
     proj = d.projeto;
     const s0 = (proj.personagens || [])[0] || {};
@@ -2609,11 +2640,83 @@ async function salvarLegendas(){
   const d = await chama('/pn/salvar', { id: proj.id, cenas });
   if (d.ok) proj = d.projeto; else toast('⚠️ ' + (d.error || 'não consegui salvar a legenda'));
 }
+// ── (04/12, Thiago — Bárbara/Prime Cell: "a legenda ficou bem em cima do mascote") AJUSTE PERSONALIZADO DA LEGENDA ──
+// Setas ▲ ▼ sobem e descem a legenda (só isso). legDesl = quanto ela anda, em fração da altura do vídeo (+ = para baixo), de 2 em 2%.
+// Cada modo tem a sua altura de sempre: Padrão/Natal no rodapé (centro em 76%), Black Friday na faixa acima da cabeça (27,5%), Promo no alto.
+// Padrão/Natal: vale no próximo MONTAR (só a legenda mudou = não é cobrado). Black Friday/Promo: botão próprio que remonta sem cobrar.
+const AJ_PASSO = 0.02;
+let legDesl = 0, ajAberto = false;
+function ajModo(){
+  if (modo === 'promo') return { base: 0.15, alt: 0.07, min: -0.04, max: 0.74 };
+  if (modo === 'blackfriday') return { base: 0.275, alt: 0.12, min: -0.06, max: 0.6 };
+  return { base: 0.76, alt: 0.11, min: -0.64, max: 0.12 };   // Padrão e Natal (a montagem segura o centro entre 12% e 88% da altura)
+}
+const ajLimita = (v) => { const m = ajModo(); return Number((Math.round(Math.max(m.min, Math.min(m.max, v)) / AJ_PASSO) * AJ_PASSO).toFixed(2)); };
+const ajPassos = () => Math.round(legDesl / AJ_PASSO);
+const ajEstado = () => { const n = ajPassos(); return !n ? 'Padrão' : Math.abs(n) + (n < 0 ? ' para cima' : ' para baixo'); };
+const IC_SOBE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 15.41 12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>';
+const IC_AJ_LEG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM4 12h4v2H4v-2zm10 6H4v-2h10v2zm6 0h-4v-2h4v2zm0-4H10v-2h10v2z"/></svg>';
+const ajBox = () => $(bf() ? 'ajLegBF' : 'ajLegP3');
+const ajChave = () => (proj ? proj.id : '') + '|' + ((proj && proj.videoFinal && proj.videoFinal.key) || '') + '|' + ajAberto + '|' + modo;
+function ajFundo(){   // o fundo da prévia: Padrão/Natal = a imagem do personagem (sem legenda); Black Friday/Promo = um quadro do vídeo pronto
+  if (!proj) return '';
+  if (bf()) { const v = proj.videoFinal; return v && v.url ? '<video class="aj-fundo" muted playsinline preload="metadata" src="' + esc(v.url) + '#t=6"></video>' : ''; }
+  const s0 = (proj.personagens || [])[0], u = s0 && s0.img && s0.img.url;
+  return u ? '<img class="aj-fundo" src="' + esc(u) + '" alt="">' : '';
+}
+function pintarAjusteLeg(){
+  const box = ajBox(); if (!box) return;
+  const aplicaBF = !!(bf() && proj && proj.videoFinal);
+  box.dataset.k = ajChave();
+  box.innerHTML = '<button type="button" class="aj-abre" aria-expanded="' + ajAberto + '">' + IC_AJ_LEG + '<span class="aj-nome">Ajuste personalizado da legenda</span><span class="aj-estado"></span>' + IC_SETA_BAIXO + '</button>' +
+    (ajAberto ? '<div class="aj-corpo"><div class="aj-tela">' + ajFundo() + '<div class="aj-faixa"><span>LEGENDA</span></div></div>' +
+      '<div class="aj-ctl"><button type="button" class="aj-seta" data-aj="-1" aria-label="Subir a legenda">' + IC_SOBE + 'Subir</button>' +
+      '<div class="aj-pos" aria-live="polite"></div>' +
+      '<button type="button" class="aj-seta" data-aj="1" aria-label="Descer a legenda">' + IC_SETA_BAIXO + 'Descer</button>' +
+      '<button type="button" class="aj-zera">Voltar ao padrão</button></div></div>' +
+      '<div class="aj-nota">A faixa amarela mostra onde a legenda vai ficar. ' + (bf() ? 'Depois clique no botão abaixo: montar de novo só por causa da legenda <b>não é cobrado</b>.'
+        : 'Depois clique em <b>MONTAR DE NOVO</b>: mudar só a legenda <b>não é cobrado</b>.') + '</div>' +
+      (aplicaBF ? '<button type="button" class="btn-branco aj-aplica" id="ajAplicaBF">Montar de novo com a legenda nesta altura</button>' : '') : '');
+  box.querySelector('.aj-abre').addEventListener('click', () => { ajAberto = !ajAberto; pintarAjusteLeg(); });
+  box.querySelectorAll('.aj-seta').forEach(b => b.addEventListener('click', () => mexeAjuste(legDesl + Number(b.dataset.aj) * AJ_PASSO)));
+  const z = box.querySelector('.aj-zera'); if (z) z.addEventListener('click', () => mexeAjuste(0));
+  const a = box.querySelector('#ajAplicaBF'); if (a) a.addEventListener('click', aplicaAjusteBF);
+  atualizaAjuste();
+}
+function atualizaAjuste(){   // só move a faixa e o texto (não recarrega a prévia)
+  const box = ajBox(); if (!box || !box.querySelector('.aj-abre')) return;
+  const m = ajModo(), est = ajEstado();
+  box.querySelector('.aj-estado').textContent = est;
+  const fx = box.querySelector('.aj-faixa');
+  if (fx) { fx.style.top = ((m.base + legDesl - m.alt / 2) * 100).toFixed(1) + '%'; fx.style.height = (m.alt * 100).toFixed(1) + '%'; }
+  const pos = box.querySelector('.aj-pos'); if (pos) pos.textContent = est;
+  box.querySelectorAll('.aj-seta').forEach(b => { b.disabled = Number(b.dataset.aj) < 0 ? legDesl <= m.min + 0.001 : legDesl >= m.max - 0.001; });
+  const z = box.querySelector('.aj-zera'); if (z) z.classList.toggle('hide', !ajPassos());
+}
+function mexeAjuste(v){ legDesl = ajLimita(v); atualizaAjuste(); salvarMontagem(); }
+async function aplicaAjusteBF(){   // Black Friday/Promo: monta de novo só com a legenda na altura nova (mesma voz, personagem, fotos e trilha; sem cobrar)
+  if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
+  clearTimeout(montT); clearTimeout(rascT); clearTimeout(bfT); if (rascRodando) await rascRodando; await filaSalvar;
+  ocupado = true; const b = $('ajAplicaBF'); if (b) { b.disabled = true; b.textContent = 'Montando…'; }
+  try {
+    if (audioTeste) { audioTeste.pause(); audioTeste = null; }
+    const d = await chama('/pn/bf-legenda', { id: proj.id, legendaDesl: legDesl });
+    if (!d.ok) throw new Error(d.error || 'não consegui montar');
+    proj = d.projeto;
+    const s0 = (proj.personagens || [])[0] || {};
+    producao.set(proj.id, { desde: proj.atualizadoEm || 0, cliente: proj.cliente || '', categoria: proj.categoria || '', thumb: (s0.img || {}).url || '', msg: (proj.bfJob || {}).msg || 'Gerando' });
+    ocupado = false; const modoAtual = modo; voltarModos(); escolherModo(modoAtual);
+    toast('🎬 Montando com a legenda na altura nova, sem custo. O vídeo aparece em Resultados.');
+    abrirAba('resultados');
+  } catch (e) { toast('⚠️ ' + (e.message || 'não consegui montar')); }
+  finally { ocupado = false; const b2 = $('ajAplicaBF'); if (b2) { b2.disabled = false; b2.textContent = 'Montar de novo com a legenda nesta altura'; } }
+}
 $('chkLegenda').addEventListener('change', () => { legendas = $('chkLegenda').checked; pintarLegenda(); salvarMontagem(); });
 function pintarLegenda(){
   $('chkLegenda').checked = legendas;
   $('txtLegenda').textContent = legendas ? 'Com legenda' : 'Sem legenda';
   $('boxEstiloLeg').classList.toggle('hide', !legendas);
+  if (!bf()) pintarAjusteLeg();   // (04/12) Padrão/Natal: o ajuste fica no passo 3, junto do estilo e da cor
   if (!$('gradeLegendas').children.length) {
     $('gradeLegendas').innerHTML = ESTILOS_LEG.map(e => '<div class="leg-op" data-leg="' + e.id + '">' +
       '<video autoplay muted loop playsinline preload="auto"></video>' +
@@ -2636,7 +2739,7 @@ function salvarMontagem(){
   if (!proj) return;
   clearTimeout(montT);
   montT = setTimeout(async () => {
-    const d = await chama('/pn/salvar', { id: proj.id, montagem: { trilha: trilhaSel, legendas, cor: corLeg, estiloLegenda: estiloLeg } });
+    const d = await chama('/pn/salvar', { id: proj.id, montagem: { trilha: trilhaSel, legendas, cor: corLeg, estiloLegenda: estiloLeg, legendaDesl: legDesl } });
     if (d.ok) proj = d.projeto;
   }, 400);
 }
@@ -2647,7 +2750,7 @@ async function montar(){
     if (audioTeste) { audioTeste.pause(); audioTeste = null; }
     await salvarLegendas();   // (18/11) a correção da legenda que ainda não foi salva entra nesta montagem
     const d = await chama('/pn/montar', { id: proj.id, musicUrl: trilhaSel ? trilhaSel.url : null, trilha: trilhaSel, legendas, transicoes: true,
-      corDestaque: corLeg, estiloLegenda: estiloLeg });
+      corDestaque: corLeg, estiloLegenda: estiloLeg, legendaDesl: legDesl });
     if (!d.ok) throw new Error(d.error || 'não consegui montar');
     proj = d.projeto;
     $('notaMontar').textContent = proj.montagem && proj.montagem.soLegenda ? 'Montando de novo só com a legenda (~1 a 2 min). Esta montagem não é cobrada.'
@@ -2786,6 +2889,7 @@ async function abrirProjeto(id){
   vozEsc = (bf() ? p.bfVoz : p.vozEscolhida) || ''; vozEscPend = false; vozAberta = false;   // (04/12) "Escolher voz" do briefing
   trilhaSel = cfg.trilha || p.trilha || null; legendas = (cfg.legendas !== undefined ? cfg.legendas : p.legendas) !== false;
   corLeg = cfg.cor || COR_PADRAO; estiloLeg = cfg.estiloLegenda || LEG_PADRAO;
+  legDesl = Number(cfg.legendaDesl) || 0; ajAberto = false;   // (04/12) Ajuste personalizado da legenda
   if (bf()) {
     const dd = p.bfDados || {};
     $('bfCategoria').value = p.categoria || ''; $('bfContato').value = dd.contato || ''; $('bfEmpresa').value = p.cliente || ''; $('bfWhats').value = dd.whatsapp || ''; $('bfEndereco').value = dd.endereco || ''; $('bfOferta').value = p.briefing || '';
