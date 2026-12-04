@@ -1381,7 +1381,8 @@ function pintarPers(){
       '<span class="slot-acao">Trocar</span> · <span class="slot-acao" onclick="event.preventDefault();event.stopPropagation();limparPers(' + k + ')">Tirar</span>' +
       '<div class="slot-sub">' + (k === 0 && inicioNatal === 'conversa' ? 'Precisa ter o Papai Noel e a pessoa que conversa com ele. '
         : 'Precisa ter o Papai Noel (de qualquer cor); pode ter também a pessoa que conversa com ele. ') +
-        (k === 0 && inicioNatal !== 'conversa' ? 'Com imagem pronta não tem o trenó: o vídeo já começa com o Papai Noel falando. ' : '') +
+        // (04/12, Thiago) desde 26/11 a imagem pronta do Ambiente 1 também ganha o trenó estacionado (o aviso de cima já dizia isso)
+        (k === 0 && inicioNatal !== 'conversa' ? 'O trenó é estacionado ao lado do Papai Noel e a 1ª cena é ele chegando de trenó (sem trenó: escolha "Já começa na conversa"). ' : '') +
         'Vai direto para o vídeo, sem custo de imagem.</div></div></label></div>';
     if (natal()) return '<div class="pers-card"><div class="pers-tit">Ambiente ' + (k + 1) + (k > 0 ? ' <span class="pers-opc">(opcional)</span>' : '') + '</div>' +
       // (15/11, Thiago) só o Ambiente 1 enviado = ele vale para os outros cards (a pessoa do card 2/3 aparece nele)
