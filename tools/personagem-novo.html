@@ -775,7 +775,8 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
     </div>
     <button class="btn-gold" id="btnGerarCenas" onclick="gerarCenas()">🎬 GERAR AS CENAS</button>
     <div class="soon-note" id="notaCenas"></div>
-    <button class="btn-gold hide" id="btnIrMontar" onclick="irPara(3)" style="margin-top:.7rem">➡️ IR PARA A MONTAGEM</button>
+    <!-- (04/12, Thiago — projeto aberto pelo Editar com as cenas prontas mostrava "Gerar as cenas que faltam" e a atendente achava que ia gerar tudo de novo) -->
+    <button class="btn-gold hide" id="btnIrMontar" onclick="irPara(3)" style="margin-top:.7rem">🎬 MONTAR VÍDEO</button>
     <div class="soon-note" id="custoP2"></div>
   </div>
 
@@ -2076,15 +2077,28 @@ function pintarCenas(){
     let k = 0;
     v.addEventListener('ended', () => { k++; if (k < urls.length) { v.src = urls[k]; v.play().catch(() => {}); } else { k = 0; v.src = urls[0] + '#t=0.5'; } });
   });
-  const prontas = proj.roteiro.cenas.every((x, i) => proj.cenas[i] && proj.cenas[i].video && !proj.cenas[i].desatualizada);
-  const gerando = (proj.cenas || []).some(c => c && c.gerando);
-  $('btnGerarCenas').disabled = gerando;
-  $('btnGerarCenas').classList.toggle('hide', prontas && !gerando);   // tudo pronto: o que sobra é Refazer em cada cena ou montar
-  $('btnGerarCenas').textContent = gerando ? '⏳ GERANDO AS CENAS…' : (proj.cenas.some(c => c && c.video) ? '🎬 GERAR AS CENAS QUE FALTAM' : '🎬 GERAR AS CENAS');
-  $('btnIrMontar').classList.toggle('hide', !prontas);
-  $('notaCenas').textContent = gerando ? 'Cada cena leva de 1 a 2 minutos. Pode esperar aqui: o vídeo aparece sozinho em cada cena.' : '';
+  pintarBotoesP2();
   $('custoP2').textContent = proj.custoBRL ? '💰 Custo até aqui: ' + reais(proj.custoBRL) + ' (entra no seu financeiro quando o vídeo for montado).' : '';
   micPinta();   // (13/11) a tela se redesenhou no meio de uma gravação: o botão continua mostrando o estado
+}
+// (04/12, Thiago) os botões do fim do passo 2. TODAS as cenas com vídeo = "MONTAR VÍDEO" (vai para o passo 3), mesmo que alguma tenha
+// mudado depois de pronta (✏️ Mudou: refaça): refazer é escolha da atendente, cena por cena, no botão "Refazer esta cena" dela. O botão
+// amarelo de gerar só aparece quando FALTA vídeo em alguma cena, e gera SÓ as que faltam (antes ele também refazia as que mudaram).
+const temVideo = (i) => !!(proj.cenas && proj.cenas[i] && proj.cenas[i].video);
+function pintarBotoesP2(){
+  const nC = proj.roteiro.cenas.length;
+  const todas = proj.roteiro.cenas.every((x, i) => temVideo(i));
+  const gerando = (proj.cenas || []).some(c => c && c.gerando);
+  const mudaram = proj.roteiro.cenas.map((x, i) => temVideo(i) && proj.cenas[i].desatualizada && !proj.cenas[i].gerando ? i + 1 : 0).filter(Boolean);
+  $('btnGerarCenas').disabled = gerando;
+  $('btnGerarCenas').classList.toggle('hide', todas && !gerando);
+  $('btnGerarCenas').textContent = gerando ? '⏳ GERANDO AS CENAS…' : (proj.cenas.some(c => c && c.video) ? '🎬 GERAR AS CENAS QUE FALTAM' : '🎬 GERAR AS CENAS');
+  $('btnIrMontar').classList.toggle('hide', !todas || gerando);
+  const lista = (ns) => ns.length > 1 ? ns.slice(0, -1).join(', ') + ' e ' + ns[ns.length - 1] : String(ns[0]);
+  $('notaCenas').textContent = gerando ? 'Cada cena leva de 1 a 2 minutos. Pode esperar aqui: o vídeo aparece sozinho em cada cena.'
+    : (todas && mudaram.length ? (mudaram.length === nC && nC > 1 ? 'As cenas mudaram' : (mudaram.length > 1 ? 'As cenas ' : 'A cena ') + lista(mudaram) + (mudaram.length > 1 ? ' mudaram' : ' mudou')) +
+      ' depois de pronta' + (mudaram.length > 1 ? 's' : '') + '. Para a mudança entrar no vídeo, clique em "Refazer esta cena" ' + (mudaram.length > 1 ? 'em cada uma' : 'nela') +
+      '. Se não, pode montar assim mesmo.' : '');
 }
 const descGesto = (g) => (natal() && g.id === 'chegando') ? 'O trenó pousa, o Papai Noel desce e já fala com a câmera' : (g.desc || '');
 function contTxt(np, gesto, conversa){
@@ -2198,9 +2212,7 @@ async function salvarCena(i){
   if (repintarCena[i]) { delete repintarCena[i]; pintarCenas(); }
   const card = document.querySelector('.cena[data-i="' + i + '"]');
   if (card) { const st = statusCena(i); const selo = card.querySelector('.selo'); selo.className = 'selo ' + st.cls; selo.textContent = st.txt; }
-  const prontas = proj.roteiro.cenas.every((x, k) => proj.cenas[k] && proj.cenas[k].video && !proj.cenas[k].desatualizada);
-  $('btnIrMontar').classList.toggle('hide', !prontas);
-  $('btnGerarCenas').classList.toggle('hide', prontas);
+  pintarBotoesP2();
   pintarWz();
 }
 async function salvaPendentes(){
@@ -2259,19 +2271,33 @@ async function tirarImgCena(i){
   finally { ocupado = false; }
 }
 async function gerarCena(i){ await gerar(i + 1); }
-async function gerarCenas(){ await gerar(0); }
-async function gerar(cena){
+// (04/12, Thiago) "Gerar as cenas que faltam" gera SÓ as cenas sem vídeo, uma de cada vez (a mesma rota do "Gerar esta cena").
+// Sem nenhuma cena pronta, é a 1ª geração: todas de uma vez, como sempre.
+async function gerarCenas(){
+  const faltam = proj.roteiro.cenas.map((x, i) => i).filter(i => !temVideo(i) && !((proj.cenas || [])[i] || {}).gerando);
+  if (!proj.cenas.some(c => c && c.video) || !faltam.length) return gerar(0);
+  await gerar(0, faltam);
+}
+async function gerar(cena, lista){
   if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
   ocupado = true;
+  let comecou = false;
   try {
     await salvaPendentes();
     if (pronT) await salvarPron();   // (13/11) a pronúncia que ela acabou de escrever vale já nesta geração
-    const d = await chama('/pn/gerar', { id: proj.id, cena: cena || undefined });
-    if (!d.ok) throw new Error(d.error || 'não consegui gerar');
-    proj = d.projeto; pintarCenas(); acompanhar();
+    const alvos = lista && lista.length ? lista.map(i => i + 1) : [cena || undefined];
+    for (const a of alvos) {
+      const d = await chama('/pn/gerar', { id: proj.id, cena: a });
+      if (!d.ok) throw new Error(d.error || 'não consegui gerar');
+      proj = d.projeto; comecou = true;
+    }
+    pintarCenas(); acompanhar();
     const erros = proj.cenas.filter(c => c && c.erro).length;
     toast(erros ? '⚠️ Alguma cena não começou: veja o aviso nela.' : '🎬 Gerando… cada cena leva de 1 a 2 minutos.');
-  } catch (e) { toast('⚠️ ' + e.message); }
+  } catch (e) {
+    if (comecou) { pintarCenas(); acompanhar(); }   // a lista parou no meio: as que já começaram continuam aparecendo
+    toast('⚠️ ' + e.message);
+  }
   finally { ocupado = false; }
 }
 // acompanha as cenas na fila e a montagem
