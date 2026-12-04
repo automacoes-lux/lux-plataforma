@@ -438,6 +438,8 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
 .pp-voz select{flex:1;min-width:0;font-size:12.5px;padding:.45rem .5rem}
 .pp-voz .pp-voz-lado{font-size:11.5px;color:var(--text-dim);flex-shrink:0}
 .pp-voz .pp-ouvir{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:.5px solid var(--border);background:#1b1b1d;color:var(--gold);font-size:12px;cursor:pointer;display:grid;place-items:center;padding:0}
+.pp-voz .pp-baixar{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:.5px solid var(--border);background:#1b1b1d;color:var(--text-dim);cursor:pointer;display:grid;place-items:center;padding:0}
+.pp-voz .pp-baixar svg{width:16px;height:16px;fill:currentColor}
 .pp-card input{font-size:12.5px;padding:.5rem .6rem}
 .pp-card .btn-ghost{width:100%;margin-top:.4rem;padding:.55rem .6rem;font-size:13px}
 .cena{position:relative}
@@ -569,6 +571,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
 .bfp .bf-voz select{flex:1;min-width:0;padding:11px 12px;background:var(--lx-campo);border:1px solid transparent;border-radius:12px;color:var(--lx-txt);font:500 14px 'Inter',sans-serif}
 .bfp .bf-voz select:focus{border-color:var(--lx-cta-a);outline:none}
 .bfp .bf-voz .pp-ouvir{width:40px;height:40px;background:var(--lx-txt);color:#0D0D0F;border:none;font-size:13px}
+.bfp .bf-voz .pp-baixar{width:40px;height:40px;background:var(--lx-sup);color:var(--lx-txt);border:none}
 .bfp .faixa .play{flex:none;display:grid;place-items:center;width:34px;height:34px;border:none;border-radius:50%;background:var(--lx-txt);color:#0D0D0F;font-size:12px;cursor:pointer}
 .bfp .faixa .nome{flex:1;min-width:0;line-height:1.2}
 .bfp .resumo{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1135,8 +1138,8 @@ function linhaVozBF(){
   const ord = vozesPN.filter(v => v.sexo === sexo).concat(vozesPN.filter(v => v.sexo !== sexo));
   const opts = ord.map(v => '<option value="' + v.id + '"' + (v.id === atual ? ' selected' : '') + '>' + esc(v.nome) + (/^kids/i.test(v.nome) ? '' : ' · ' + (v.sexo === 'F' ? 'feminina' : 'masculina')) + (v.id === padrao ? ' (padrão)' : '') + '</option>').join('');
   return '<div class="pp-voz bf-voz"><select aria-label="Voz do personagem" onchange="trocaVozBF(this.value)">' + opts + '</select>' +
-    '<button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" onclick="ouvirVoz(this.previousElementSibling.value,this)">▶</button></div>' +
-    '<div class="voz-info">' + (proj && proj.videoFinal ? 'Trocou a voz? Clique em <b>Gerar de novo</b>: o personagem é refeito falando com a voz nova.' : 'Toque no ▶ para ouvir cada voz.') + '</div>';
+    '<button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" onclick="ouvirVoz(this.previousElementSibling.value,this)">▶</button>' + botaoBaixarVoz() + '</div>' +
+    '<div class="voz-info">' + (proj && proj.videoFinal ? 'Trocou a voz? Clique em <b>Gerar de novo</b>: o personagem é refeito falando com a voz nova.' : 'Toque no ▶ para ouvir cada voz. A seta baixa o exemplo da voz para mandar ao cliente.') + '</div>';
 }
 async function trocaVozBF(id){
   if (ocupado) { toast('⏳ Espere terminar o que está em andamento.'); pintarVozCli(); return; }
@@ -1819,7 +1822,21 @@ function linhaVoz(k, m, sexo, atual, auto, nome, rotulo){
   const opts = ord.map(v => '<option value="' + v.id + '"' + (v.id === atual ? ' selected' : '') + '>' + esc(v.nome) + (/^kids/i.test(v.nome) ? '' : ' · ' + (v.sexo === 'F' ? 'feminina' : 'masculina')) + (auto && v.id === atual ? ' (automática)' : '') + '</option>').join('');
   return '<div class="pp-voz">' + (rotulo ? '<span class="pp-voz-lado">' + rotulo + '</span>' : '') +
     '<select aria-label="Voz" onchange="trocaVozPers(' + k + ',' + m + ',this.value)">' + opts + '</select>' +
-    '<button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" onclick="ouvirVoz(this.previousElementSibling.value,this)">▶</button></div>';
+    '<button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" onclick="ouvirVoz(this.previousElementSibling.value,this)">▶</button>' + botaoBaixarVoz() + '</div>';
+}
+// (03/12, Thiago) baixar o exemplo da voz escolhida no select ao lado, para a atendente mandar ao cliente (rota pública /cenas/baixar)
+const IC_BAIXAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>';
+function botaoBaixarVoz(){
+  return '<button type="button" class="pp-baixar" title="Baixar o exemplo desta voz (para mandar ao cliente)" aria-label="Baixar o exemplo desta voz" onclick="baixarVoz(this.parentNode.querySelector(\'select\').value)">' + IC_BAIXAR + '</button>';
+}
+function baixarVoz(id){
+  const v = (vozesPN || []).find(x => x.id === id);
+  if (!v || !v.chave) return toast('O exemplo desta voz ainda não está pronto.');
+  const nome = 'Voz-' + nomeArquivo(v.nome) + '.mp3';
+  const a = document.createElement('a');
+  a.href = WORKER_URL + '/cenas/baixar?k=' + encodeURIComponent(v.chave) + '&nome=' + encodeURIComponent(nome);
+  a.download = nome; document.body.appendChild(a); a.click(); a.remove();
+  toast('⬇️ Baixando o exemplo da voz ' + v.nome + '.');
 }
 function ouvirVoz(id, b){
   const v = (vozesPN || []).find(x => x.id === id);
@@ -2690,7 +2707,8 @@ async function apagarProjeto(id){
 // (09/11, Thiago) nos 3 editores, o botão responde NA HORA: o giro aparece no clique e fica até a ação terminar; enquanto gira, um 2º clique não vale.
 // Fica de fora o que já muda na hora na tela (abas, cores, ouvir trilha, tirar foto, Fechar). Toda função async chamada no clique entra sozinha: o giro dura o tempo dela.
 (function(){
-  const SEM_GIRO = '.mic-acao,.mic-cancela,.voz-bt,.filtro-cat button,.tabbtn,.modo-card,.voltar-modo,.cor,.play,.trilha-play,[data-ouvir],.rm,.pers-rm,.est-btn,.pj-th,#bfTrilha button,.prev-bts button:not(.ouro):not([id]),.trcli-bts .ouvir,.trcli-bts .cancela';
+  // (03/12) .pp-baixar (exemplo da voz): vários botões com o MESMO onclick (um por personagem) → o giro travava no errado; o aviso já confirma
+  const SEM_GIRO = '.mic-acao,.mic-cancela,.voz-bt,.filtro-cat button,.tabbtn,.modo-card,.voltar-modo,.cor,.play,.trilha-play,[data-ouvir],.pp-baixar,.rm,.pers-rm,.est-btn,.pj-th,#bfTrilha button,.prev-bts button:not(.ouro):not([id]),.trcli-bts .ouvir,.trcli-bts .cancela';
   const TETO_MS = 180000;   // nenhum botão fica travado para sempre
   const ativos = new Map();  // chave do botão → quantas coisas ainda seguram o giro
   let noClique = null;
