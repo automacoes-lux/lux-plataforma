@@ -605,6 +605,11 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
 .bfp .resumo .tot b{color:var(--lx-txt)}
 .bfp .resumo .cus{background:var(--lx-sup);border-radius:999px;padding:8px 14px;font-size:13.5px;font-weight:600;white-space:nowrap}
 .bfp .resumo .cus small{color:var(--lx-txt2);font-weight:400}
+.bfp .cus-obs{margin-top:10px;font-size:12.5px;line-height:1.4;color:var(--lx-txt2)}   /* (04/12) "Gerar de novo" reaproveita ou não o personagem */
+.bfp .cus-obs:empty{display:none}
+.bfp .faixa .mudo{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lx-sup);color:var(--lx-txt2)}   /* (04/12) "Sem trilha" */
+.bfp .faixa .mudo svg{width:16px;height:16px;fill:currentColor}
+.bfp .faixa .nome small{display:block;margin-top:2px;font-size:11.5px;font-weight:400;color:var(--lx-txt3)}
 .bfp .nota{font-size:12px;color:var(--lx-txt2);text-align:center;margin-top:9px;line-height:1.5;min-height:16px}
 .bfp .prev{text-align:center}
 .bfp .prev img{max-height:340px;max-width:100%;border-radius:12px;cursor:zoom-in}
@@ -860,7 +865,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
     <div class="card" id="bfCardTrilha">
       <div class="eyebrow"><span class="dot"></span>Passo 3</div>
       <div class="card-title">Trilha sonora</div>
-      <div class="card-hint">Toque no <b>▶</b> para ouvir e clique no nome para escolher, ou suba a <b>música do cliente</b>.</div>
+      <div class="card-hint">Toque no <b>▶</b> para ouvir e clique no nome para escolher. Também dá para subir a <b>música do cliente</b> ou fazer <b>sem trilha</b>.</div>
       <div class="faixas" id="bfFaixas"></div>
     </div>
 
@@ -872,7 +877,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
       <input type="file" id="bfFotosInput" accept="image/*,video/*,.mov,.m4v" multiple hidden onchange="addFotosBF(event)"/>
     </div>
 
-    <div class="card"><div class="resumo"><span class="tot">Duração: <b id="bfDur">—</b></span><span class="cus" id="bfCusto"></span></div></div>
+    <div class="card"><div class="resumo"><span class="tot">Duração: <b id="bfDur">—</b></span><span class="cus" id="bfCusto"></span></div><div class="cus-obs" id="bfCustoObs"></div></div>
     <button type="button" class="btn-gold" id="bfBtnGerar" onclick="gerarVideoBF()">Gerar o vídeo</button>
     <div class="nota" id="bfNota"></div>
     <div id="bfFinal" class="card hide" style="margin-top:12px">
@@ -988,6 +993,8 @@ let inicioNatal = 'treno';       // (16/11) Natal: 'treno' = chega de trenó · 
 let pers = [{}, {}, {}];        // passo 1: os 3 cards fixos [{ fotoNova, ambNova, fotoUrl, fotoKey, ambUrl, ambKey, ambTirar }] ou, com imagem pronta (13/11), [{ prontaNova, prontaUrl, prontaKey }]
 let gestos = [];
 let trilhas = [], trilhaSel = null, legendas = true;
+let trilhaSemBF = null, bfV4Cfg = null;   // (04/12) Black Friday/Promo: a opção "Sem trilha" e se a fala do BF sai sem pausa (vêm de /pn/trilhas-bf)
+const IC_MUDO = '<svg viewBox="0 0 24 24"><path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>';
 // (08/11) estilo e cor da legenda (padrão: Promocional, amarelo)
 const ESTILOS_LEG = [
   { id: 'promocional', nome: 'Promocional' }, { id: 'crescendo', nome: 'Palavra crescendo' }, { id: 'karaoke', nome: 'Karaokê' },
@@ -1509,8 +1516,25 @@ function contaBF(){
   $('bfCont').textContent = vcS ? vcS + ' s de áudio do cliente' : (n + ' palavras · ~' + seg + ' s' + (seg > 60 ? ' · ⚠️ passa de 60 s: encurte a fala' : ''));
   $('bfDur').textContent = n ? '~' + Math.floor(seg / 60) + ':' + String(seg % 60).padStart(2, '0') : '—';
   const preco = Date.now() < Date.UTC(2026, 10, 16, 3) ? 0.028 : 0.04;
-  const brl = n ? ((seg + 1.2) * preco + 0.35) * ((proj && proj.cotacao) || 5.3) : 0;
-  $('bfCusto').innerHTML = brl ? '≈ R$ ' + brl.toFixed(2).replace('.', ',') + ' <small>por vídeo</small>' : '';
+  // (04/12, Stephani) o personagem do último vídeo serve de novo (mesma fala, voz e imagem): tirar uma foto ou trocar a trilha paga só a montagem
+  const reuso = n ? bfReuso() : '';
+  const brl = n ? ((reuso === 'reusa' ? 0 : (seg + 1.2) * preco) + 0.35) * ((proj && proj.cotacao) || 5.3) : 0;
+  $('bfCusto').innerHTML = brl ? '≈ R$ ' + brl.toFixed(2).replace('.', ',') + ' <small>' + (reuso === 'reusa' ? 'só a montagem' : 'por vídeo') + '</small>' : '';
+  $('bfCustoObs').textContent = reuso === 'reusa' ? 'O personagem do último vídeo continua valendo. Trocar fotos ou trilha refaz só a montagem.'
+    : (reuso === 'refaz' ? 'A fala, a voz ou o personagem mudou desde o último vídeo: o personagem será gravado de novo.' : '');
+}
+// 'reusa' = "Gerar de novo" aproveita o personagem já gravado; 'refaz' = grava de novo; '' = ainda não tem vídeo (ou não dá para saber)
+// A conta é a mesma do servidor (rotaBFGerar): [fala, voz, imagem, 'v4'|'r2'] ou ['cliente', áudio, imagem, 'v4'|'r2']
+function bfReuso(){
+  const f = proj && proj.bfFala, s0 = proj && (proj.personagens || [])[0];
+  if (!f || !f.lista || !f.hash || !s0 || !s0.img || bfV4Cfg === null) return '';
+  let h; try { h = JSON.parse(f.hash); } catch (e) { return ''; }
+  if (!Array.isArray(h)) return '';
+  const tipo = (modo === 'promo' || !bfV4Cfg) ? 'r2' : 'v4';
+  const vc = temVozCliente() ? proj.vozCliente : null;
+  const igual = h[3] === tipo && h[2] === s0.img.key && (vc ? (h[0] === 'cliente' && h[1] === vc.key)
+    : (h[0] === $('bfFala').value.replace(/\s+/g, ' ').trim().slice(0, 900) && h[1] === s0.voz));
+  return igual ? 'reusa' : 'refaz';
 }
 const corpoFalaBF = () => ({ fala: $('bfFala').value });   // (09/11, Thiago) título, cartazes e validade saíram da tela: o servidor mantém o que a IA tirou da Oferta
 let bfT = null;
@@ -1539,17 +1563,19 @@ async function escreverFalaBF(pedirAjuste){
   finally { ocupado = false; b.disabled = false; pintarBFFala(); }
 }
 async function pintarBFFaixas(){
-  if (!trilhas.length || trilhasDe !== modo) { const d = await chama('/pn/trilhas-bf'); if (d.ok) { trilhas = d.trilhas || []; trilhasDe = modo; } }
+  if (!trilhas.length || trilhasDe !== modo) { const d = await chama('/pn/trilhas-bf'); if (d.ok) { trilhas = d.trilhas || []; trilhasDe = modo; trilhaSemBF = d.semTrilha || null; bfV4Cfg = typeof d.v4 === 'boolean' ? d.v4 : null; contaBF(); } }
   if (!bf()) return;
   const lista = listaTrilhas();   // (18/11) as 6 + a música do cliente, se já subiu
-  if (trilhasDe === modo && trilhas[0] && (!trilhaSel || !lista.some(t => t.id === trilhaSel.id))) { trilhaSel = trilhas[0]; salvarMontagem(); }   // rascunho com trilha que saiu da lista passa para a primeira
+  const semTrilha = !!(trilhaSel && trilhaSel.id === 'sem' && trilhaSemBF);   // (04/12, Stephani) "Sem trilha" escolhido
+  if (trilhasDe === modo && trilhas[0] && (!trilhaSel || (!semTrilha && !lista.some(t => t.id === trilhaSel.id)))) { trilhaSel = trilhas[0]; salvarMontagem(); }   // rascunho com trilha que saiu da lista passa para a primeira
   const sel = trilhaSel ? trilhaSel.id : '';
   $('bfFaixas').innerHTML = lista.map(t => '<div class="faixa' + (sel === t.id ? ' sel' : '') + '" data-id="' + esc(t.id) + '"><button type="button" class="play" data-ouvir="' + esc(t.id) + '" aria-label="Ouvir">▶</button><span class="nome">' + esc(t.titulo) + '</span></div>').join('') +
+    (trilhaSemBF ? '<div class="faixa sem' + (sel === 'sem' ? ' sel' : '') + '" data-id="sem"><span class="mudo" aria-hidden="true">' + IC_MUDO + '</span><span class="nome">Sem trilha<small>só a voz; o cliente põe a música dele</small></span></div>' : '') +
     '<div class="faixa subir" data-subir="1"><span class="nome">' + (lista.some(t => t.id === 'cliente') ? 'Trocar a música do cliente' : 'Subir a música do cliente') + '</span></div>';
   $('bfFaixas').querySelectorAll('.faixa').forEach(el => el.addEventListener('click', (ev) => {
     if (ev.target.closest('[data-ouvir]')) return;
     if (el.dataset.subir) return subirTrCli();
-    trilhaSel = lista.find(t => t.id === el.dataset.id);
+    trilhaSel = el.dataset.id === 'sem' ? trilhaSemBF : lista.find(t => t.id === el.dataset.id);
     $('bfFaixas').querySelectorAll('.faixa').forEach(x => x.classList.toggle('sel', x === el));
     salvarMontagem(); bfEtapas();
   }));
@@ -1576,6 +1602,7 @@ function pintarBFFinal(){
   $('bfLegAbre').classList.toggle('hide', rodando);
   if (rodando || !proj || $('bfLegBox').dataset.p !== proj.id) $('bfLegBox').classList.add('hide');
   $('bfCustoFinal').textContent = v && proj.custoBRL ? 'Custo deste vídeo: ' + reais(proj.custoBRL) : '';
+  contaBF();   // (04/12) o vídeo ficou pronto ou a voz/imagem mudou: a estimativa de "Gerar de novo" acompanha
 }
 async function gerarVideoBF(){
   if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
