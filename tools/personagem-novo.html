@@ -2212,7 +2212,8 @@ async function montaBriefing(){
     try { await document.fonts.ready; } catch (e) {}
     const cenas = proj.roteiro.cenas, n = cenas.length;
     const COL = 520, GAP = 40, PAD = 64, IMG_H = Math.round(COL * 16 / 9), FONTE = '500 31px "DM Sans", Arial, sans-serif';
-    const imgs = await Promise.all(cenas.map(rc => { const sp = proj.personagens[rc.p] || {}; return sp.img ? carregaImg(sp.img.key).catch(() => null) : null; }));
+    // (04/12, Thiago) a cena com imagem própria (Subir imagem, rc.imgCena) entra no briefing com ELA, igual à tela do Passo 2
+    const imgs = await Promise.all(cenas.map(rc => { const sp = proj.personagens[rc.p] || {}; const im = (rc.imgCena && rc.imgCena.key) ? rc.imgCena : sp.img; return (im && im.key) ? carregaImg(im.key).catch(() => null) : null; }));
     const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
     ctx.font = FONTE;
     const linhas = cenas.map(rc => quebraLinhas(ctx, (rc.legenda || rc.fala) + (conversaCena(rc) && palavras(rc.resposta) ? ' — ' + rc.resposta : ''), COL));   // (13/11) conversa: a resposta junto
