@@ -212,6 +212,27 @@ button.pj-th:hover{border-color:var(--gold)}
 .voz-info{font-size:12px;color:var(--text-dim);margin-top:.4rem;line-height:1.45}
 .voz-status{display:flex;align-items:center;gap:.45rem;margin-top:.6rem;font-size:13px;font-weight:600;color:var(--gold)}
 .voz-cx audio{display:block;width:100%;height:42px;margin-top:.6rem}
+/* (04/12, Thiago) "Escolher voz" no briefing: botão com a setinha + lista que abre e fecha (escolher, ouvir, baixar o exemplo) */
+.voz-bt.vz-abre{display:flex;align-items:center;justify-content:center;gap:.3rem}
+.voz-bt.vz-abre svg{width:18px;height:18px;fill:currentColor;flex-shrink:0;transition:transform .2s}
+.voz-bt.vz-abre[aria-expanded="true"] svg{transform:rotate(180deg)}
+.vz-lista{margin-top:.6rem;background:var(--bg-input);border:.5px solid var(--border);border-radius:14px;padding:.4rem}
+.vz-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 .6rem}
+.vz-grupo{font-size:11.5px;font-weight:600;color:var(--text-dim);padding:.6rem .5rem .25rem}
+.vz-item{display:flex;align-items:center;gap:.3rem;padding:.15rem .2rem;border-radius:10px}
+.vz-item.on{background:rgba(242,242,243,.07)}
+.vz-sel{flex:1;min-width:0;display:flex;align-items:center;gap:.5rem;min-height:40px;background:none;border:0;color:var(--text);font:inherit;font-size:13.5px;line-height:1.3;text-align:left;cursor:pointer;padding:.2rem .3rem}
+.vz-bola{flex-shrink:0;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--text-dim);display:grid;place-items:center}
+.vz-item.on .vz-bola{border-color:var(--gold)}
+.vz-item.on .vz-bola::after{content:'';width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.vz-item.on .vz-nome{font-weight:600}
+.vz-nome small{color:var(--text-dim);font-weight:400;font-size:11.5px}
+.vz-item .pp-ouvir,.vz-item .pp-baixar{flex-shrink:0;width:34px;height:34px;border-radius:50%;border:.5px solid var(--border);background:#1b1b1d;cursor:pointer;display:grid;place-items:center;padding:0}
+.vz-item .pp-ouvir{color:var(--gold);font-size:12px}
+.vz-item .pp-baixar{color:var(--text-dim)}
+.vz-item .pp-baixar svg{width:16px;height:16px;fill:currentColor}
+.vz-dica{padding:.3rem .5rem .3rem}
+@media(max-width:560px){ .vz-cols{grid-template-columns:1fr} }
 .pj-prod{display:flex;align-items:center;gap:.45rem;font-size:12.5px;font-weight:600;color:var(--gold);margin-top:.2rem}
 .pj-giro{flex:none;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite}
 .pj-erro{font-size:12.5px;color:#F26D6D;margin-top:.2rem}
@@ -572,6 +593,11 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
 .bfp .bf-voz select:focus{border-color:var(--lx-cta-a);outline:none}
 .bfp .bf-voz .pp-ouvir{width:40px;height:40px;background:var(--lx-txt);color:#0D0D0F;border:none;font-size:13px}
 .bfp .bf-voz .pp-baixar{width:40px;height:40px;background:var(--lx-sup);color:var(--lx-txt);border:none}
+.bfp .vz-lista{background:var(--lx-campo);border:none}   /* (04/12) "Escolher voz" no painel do Black Friday/Promo */
+.bfp .vz-item .pp-ouvir{background:var(--lx-txt);color:#0D0D0F;border:none}
+.bfp .vz-item .pp-baixar{background:var(--lx-sup);color:var(--lx-txt);border:none}
+.bfp .vz-item.on .vz-bola{border-color:var(--lx-cta-b)}
+.bfp .vz-item.on .vz-bola::after{background:var(--lx-cta-b)}
 .bfp .faixa .play{flex:none;display:grid;place-items:center;width:34px;height:34px;border:none;border-radius:50%;background:var(--lx-txt);color:#0D0D0F;font-size:12px;cursor:pointer}
 .bfp .faixa .nome{flex:1;min-width:0;line-height:1.2}
 .bfp .resumo{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -1004,7 +1030,7 @@ function escolherModo(m){ modo = m; aplicarModo(); window.scrollTo({ top: 0 }); 
 function voltarModos(){
   if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
   clearTimeout(rascT); clearTimeout(timer);
-  proj = null; pers = []; fotosBF = []; bfEstiloOk = false; modo = null; vozModo = 'ia'; vozBusy = '';
+  proj = null; pers = []; fotosBF = []; bfEstiloOk = false; modo = null; vozModo = 'ia'; vozBusy = ''; vozEsc = ''; vozEscPend = false; vozAberta = false;
   ['bfCategoria', 'bfContato', 'bfEmpresa', 'bfWhats', 'bfEndereco', 'bfOferta', 'bfFala', 'bfAjuste'].forEach(id => { $(id).value = ''; });
   if (audioTeste) { audioTeste.pause(); audioTeste = null; } fecharTrCli(); trilhaSel = null; legendas = true; estilo = 'real'; conversa = false; nCenas = 'auto'; inicioNatal = 'treno'; corLeg = COR_PADRAO; estiloLeg = LEG_PADRAO;
   $('fCliente').value = ''; $('fCategoria').value = ''; $('fBriefing').value = ''; $('contBriefing').textContent = '0 / 1500'; $('notaSalvo').textContent = ''; $('notaTudo').textContent = '';
@@ -1142,44 +1168,61 @@ function pintarVozCli(){
     if (vozBusy) corpo = '<div class="voz-status"><span class="pj-giro"></span>' + esc(vozBusy) + '</div>';
     else if (vc) corpo = '<audio controls preload="metadata" src="' + esc(vc.url) + '"></audio><div class="voz-info">' + Math.round(vc.seg) + ' s. O personagem vai falar com este áudio.</div><label class="voz-env">Trocar o áudio' + INPUT_VOZ + '</label>';
     else corpo = '<label class="voz-env">Enviar o áudio do cliente' + INPUT_VOZ + '</label><div class="voz-info">MP3, áudio do WhatsApp, M4A ou WAV, até ' + vozMax() + ' s.' + (bf() ? '' : ' Com o áudio, as informações do cliente ficam opcionais.') + '</div>';
-  } else if (bf()) corpo = linhaVozBF();   // (22/11) Black Friday/Promo: qual voz gerada
+  } else corpo = blocoEscolherVoz();   // (04/12) a lista de vozes (no BF/Promo substituiu o seletor de 22/11)
   (bf() ? $('vozBF') : $('vozP1')).innerHTML = '<div class="voz-tit">Voz do personagem</div><div class="voz-op">' +
-    '<button type="button" class="voz-bt' + (vozModo === 'ia' ? ' on' : '') + '" onclick="trocaVoz(\'ia\')">Voz gerada</button>' +
+    '<button type="button" class="voz-bt vz-abre' + (vozModo === 'ia' ? ' on' : '') + '" aria-expanded="' + (vozModo === 'ia' && vozAberta) + '" onclick="trocaVoz(\'ia\')">Escolher voz' + IC_SETA_BAIXO + '</button>' +
     '<button type="button" class="voz-bt' + (vozModo === 'cliente' ? ' on' : '') + '" onclick="trocaVoz(\'cliente\')">Áudio do cliente</button></div>' + corpo;
 }
-// (22/11, Thiago — cliente da Marcela: "voz muito fina") Black Friday/Promo: escolher a voz gerada. A padrão continua a mesma
-// (Lax no homem, Roberta na mulher); "Victor (encorpada)" é a grave. Trocar depois do vídeo pronto = "Gerar de novo" refaz o personagem.
-function linhaVozBF(){
+// (04/12, Thiago) "ESCOLHER VOZ" NO BRIEFING — Padrão, Black Friday e Promo (no Natal o Papai Noel fica com a voz oficial). No lugar do
+// "Voz gerada", um botão com a setinha que abre a lista: escolher, ouvir (▶) e baixar o exemplo (seta) para mandar ao cliente.
+// Padrão: a voz vai para o personagem do MESMO SEXO (com 1 personagem só, ele fica com ela); o passo 2 continua trocando a de cada um.
+// Black Friday/Promo: é a mesma escolha do seletor de 22/11 (bfVoz); trocar depois do vídeo pronto = "Gerar de novo" refaz o personagem.
+// Sem projeto ainda: a escolha fica aqui (vozEscPend) e vai junto com o 1º salvamento.
+let vozEsc = '', vozEscPend = false, vozAberta = false;
+const IC_SETA_BAIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>';
+function blocoEscolherVoz(){
   carregaVozes();
-  if (!vozesPN) return '<div class="voz-info">Carregando as vozes…</div>';
-  const s0 = (proj && proj.personagens && proj.personagens[0]) || {};
-  const sexo = s0.sexo || 'M';
-  const padrao = (vozesPN.find(v => v.sexo === sexo) || {}).id;
-  const atual = (proj && proj.bfVoz) || s0.voz || padrao;
-  const ord = vozesPN.filter(v => v.sexo === sexo).concat(vozesPN.filter(v => v.sexo !== sexo));
-  const opts = ord.map(v => '<option value="' + v.id + '"' + (v.id === atual ? ' selected' : '') + '>' + esc(v.nome) + (/^kids/i.test(v.nome) ? '' : ' · ' + (v.sexo === 'F' ? 'feminina' : 'masculina')) + (v.id === padrao ? ' (padrão)' : '') + '</option>').join('');
-  return '<div class="pp-voz bf-voz"><select aria-label="Voz do personagem" onchange="trocaVozBF(this.value)">' + opts + '</select>' +
-    '<button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" onclick="ouvirVoz(this.previousElementSibling.value,this)">▶</button>' + botaoBaixarVoz() + '</div>' +
-    '<div class="voz-info">' + (proj && proj.videoFinal ? 'Trocou a voz? Clique em <b>Gerar de novo</b>: o personagem é refeito falando com a voz nova.' : 'Toque no ▶ para ouvir cada voz. A seta baixa o exemplo da voz para mandar ao cliente.') + '</div>';
+  const v = (vozesPN || []).find(x => x.id === vozEsc);
+  const padrao = bf() ? 'a voz padrão (Lax no homem, Roberta na mulher)' : 'a voz automática, pelo sexo de cada personagem';
+  const resumo = '<div class="voz-info">' + (v ? 'Voz escolhida: <b>' + esc(v.nome) + '</b>.' : 'Sem escolher: ' + padrao + '.') +
+    (bf() && proj && proj.videoFinal ? ' Trocou a voz? Clique em <b>Gerar de novo</b>: o personagem é refeito falando com a voz nova.' : '') + '</div>';
+  if (!vozAberta) return resumo;
+  if (!vozesPN) return resumo + '<div class="voz-info">Carregando as vozes…</div>';
+  const tocando = audioVoz && !audioVoz.paused ? audioVoz._id : '';
+  const linha = (id, nome, extra) => '<div class="vz-item' + (id === vozEsc ? ' on' : '') + '">' +
+    '<button type="button" class="vz-sel" role="radio" aria-checked="' + (id === vozEsc) + '" onclick="escolheVozBriefing(\'' + id + '\')"><span class="vz-bola"></span><span class="vz-nome">' + esc(nome) + (extra ? ' <small>' + extra + '</small>' : '') + '</span></button>' +
+    (id ? '<button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" aria-label="Ouvir a voz ' + esc(nome) + '" onclick="ouvirVoz(\'' + id + '\',this)">' + (tocando === id ? '❚❚' : '▶') + '</button>' +
+      '<button type="button" class="pp-baixar" title="Baixar o exemplo desta voz (para mandar ao cliente)" aria-label="Baixar o exemplo da voz ' + esc(nome) + '" onclick="baixarVoz(\'' + id + '\')">' + IC_BAIXAR + '</button>' : '') + '</div>';
+  const grupo = (tit, sexo) => '<div class="vz-col"><div class="vz-grupo">' + tit + '</div>' + vozesPN.filter(x => x.sexo === sexo).map(x => linha(x.id, x.nome)).join('') + '</div>';
+  return resumo + '<div class="vz-lista" role="radiogroup" aria-label="Vozes">' +
+    linha('', bf() ? 'Padrão' : 'Automática', bf() ? 'Lax no homem, Roberta na mulher' : 'pelo sexo do personagem') +
+    '<div class="vz-cols">' + grupo('Femininas', 'F') + grupo('Masculinas', 'M') + '</div>' +
+    '<div class="voz-info vz-dica">Toque no ▶ para ouvir. A seta baixa o exemplo da voz para mandar ao cliente.</div></div>';
 }
-async function trocaVozBF(id){
-  if (ocupado) { toast('⏳ Espere terminar o que está em andamento.'); pintarVozCli(); return; }
+async function escolheVozBriefing(id){
+  if (id === vozEsc) return;
+  if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
+  const antes = vozEsc, v = (vozesPN || []).find(x => x.id === id);
+  const nome = v ? 'Voz ' + v.nome + ' escolhida' : (bf() ? 'Voz padrão' : 'Voz automática');
+  vozEsc = id; pintarVozCli();
+  if (!proj) { vozEscPend = true; agendaRascunho(); toast('✅ ' + nome + '.'); return; }   // ainda sem projeto: vai no 1º salvamento
+  ocupado = true;
   try {
-    clearTimeout(rascT); if (rascRodando) await rascRodando;
-    if (!proj) await salvarRascunho();
-    if (!proj) throw new Error('Preencha os dados do cliente antes de escolher a voz.');
-    ocupado = true;
-    const d = await chama('/pn/salvar', { id: proj.id, vozBF: id });
-    if (!d.ok) throw new Error(d.error || 'não consegui trocar a voz');
+    const tinha = (proj.cenas || []).map(c => !!(c && c.desatualizada));
+    const d = await chama('/pn/salvar', bf() ? { id: proj.id, vozBF: id } : { id: proj.id, vozEscolhida: id });
+    if (!d.ok) throw new Error(d.error || 'não consegui escolher a voz');
     proj = d.projeto;
-    toast('✅ Voz escolhida' + (proj.videoFinal ? '. Clique em Gerar de novo para o vídeo usar a voz nova.' : '.'));
-  } catch (e) { toast('⚠️ ' + (e.message || 'não consegui trocar a voz')); }
+    const marcou = (proj.cenas || []).some((c, i) => c && c.desatualizada && !tinha[i]);
+    toast('✅ ' + nome + (bf() && proj.videoFinal ? '. Clique em Gerar de novo para o vídeo usar a voz nova.' : marcou ? '. As cenas com a voz nova ficaram marcadas para refazer.' : '.'));
+  } catch (e) { vozEsc = antes; toast('⚠️ ' + (e.message || 'não consegui escolher a voz')); }
   finally { ocupado = false; pintarVozCli(); }
 }
 async function trocaVoz(m){
-  if (vozBusy || m === vozModo) return;
+  if (vozBusy) return;
+  if (m === vozModo) { if (m === 'ia') { vozAberta = !vozAberta; pintarVozCli(); } return; }   // (04/12) "Escolher voz" abre e fecha a lista
   if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
   vozModo = m;
+  if (m === 'ia') vozAberta = true;
   if (m === 'ia' && temVozCliente()) {
     vozBusy = 'Tirando o áudio…'; pintarVozCli();
     const d = await chama('/pn/audio-cliente', { id: proj.id, remover: true });
@@ -1286,10 +1329,13 @@ function salvarRascunho(){
     });
     $('notaSalvo').textContent = '💾 Salvando…';
     const fotosEnv = fotosBF.slice();
+    const vozEnv = vozEscPend && !natal() ? vozEsc : null;   // (04/12) voz escolhida no briefing antes de o projeto existir
     const d = await chama('/pn/rascunho', Object.assign({ id: proj ? proj.id : undefined, cliente: vCliente(), categoria: vCategoria(),
-      briefing: vBriefing(), estilo, modo: natal() ? 'natal' : (bf() ? modo : undefined), conversa: (natal() || bf()) ? undefined : conversa, nCenas: bf() ? undefined : nCenas, natalInicio: natal() ? inicioNatal : undefined, personagens: ents }, dadosBF()));
+      briefing: vBriefing(), estilo, modo: natal() ? 'natal' : (bf() ? modo : undefined), conversa: (natal() || bf()) ? undefined : conversa, nCenas: bf() ? undefined : nCenas, natalInicio: natal() ? inicioNatal : undefined, personagens: ents,
+      vozEscolhida: vozEnv === null ? undefined : vozEnv }, dadosBF()));
     if (!d.ok) { $('notaSalvo').textContent = '⚠️ Não consegui salvar: ' + (d.error || 'tente de novo'); return; }
     proj = d.projeto;
+    if (vozEnv !== null && vozEsc === vozEnv) vozEscPend = false;
     if (bf()) fotosEnv.forEach((x, j) => { const sv = (proj.fotosBF || [])[j]; if (!x.key && sv) { x.nova = null; x.key = sv.key; x.url = sv.url; } });
     (proj.personagens || []).forEach((sv, j) => {
       const c = pers[idxs[j]], e = ents[j]; if (!c || !sv) return;
@@ -1480,9 +1526,12 @@ async function escreverFalaBF(pedirAjuste){
   ocupado = true;
   const b = $('bfBtnFala'); b.disabled = true; b.textContent = 'Escrevendo a fala (~20 s)…';
   try {
+    const vozEnv = vozEscPend ? vozEsc : null;   // (04/12) voz do briefing ainda não salva
     const d = await chama('/pn/roteiro', Object.assign({ id: proj ? proj.id : undefined, cliente: vCliente(), categoria: vCategoria(), briefing: vBriefing(), estilo, modo, ajuste,
-      personagens: pers.filter(temFoto).map(p => ({ foto: p.fotoNova || undefined, fotoKey: p.fotoNova ? undefined : p.fotoKey })) }, dadosBF()));
+      personagens: pers.filter(temFoto).map(p => ({ foto: p.fotoNova || undefined, fotoKey: p.fotoNova ? undefined : p.fotoKey })),
+      vozEscolhida: vozEnv === null ? undefined : vozEnv }, dadosBF()));
     if (!d.ok) throw new Error(d.error || 'não consegui escrever a fala');
+    if (vozEnv !== null && vozEsc === vozEnv) vozEscPend = false;
     recebe(d.projeto); pintarBFFala(); pintarBFPers(); pintarBFFotos();
     return true;
   } catch (e) { toast('⚠️ ' + (e.message || 'não consegui escrever a fala')); pintarBFFala(); return false; }
@@ -1687,8 +1736,11 @@ async function gerarTudo(){
       personagens: pers.filter((x, k) => natal() ? entraNatal(x, k) : temFoto(x)).map(p => temPronta(p) ? entPronta(p) : Object.assign({
         foto: natal() ? undefined : (p.fotoNova || undefined), fotoKey: (natal() || p.fotoNova) ? undefined : p.fotoKey,
         ambiente: p.ambNova ? p.ambNova : (p.ambTirar ? null : undefined), ambienteKey: (!p.ambNova && !p.ambTirar) ? p.ambKey : undefined }, entPessoa(p))) };
+    const vozEnv = vozEscPend && !natal() ? vozEsc : null;   // (04/12) voz do briefing ainda não salva
+    if (vozEnv !== null) corpo.vozEscolhida = vozEnv;
     let d = await chama('/pn/roteiro', corpo);
     if (!d.ok) throw new Error(d.error || 'não consegui escrever o texto');
+    if (vozEnv !== null && vozEsc === vozEnv) vozEscPend = false;
     recebe(d.projeto);
     bt.textContent = natal() ? '🎨 Colocando o Papai Noel…' : '🎨 Criando os personagens…';
     $('notaTudo').textContent = natal() ? 'Colocando o Papai Noel em cada ambiente (~40 s).' : 'Criando a imagem de cada personagem no ambiente dele (~40 s).';
@@ -1728,8 +1780,9 @@ function pintarPasso2(){
           (s.membros ? (j => linhaVoz(k, j, s.membros[j].sexo, s.membros[j].voz, s.membros[j].auto, s.membros[j].vozNome, rotuloPessoa(s.membros, j, true)))(s.membros[1].noel ? 0 : 1) : '')
         : s.membros ? s.membros.map((m, j) => linhaVoz(k, j, m.sexo, m.voz, m.auto, m.vozNome, rotuloPessoa(s.membros, j, true))).join('')
         // (12/11, Thiago) a IA pode errar: a lista fica sempre; trocar a voz aqui separa este card do personagem 1
-        : (s.grupo !== undefined && s.grupo !== k && !s.solto) ? linhaVoz(k, -1, s.sexo, s.voz, !(proj.personagens[s.grupo] || {}).vozManual, s.vozNome, '') + '<div class="pp-sub">Mesma pessoa do personagem ' + (s.grupo + 1) + '</div>'
-        : linhaVoz(k, -1, s.sexo, s.voz, !s.vozManual, s.vozNome, '')) +
+        // (04/12) a voz escolhida no briefing (vozBriefing) não aparece como "automática"
+        : (s.grupo !== undefined && s.grupo !== k && !s.solto) ? linhaVoz(k, -1, s.sexo, s.voz, !((proj.personagens[s.grupo] || {}).vozManual || (proj.personagens[s.grupo] || {}).vozBriefing), s.vozNome, '') + '<div class="pp-sub">Mesma pessoa do personagem ' + (s.grupo + 1) + '</div>'
+        : linhaVoz(k, -1, s.sexo, s.voz, !(s.vozManual || s.vozBriefing), s.vozNome, '')) +
       // (13/11) imagem pronta: não tem "Refazer" (a IA não monta nada); para trocar, envia outra no passo 1
       // (26/11) com o trenó, a IA estacionou o trenó na imagem pronta: dá para refazer só o trenó
       (s.pronta && !(s.img && s.img.treno) ? '<div class="pp-sub">Imagem pronta enviada por você · sem custo de imagem. Para trocar, volte ao passo 1.</div>'
@@ -1834,7 +1887,7 @@ function rotuloPessoa(ms, j, curto){
 let vozesPN = null, vozesBusca = null, audioVoz = null;
 function carregaVozes(){
   if (vozesBusca) return;
-  vozesBusca = chama('/pn/vozes').then(d => { if (d && d.ok) { vozesPN = d.vozes; if (passo === 2 && proj && proj.roteiro) pintarPasso2(); if (bf()) pintarVozCli(); } else vozesBusca = null; }).catch(() => { vozesBusca = null; });
+  vozesBusca = chama('/pn/vozes').then(d => { if (d && d.ok) { vozesPN = d.vozes; if (passo === 2 && proj && proj.roteiro) pintarPasso2(); if (modo && !natal()) pintarVozCli(); } else vozesBusca = null; }).catch(() => { vozesBusca = null; });
 }
 function linhaVoz(k, m, sexo, atual, auto, nome, rotulo){
   if (!vozesPN) return '<div class="pp-sub">' + (rotulo ? rotulo + ' · ' : '') + 'Voz ' + esc(nome || 'automática') + '</div>';
@@ -1866,7 +1919,7 @@ function ouvirVoz(id, b){
   if (audioVoz) audioVoz.pause();
   document.querySelectorAll('.pp-ouvir').forEach(x => { x.textContent = '▶'; });
   audioVoz = new Audio(v.amostra); audioVoz._id = id; audioVoz.play().catch(() => {}); b.textContent = '❚❚';
-  audioVoz.onended = () => { b.textContent = '▶'; };
+  audioVoz.onended = () => { b.textContent = '▶'; document.querySelectorAll('.pp-ouvir').forEach(x => { x.textContent = '▶'; }); };   // (04/12) a lista do briefing pode ter sido redesenhada enquanto tocava
 }
 async function trocaVozPers(k, m, idVoz){
   if (ocupado) { toast('⏳ Espere terminar o que está em andamento.'); pintarPasso2(); return; }
@@ -2702,6 +2755,7 @@ async function abrirProjeto(id){
   inicioNatal = p.natalInicio === 'conversa' ? 'conversa' : 'treno';   // (16/11) projeto antigo = trenó
   const cfg = p.cfgMontagem || {};
   vozModo = p.vozCliente ? 'cliente' : 'ia'; vozBusy = '';
+  vozEsc = (bf() ? p.bfVoz : p.vozEscolhida) || ''; vozEscPend = false; vozAberta = false;   // (04/12) "Escolher voz" do briefing
   trilhaSel = cfg.trilha || p.trilha || null; legendas = (cfg.legendas !== undefined ? cfg.legendas : p.legendas) !== false;
   corLeg = cfg.cor || COR_PADRAO; estiloLeg = cfg.estiloLegenda || LEG_PADRAO;
   if (bf()) {
@@ -2730,7 +2784,7 @@ async function apagarProjeto(id){
 // Fica de fora o que já muda na hora na tela (abas, cores, ouvir trilha, tirar foto, Fechar). Toda função async chamada no clique entra sozinha: o giro dura o tempo dela.
 (function(){
   // (03/12) .pp-baixar (exemplo da voz): vários botões com o MESMO onclick (um por personagem) → o giro travava no errado; o aviso já confirma
-  const SEM_GIRO = '.mic-acao,.mic-cancela,.voz-bt,.filtro-cat button,.tabbtn,.modo-card,.voltar-modo,.cor,.play,.trilha-play,[data-ouvir],.pp-baixar,.rm,.pers-rm,.est-btn,.pj-th,#bfTrilha button,.prev-bts button:not(.ouro):not([id]),.trcli-bts .ouvir,.trcli-bts .cancela';
+  const SEM_GIRO = '.mic-acao,.mic-cancela,.voz-bt,.filtro-cat button,.tabbtn,.modo-card,.voltar-modo,.cor,.play,.trilha-play,[data-ouvir],.pp-baixar,.vz-sel,.rm,.pers-rm,.est-btn,.pj-th,#bfTrilha button,.prev-bts button:not(.ouro):not([id]),.trcli-bts .ouvir,.trcli-bts .cancela';
   const TETO_MS = 180000;   // nenhum botão fica travado para sempre
   const ativos = new Map();  // chave do botão → quantas coisas ainda seguram o giro
   let noClique = null;
