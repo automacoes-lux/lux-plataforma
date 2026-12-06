@@ -770,7 +770,7 @@ async function atualizarRoteiro() {
   const nv = Number(r.novos) || 0;
   $('custoNota').innerHTML = (nv ? nv + (nv > 1 ? ' falas novas serão gravadas agora e guardadas' : ' fala nova será gravada agora e guardada') + ' para os próximos recados.<br>' : 'Todas as falas já estão gravadas.<br>') +
     'Custo estimado: <b>' + brl(r.custoBRL) + '</b>' + (S.admin && r.custoUsd != null ? ' (US$ ' + Number(r.custoUsd).toFixed(2) + ')' : '') +
-    ' · fica pronto em uns 2 a 3 minutos';
+    ' · fica pronto em uns 2 a 4 minutos';
 }
 
 // ── gerar ────────────────────────────────────────────────────────────────────
@@ -808,7 +808,7 @@ async function gerar() {
   S.editId = r.projeto.id; S.fotoOrig = null;   // a foto já ficou guardada
   mostrarStatus(r.projeto);
   seguir(r.projeto.id);
-  toast('O vídeo começou. Fica pronto em uns 2 a 3 minutos.');
+  toast('O vídeo começou. Fica pronto em uns 2 a 4 minutos.');
 }
 
 function haQuanto(t) {
@@ -821,7 +821,7 @@ function mostrarStatus(p) {
   if (p.estado === 'gerando') {
     const a = p.andamento || {};
     botaoGerar('gerando');
-    c.innerHTML = '<div class="st-linha"><span class="spin"></span>' + esc(a.etapa || 'Gerando') + (a.novos ? ' (' + (a.feitos || 0) + ' de ' + a.novos + ')' : '') + '</div>' +
+    c.innerHTML = '<div class="st-linha"><span class="spin"></span>' + esc(a.etapa || 'Gerando') + '</div>' +   // a contagem "(x de n)" já vem do servidor
       '<p class="card-hint" style="margin:0">Começou há ' + haQuanto(a.desde) + '. Pode sair desta tela: o vídeo fica salvo em Resultados.' +
       (p.video ? ' O vídeo anterior continua lá até o novo ficar pronto.' : '') + '</p>' +
       (S.admin && a.motivo ? '<div class="aviso aviso-erro on" style="margin:10px 0 0">Admin — detalhe técnico: ' + esc(a.motivo) + '</div>' : '');
