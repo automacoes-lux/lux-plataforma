@@ -72,7 +72,7 @@
 </style>
 
 <!-- ⬇️ TROQUE ESTE NÚMERO a cada atualização de tela no GitHub (força o navegador a baixar a versão nova) -->
-<script>window.__LUX_VERSION = '20261204f';</script>
+<script>window.__LUX_VERSION = '20261205a';</script>
 <script type="module" src="js/auth.js?v=20261120a"></script>
 </head>
 <body>
@@ -163,6 +163,12 @@
       <a class="nav-item" data-tool="personagem-cenas" href="#">
         <div class="nav-icon">🐱</div> Personagem Animado
         <span class="nav-badge badge-new">NOVO</span>
+      </a>
+      <!-- (05/12) RECADO DO NOEL: o atendente vende o recado do Papai Noel no X1. Só admin enquanto o Thiago testa. Liberar =
+           tirar o data-role-required daqui e do view-recado-noel + KV config:noel:liberado=sim. Worker: lux-noel. -->
+      <a class="nav-item" data-tool="recado-noel" href="#" data-role-required="admin" style="display:none">
+        <div class="nav-icon">🎅</div> Recado do Noel
+        <span class="nav-badge badge-new">TESTE</span>
       </a>
       <a class="nav-item" data-tool="atendimento" href="#">
         <div class="nav-icon">📋</div> Suporte
@@ -459,6 +465,15 @@
         <!-- (03/12, Thiago) dentro de um modo, o Voltar volta para a escolha Padrão/Natal/Black Friday/Promo (shell.js voltarFerramenta) -->
         <button class="btn-back" onclick="voltarFerramenta('personagem-cenas')">← Voltar</button>
         <span class="tool-panel-title">🐱 PERSONAGEM ANIMADO</span>
+      </div>
+      <!-- iframe injetado lazy pelo shell.js -->
+    </div>
+
+    <!-- RECADO DO NOEL (05/12 — só admin enquanto testa) -->
+    <div id="view-recado-noel" class="tool-panel" data-role-required="admin" style="display:none">
+      <div class="tool-panel-header">
+        <button class="btn-back" onclick="showDashboard()">← Voltar</button>
+        <span class="tool-panel-title">🎅 RECADO DO NOEL</span>
       </div>
       <!-- iframe injetado lazy pelo shell.js -->
     </div>

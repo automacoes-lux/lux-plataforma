@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recado do Noel — Plataforma Lux</title>
+
+<script src="../js/auth-iframe.js"></script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  /* ══════════════════════════════════════════════════════════════
+     RECADO DO NOEL (05/12/2026) — padrão visual Lux (skill design-lux).
+     O Livro Mágico é montado aqui no navegador (canvas 864×1536), igual ao site do Recado do Noel.
+     ══════════════════════════════════════════════════════════════ */
+  @font-face{font-family:"Dancing Script";font-weight:700;font-display:block;src:url("noel/dancing-script.woff2") format("woff2")}
+
+  :root{
+    --bg:#0D0D0F; --card:#191A1D; --campo:#212226; --sup:#2A2B30; --line:#2E2F35;
+    --txt:#F2F2F3; --txt2:#9B9BA3; --txt3:#6B6C74;
+    --azul:#2F7FF6; --cta-a:#C9932F; --cta-b:#F0CE68; --verde-fav:#00ad5a; --red:#F26D6D; --green:#4ADE80;
+    --r-card:16px; --r:12px; --pill:999px;
+    --font:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none !important}
+  html,body{min-height:100%}
+  body{
+    font-family:var(--font);background:var(--bg);color:var(--txt);
+    min-height:100vh;padding:20px 14px 60px;line-height:1.5;
+    display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:100%;max-width:1180px}
+
+  header{display:flex;align-items:center;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+  .mark{
+    width:44px;height:44px;border-radius:50%;flex-shrink:0;background:var(--sup);
+    display:grid;place-items:center;color:var(--cta-b);box-shadow:0 0 0 4px rgba(201,168,76,.12);
+  }
+  .mark .ic-sv{width:22px;height:22px}
+  h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
+  .sub{color:var(--txt2);font-size:13.5px;margin-top:2px}
+
+  .abas{display:inline-flex;gap:4px;margin-bottom:18px;flex-wrap:wrap;background:var(--card);border-radius:var(--pill);padding:4px}
+  .aba{
+    background:transparent;border:none;border-radius:var(--pill);padding:9px 18px;color:var(--txt2);cursor:pointer;
+    font-family:var(--font);font-size:13.5px;font-weight:500;transition:all .15s;white-space:nowrap;
+  }
+  .aba:hover{color:var(--txt)}
+  .aba.on{background:var(--sup);color:var(--txt);font-weight:600}
+
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:14px;align-items:start}
+  .card{background:var(--card);border:none;border-radius:var(--r-card);padding:16px;margin-bottom:12px}
+  .card-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .titulo-secao{font-family:var(--font);color:var(--txt);font-size:14.5px;font-weight:600;letter-spacing:-.01em}
+  .card-hint{color:var(--txt2);font-size:13px;margin-bottom:12px;line-height:1.55}
+
+  textarea,input[type=text]{
+    width:100%;background:var(--campo);border:1px solid transparent;border-radius:var(--r);
+    padding:13px 14px;color:var(--txt);font-family:var(--font);font-size:14px;line-height:1.6;transition:border-color .15s;resize:vertical;
+  }
+  textarea:focus,input[type=text]:focus{outline:none;border-color:var(--line)}
+  textarea::placeholder,input::placeholder{color:var(--txt3)}
+  select{
+    width:100%;background:var(--campo);border:1px solid transparent;border-radius:var(--r);
+    padding:12px 38px 12px 14px;color:var(--txt);font-family:var(--font);font-size:14px;cursor:pointer;
+    -webkit-appearance:none;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%239B9BA3' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 10px center;background-size:20px;
+  }
+  select:focus{outline:none;border-color:var(--line)}
+  select option{background:var(--card);color:var(--txt)}
+
+  .campo{position:relative}
+  .campo > textarea{padding-right:46px}
+  .campo-acoes{position:absolute;top:9px;right:9px;display:flex;gap:5px;z-index:2}
+  .btn-campo{
+    background:transparent;border:none;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;
+    color:#c8c8c8;cursor:pointer;font-size:14px;line-height:1;transition:all .13s;font-family:var(--font);padding:0;
+  }
+  .btn-campo:hover{background:var(--sup);color:var(--txt)}
+  .btn-campo.lixo:hover{color:var(--red)}
+
+  .rodape-campo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;flex-wrap:wrap}
+  .btn-copiar{
+    background:var(--sup);border:none;border-radius:var(--pill);padding:9px 16px;color:var(--txt);font-family:var(--font);font-size:13px;
+    font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .13s;line-height:1;
+  }
+  .btn-copiar:hover{background:#35363C}
+  .btn-copiar.ok{color:var(--green)}
+  .btn-copiar:disabled{opacity:.5;cursor:not-allowed}
+  .btn-copiar.varinha{background:var(--azul);color:#fff;width:38px;height:38px;padding:0;border-radius:50%;display:inline-grid;place-items:center}
+  .btn-copiar.varinha .ic-sv{width:17px;height:17px}
+  .btn-copiar.varinha:hover{background:#4A90F7}
+  .btn-copiar.varinha .spin{margin:0;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+
+  .btn{
+    border:none;border-radius:var(--r);padding:12px 16px;cursor:pointer;font-family:var(--font);font-size:13.5px;font-weight:500;
+    letter-spacing:0;text-transform:none;transition:filter .15s,background .15s;text-decoration:none;
+  }
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn:not(:disabled):hover{filter:brightness(1.12)}
+  .btn-gold{background:#F2F2F3;color:#111;font-weight:600}
+  .btn-gold:not(:disabled):hover{background:#fff;filter:none}
+  .btn-gold.btn-lg{background:linear-gradient(90deg,var(--cta-a),var(--cta-b));color:#1A1A1A}
+  .btn-gold.btn-lg:not(:disabled):hover{filter:brightness(1.1)}
+  .btn-ghost{background:var(--sup);border:none;color:var(--txt);font-size:13px;font-weight:500;padding:11px 15px;border-radius:var(--r)}
+  .btn-ghost:not(:disabled):hover{background:#35363C}
+  .btn-lg{width:100%;padding:15px;font-size:14.5px;border-radius:var(--pill)}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .btn-zerar{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:transparent;
+    border:1px solid var(--line);border-radius:var(--pill);padding:11px;color:var(--txt);font-family:var(--font);font-size:13px;cursor:pointer;transition:all .13s;
+  }
+  .btn-zerar:hover{background:var(--sup)}
+
+  .voz{display:flex;gap:8px;margin-top:12px}
+  .voz button{
+    flex:1;background:var(--sup);border:none;border-radius:var(--r);padding:12px 8px;color:var(--txt2);cursor:pointer;
+    font-family:var(--font);font-size:13.5px;transition:all .13s;
+  }
+  .voz button:hover{background:#35363C;color:var(--txt)}
+  .voz button.on{background:var(--txt);color:#111;font-weight:600}
+
+  .politico{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--txt2);cursor:pointer;user-select:none;margin-top:8px}
+  .politico input{accent-color:var(--azul);width:16px;height:16px;cursor:pointer}
+
+  .vazio{background:var(--card);border:none;border-radius:var(--r-card);padding:36px 20px;text-align:center;color:var(--txt2);font-size:13.5px;line-height:1.65}
+
+  .busca-wrap{position:relative;margin-bottom:12px}
+  .busca-wrap .lupa{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--txt3);pointer-events:none}
+  .busca-wrap input{padding-left:40px;border-radius:var(--pill);background:var(--card)}
+
+  .pedido{background:var(--card);border:none;border-radius:var(--r-card);padding:14px 16px;margin-bottom:10px}
+  .pedido-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .pedido-info{flex:1;min-width:170px}
+  .pedido-nome{font-size:14.5px;font-weight:600;color:var(--txt);line-height:1.35;word-break:break-word}
+  .pedido-meta{color:var(--txt2);font-size:12.5px;margin-top:3px}
+  .pedido-acoes{display:flex;gap:7px;flex-wrap:wrap}
+  .pedido-acoes .btn{padding:9px 16px;font-size:12.5px;border-radius:var(--pill)}
+  .pedido-acoes .btn.so-icone{padding:9px 12px}
+  .pedido-acoes .btn.lixo:not(:disabled):hover{color:var(--red)}
+
+  .selo-pronto,.selo-andamento,.selo-erro,.selo-novo{
+    display:inline-block;border-radius:var(--pill);padding:2px 10px;font-size:11px;margin-left:8px;vertical-align:1px;font-weight:500;white-space:nowrap;
+  }
+  .selo-andamento{background:var(--sup);color:var(--txt2)}
+  .selo-pronto{background:rgba(74,222,128,.14);color:var(--green)}
+  .selo-erro{background:rgba(242,109,109,.14);color:var(--red)}
+  .selo-novo{background:rgba(240,206,104,.14);color:var(--cta-b)}
+  .selo-andamento .spin{width:9px;height:9px;border-width:1.5px;margin-right:5px;vertical-align:-1px}
+
+  .aviso{border-radius:var(--r);padding:12px 15px;font-size:13px;line-height:1.6;margin-bottom:14px;display:none}
+  .aviso.on{display:block}
+  .aviso-erro{background:rgba(242,109,109,.12);color:#F9B4B4}
+  .aviso-ok{background:rgba(74,222,128,.12);color:#A7E9BE}
+  .aviso-info{background:rgba(47,127,246,.12);color:#A9C8FB}
+  .aviso ul{margin:4px 0 0 18px}
+  .custo-nota{font-size:12.5px;color:var(--txt2);text-align:center;margin-top:10px;line-height:1.5}
+
+  .spin{
+    display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;
+    animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .ic-sv{width:16px;height:16px;fill:currentColor;display:block;flex-shrink:0}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+  .btn-copiar .ic-sv,.btn-campo .ic-sv{width:15px;height:15px}
+  .btn-zerar .ic-sv{width:14px;height:14px}
+
+  button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--azul);outline-offset:2px}
+
+  /* ══ ESPECÍFICO DO RECADO DO NOEL ══ */
+  .passo .num{
+    width:24px;height:24px;border-radius:50%;background:var(--sup);color:var(--txt);font-size:12.5px;font-weight:600;
+    display:grid;place-items:center;flex-shrink:0;transition:all .2s;
+  }
+  .passo.feito .num{background:rgba(74,222,128,.14);color:var(--green)}
+  .rot{display:block;font-size:12.5px;color:var(--txt2);font-weight:500;margin:14px 0 6px}
+  .rot:first-of-type{margin-top:0}
+  .rot small{font-weight:400;color:var(--txt3);font-size:12px}
+  .dica{font-size:12px;color:var(--txt3);margin-top:6px;line-height:1.5}
+  .link-mini{
+    background:none;border:none;color:var(--txt2);font-size:12.5px;cursor:pointer;margin-top:12px;padding:0;
+    text-decoration:underline;text-underline-offset:3px;font-family:var(--font);
+  }
+  .link-mini:hover{color:var(--txt)}
+
+  .msg-cliente{
+    background:var(--campo);border-radius:var(--r);padding:12px 14px;font-size:13px;line-height:1.6;white-space:pre-wrap;
+    color:var(--txt2);max-height:150px;overflow:auto;
+  }
+
+  /* o Livro Mágico: mostra só o pedaço da cena com o livro (y 300 a 1170 da imagem 864×1536) */
+  .livro{
+    position:relative;width:100%;max-width:440px;margin:0 auto;aspect-ratio:864/870;overflow:hidden;
+    border-radius:var(--r);background:var(--campo);
+  }
+  .livro canvas{position:absolute;left:0;top:-34.4828%;width:100%;height:auto;display:block}
+  .livro .pega{position:absolute;left:50.12%;top:42.99%;width:33.56%;height:38.85%;cursor:grab;touch-action:none;border-radius:8px}
+  .livro .pega:active{cursor:grabbing}
+  .livro-vazio{
+    position:absolute;left:54.75%;top:47.59%;width:24.31%;height:29.66%;border:none;border-radius:6px;cursor:pointer;
+    background:rgba(13,13,15,.62);color:var(--txt);font-family:var(--font);font-size:12px;font-weight:600;line-height:1.3;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;text-align:center;
+  }
+  .livro-vazio .ic-sv{width:22px;height:22px}
+  .livro-vazio:hover{background:rgba(13,13,15,.75)}
+  .zoom-box{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:12.5px;color:var(--txt2);max-width:440px;margin-left:auto;margin-right:auto}
+  .zoom-box input{flex:1;accent-color:var(--cta-b);cursor:pointer}
+  .foto-acoes{display:flex;justify-content:center;margin-top:12px}
+
+  .grupo{margin-top:16px}
+  .slot{display:grid;gap:8px;margin-bottom:10px}
+  .slot .livre-box{display:grid;gap:8px;padding-left:12px;border-left:2px solid var(--sup)}
+  .slot .livre-box .dica{margin-top:-2px}
+
+  .lado{position:sticky;top:14px}
+  .roteiro{transition:opacity .2s}
+  .roteiro.carregando{opacity:.5}
+  .cena{margin-bottom:12px}
+  .cena:last-child{margin-bottom:0}
+  .cena-tit{font-size:12px;color:var(--txt3);font-weight:600;margin-bottom:6px}
+  .fala{
+    background:var(--campo);border-radius:var(--r);padding:10px 12px;font-size:13.5px;line-height:1.5;margin-bottom:6px;
+    display:flex;gap:10px;align-items:flex-start;justify-content:space-between;
+  }
+  .fala span:first-child{flex:1}
+  .fala .selo-pronto,.fala .selo-novo,.fala .selo-andamento{margin-left:0;margin-top:2px}
+
+  .st-linha{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin-bottom:8px}
+  .st-linha .spin{margin-right:0}
+  .st-video{width:100%;max-width:300px;aspect-ratio:9/16;border-radius:var(--r);display:block;margin:0 auto 12px;background:#000}
+  .st-acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .st-acoes .btn{border-radius:var(--pill)}
+
+  .thumb{
+    width:56px;height:72px;border-radius:10px;flex-shrink:0;background-color:var(--campo);
+    background-repeat:no-repeat;background-size:172.8px auto;background-position:-88px -138px;
+  }
+  .ver{margin-top:12px}
+  .ver video{width:100%;max-width:300px;aspect-ratio:9/16;border-radius:var(--r);display:block;background:#000}
+
+  .toast{
+    position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--sup);color:var(--txt);
+    padding:11px 18px;border-radius:var(--pill);font-size:13px;opacity:0;pointer-events:none;transition:all .2s;z-index:50;max-width:92vw;
+    box-shadow:0 8px 30px rgba(0,0,0,.35);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  @media (max-width:900px){
+    .layout{grid-template-columns:1fr}
+    header{gap:11px}
+    h1{font-size:18px}
+    body{padding:16px 11px 50px}
+    .card{padding:14px}
+    .abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
+    .aba{padding:10px;font-size:12.5px}
+    .lado{position:static}
+    .pedido-acoes{width:100%}
+    .pedido-acoes .btn{flex:1}
+    .pedido-acoes .btn.so-icone{flex:0 0 auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="mark" role="img" aria-label="Recado do Noel" data-ic="presente"></div>
+    <div>
+      <h1>Recado do Noel</h1>
+      <div class="sub">O Papai Noel fala com a criança pelo nome e mostra a foto dela no Livro Mágico.</div>
+    </div>
+  </header>
+
+  <div class="vazio" id="bloqueado" hidden></div>
+
+  <div id="conteudo" hidden>
+    <div class="abas" role="tablist">
+      <button class="aba on" type="button" data-aba="criar" role="tab">Criar</button>
+      <button class="aba" type="button" data-aba="resultados" role="tab">Resultados</button>
+    </div>
+
+    <!-- ═══ CRIAR ═══ -->
+    <section id="aba-criar">
+      <div class="aviso aviso-info" id="avisoEdit"></div>
+      <div class="layout">
+        <div>
+          <div class="card">
+            <div class="card-head"><span class="titulo-secao">Antes: mande as perguntas ao cliente</span></div>
+            <p class="card-hint">Copie e mande no WhatsApp. O cliente responde as 4 perguntas e manda a foto da criança.</p>
+            <div class="msg-cliente" id="msgCliente"></div>
+            <div class="rodape-campo">
+              <span></span>
+              <button class="btn-copiar" type="button" id="btnCopiarMsg"><span data-ic="copiar"></span><span class="rot-btn">Copiar mensagem</span></button>
+            </div>
+          </div>
+
+          <div class="card passo" id="passo1">
+            <div class="card-head"><span class="num">1</span><span class="titulo-secao">Cliente e criança</span></div>
+            <label class="rot" for="cliente">Nome do cliente</label>
+            <input type="text" id="cliente" maxlength="80" autocomplete="off" placeholder="Quem comprou (é por ele que você acha o vídeo depois)">
+            <label class="rot" for="nome">Nome da criança</label>
+            <input type="text" id="nome" maxlength="40" autocomplete="off" placeholder="Ex.: Maria Clara">
+            <div class="voz" id="sexo" role="group" aria-label="Menino ou menina">
+              <button type="button" data-s="m">Menino</button>
+              <button type="button" data-s="f">Menina</button>
+            </div>
+            <button class="link-mini" type="button" id="btnPronuncia">O nome tem uma pronúncia diferente?</button>
+            <div id="boxPronuncia" hidden>
+              <label class="rot" for="nomeFala">Como o Papai Noel deve falar</label>
+              <input type="text" id="nomeFala" maxlength="40" autocomplete="off" placeholder="Escreva como se fala. Ex.: Maicon">
+              <p class="dica">O livro mostra o nome escrito; o Papai Noel fala deste jeito.</p>
+            </div>
+          </div>
+
+          <div class="card passo" id="passo2">
+            <div class="card-head"><span class="num">2</span><span class="titulo-secao">Foto no Livro Mágico</span></div>
+            <p class="card-hint">Use uma foto da criança sozinha, de frente. Depois arraste a foto e use o zoom para enquadrar o rosto.</p>
+            <div class="livro" id="livro">
+              <canvas id="cena" width="864" height="1536"></canvas>
+              <div class="pega" id="pega" hidden></div>
+              <button class="livro-vazio" type="button" id="btnFotoVazio"><span data-ic="foto"></span>Escolher a foto</button>
+            </div>
+            <div class="zoom-box" id="zoomBox" hidden>
+              <span>Zoom</span>
+              <input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom da foto">
+            </div>
+            <div class="foto-acoes" id="fotoAcoes" hidden>
+              <button class="btn btn-ghost" type="button" id="btnTrocarFoto"><span data-ic="foto"></span>Trocar a foto</button>
+            </div>
+            <input type="file" id="arquivo" accept="image/*" hidden>
+            <div class="aviso aviso-erro" id="erroFoto" style="margin:12px 0 0"></div>
+          </div>
+
+          <div class="card passo" id="passo3">
+            <div class="card-head"><span class="num">3</span><span class="titulo-secao">Respostas do cliente</span></div>
+            <p class="card-hint">Cole o que o cliente respondeu e clique na varinha: o sistema preenche quem manda o recado, os elogios e os combinados. Depois confira e ajuste abaixo.</p>
+            <div class="campo">
+              <textarea id="respostas" rows="6" maxlength="3000" placeholder="Cole aqui a resposta do cliente"></textarea>
+              <div class="campo-acoes"><button class="btn-campo lixo" type="button" id="btnLimparResp" title="Limpar" aria-label="Limpar"><span data-ic="lixo"></span></button></div>
+            </div>
+            <div class="rodape-campo">
+              <span class="dica" style="margin:0">Ler as respostas com a IA</span>
+              <button class="btn-copiar varinha" type="button" id="btnLer" title="Ler as respostas" aria-label="Ler as respostas"><span data-ic="varinha"></span></button>
+            </div>
+            <div class="aviso" id="avisoIA" style="margin:12px 0 0"></div>
+
+            <div class="grupo">
+              <label class="rot" for="familia">Quem manda o recado</label>
+              <select id="familia"></select>
+              <div class="slot" id="boxQuem" hidden style="margin-top:8px">
+                <div class="livre-box">
+                  <input type="text" id="quem" maxlength="40" autocomplete="off" placeholder="Como o Papai Noel diria. Ex.: a madrinha Ana">
+                  <label class="politico"><input type="checkbox" id="quemPlural"> É mais de uma pessoa</label>
+                </div>
+              </div>
+            </div>
+            <div class="grupo">
+              <span class="rot">Elogios <small>(até 2)</small></span>
+              <div id="elogios"></div>
+            </div>
+            <div class="grupo">
+              <span class="rot">Combinados <small>(até 2)</small></span>
+              <div id="combinados"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="lado">
+          <div class="card">
+            <div class="card-head"><span class="titulo-secao">O que o Papai Noel vai falar</span></div>
+            <div class="roteiro" id="roteiro"><p class="card-hint" style="margin:0">Preencha os passos para ver as falas.</p></div>
+            <div class="custo-nota" id="custoNota"></div>
+          </div>
+          <div class="aviso aviso-erro" id="erroGerar"></div>
+          <button class="btn btn-gold btn-lg" type="button" id="btnGerar">Gerar vídeo</button>
+          <div class="card" id="cardStatus" hidden style="margin-top:12px"></div>
+          <button class="btn-zerar" type="button" id="btnNovo"><span data-ic="mais"></span>Começar outro recado</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ═══ RESULTADOS ═══ -->
+    <section id="aba-resultados" hidden>
+      <div class="busca-wrap">
+        <span class="lupa" data-ic="lupa"></span>
+        <input type="text" id="busca" autocomplete="off" placeholder="Buscar pelo nome do cliente ou da criança">
+      </div>
+      <div id="lista"></div>
+    </section>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// ════════════════════════════════════════════════════════════════════════════
+// RECADO DO NOEL (05/12/2026, pedido do Thiago): o atendente vende o recado no WhatsApp (X1) para clientes da Lux.
+// Passo 1 = cliente + criança · Passo 2 = foto no Livro Mágico (montado aqui) · Passo 3 = respostas do cliente → a IA marca
+// o catálogo e o que não existe vira fala nova (gravada e guardada para os próximos). Servidor: Worker lux-noel.
+// Resultados: buscar, ver, baixar, editar (gera de novo com os dados guardados) e apagar.
+// ════════════════════════════════════════════════════════════════════════════
+const WORKER_URL = 'https://lux-noel.plataformalux.workers.dev';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const brl = (v) => 'R$ ' + (Number(v) || 0).toFixed(2).replace('.', ',');
+
+const IC = {
+  presente: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>',
+  foto: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>',
+  baixar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>',
+  editar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.9959.9959 0 0 0 0-1.41l-2.34-2.34a.9959.9959 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>',
+  mais: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>',
+  varinha: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 5.6 10 7 8.6 4.5 10 2 7.5 3.4 5 2l1.4 2.5L5 7l2.5-1.4zm12 9.8L17 14l1.4 2.5L17 19l2.5-1.4L22 19l-1.4-2.5L22 14l-2.5 1.4zM22 2l-2.5 1.4L17 2l1.4 2.5L17 7l2.5-1.4L22 7l-1.4-2.5L22 2zm-7.63 5.29a.9959.9959 0 0 0-1.41 0L1.29 18.96c-.39.39-.39 1.02 0 1.41l2.34 2.34c.39.39 1.02.39 1.41 0L16.7 11.05c.39-.39.39-1.02 0-1.41l-2.33-2.35zm-1.03 5.49-2.12-2.12 2.44-2.44 2.12 2.12-2.44 2.44z"/></svg>',
+  lixo: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
+  copiar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>',
+  lupa: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>',
+  play: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  fechar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>'
+};
+document.querySelectorAll('[data-ic]').forEach((el) => { el.innerHTML = IC[el.dataset.ic] || ''; });
+
+// a mensagem que o atendente manda ao cliente (o "briefing" do recado)
+const MSG_CLIENTE = [
+  '🎅 *Recado do Papai Noel*',
+  '',
+  'Para o Papai Noel gravar o recado, me responda aqui:',
+  '',
+  '*1. Nome da criança* (e se é menino ou menina)',
+  '*2. Quem está mandando o recado?* (ex.: papai e mamãe, a vovó, a titia…)',
+  '*3. Até 2 elogios:* o que ela faz de bom? (ex.: é carinhosa, ajuda em casa, desenha muito bem)',
+  '*4. Até 2 combinados:* o que ela precisa melhorar? (ex.: fazer birra, não querer dormir cedo, roer as unhas)',
+  '',
+  '📸 E me mande *uma foto da criança sozinha, de frente*. Ela vai aparecer no Livro Mágico do Papai Noel.'
+].join('\n');
+
+const S = {
+  admin: false, cat: null, sexo: '', editId: null, ocupado: false, seguindo: null,
+  foto: { img: null, zoom: 1, dx: 0, dy: 0 }, fotoOrig: null, lista: [], rotOk: false
+};
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 4500); }
+function aviso(id, msg, tipo) {
+  const el = $(id);
+  el.className = 'aviso' + (msg ? ' on aviso-' + (tipo || 'erro') : '');
+  el.innerHTML = msg || '';
+}
+
+// ── servidor ─────────────────────────────────────────────────────────────────
+function api(path, opts) {
+  const url = WORKER_URL + path;
+  if (typeof window.__luxFetch === 'function') return window.__luxFetch(url, opts);
+  return fetch(url, opts);
+}
+// a rede caiu antes do pedido sair → tenta de novo (menos no "Gerar": repetir poderia gerar 2 vídeos)
+async function chama(path, corpo, semRepetir) {
+  for (let k = 0; k < 3; k++) {
+    try {
+      const r = await api(path, corpo === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+      return await r.json().catch(() => ({ ok: false, error: 'Resposta inválida do servidor (' + r.status + ').' }));
+    } catch (e) {
+      if (semRepetir || !(e instanceof TypeError) || k === 2) break;
+      await new Promise((ok) => setTimeout(ok, 1500 * (k + 1)));
+    }
+  }
+  return { ok: false, error: 'Sem conexão com o servidor. Confira a internet e clique de novo.' };
+}
+
+// ── abas ─────────────────────────────────────────────────────────────────────
+function trocarAba(a) {
+  document.querySelectorAll('.aba').forEach((b) => b.classList.toggle('on', b.dataset.aba === a));
+  $('aba-criar').hidden = a !== 'criar';
+  $('aba-resultados').hidden = a !== 'resultados';
+  if (a === 'resultados') carregarLista();
+}
+document.querySelectorAll('.aba').forEach((b) => b.addEventListener('click', () => trocarAba(b.dataset.aba)));
+
+// ── mensagem para o cliente ──────────────────────────────────────────────────
+$('msgCliente').textContent = MSG_CLIENTE;
+async function copiar(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch (e) {
+    const t = document.createElement('textarea'); t.value = texto; t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (x) {} t.remove(); return ok;
+  }
+}
+$('btnCopiarMsg').addEventListener('click', async () => {
+  const b = $('btnCopiarMsg'), ok = await copiar(MSG_CLIENTE);
+  b.querySelector('.rot-btn').textContent = ok ? 'Copiado' : 'Não consegui copiar';
+  b.classList.toggle('ok', ok);
+  setTimeout(() => { b.querySelector('.rot-btn').textContent = 'Copiar mensagem'; b.classList.remove('ok'); }, 2200);
+});
+
+// ── passo 1 ──────────────────────────────────────────────────────────────────
+function setSexo(s) {
+  S.sexo = s === 'f' ? 'f' : s === 'm' ? 'm' : '';
+  document.querySelectorAll('#sexo button').forEach((b) => b.classList.toggle('on', b.dataset.s === S.sexo));
+  preencherOpcoes();
+  mudou();
+}
+document.querySelectorAll('#sexo button').forEach((b) => b.addEventListener('click', () => setSexo(b.dataset.s)));
+$('btnPronuncia').addEventListener('click', () => { $('boxPronuncia').hidden = false; $('btnPronuncia').hidden = true; $('nomeFala').focus(); });
+$('cliente').addEventListener('input', marcarPassos);
+$('nome').addEventListener('input', () => { desenhar(); mudou(); });
+$('nomeFala').addEventListener('input', mudou);
+
+// ── passo 2: o Livro Mágico (as mesmas medidas do site do Recado do Noel) ────
+const LIVRO = { img: 'noel/livro-916.jpg?v=1', larg: 864, alt: 1536, foto: { x: 473, y: 714, w: 210, h: 258 },
+  nome: { x: 579, y: 1026, tam: 46, max: 250 }, titulos: [['Livro Mágico', 284, 771, 44], ['do Papai Noel', 284, 817, 35]] };
+const cv = $('cena'), cx = cv.getContext('2d');
+let baseImg = null, baseP = null, fonteP = null;
+function carregarBase() {
+  if (!baseP) baseP = new Promise((ok) => { const i = new Image(); i.onload = () => { baseImg = i; ok(); }; i.onerror = () => { baseP = null; ok(); }; i.src = LIVRO.img; });
+  return baseP;
+}
+function fonte() {
+  if (!fonteP) fonteP = (document.fonts && document.fonts.load) ? document.fonts.load('700 46px "Dancing Script"').then(() => {}, () => {}) : Promise.resolve();
+  return fonteP;
+}
+function desenhar() {
+  return Promise.all([carregarBase(), fonte()]).then(() => {
+    if (!baseImg) return;
+    const m = LIVRO, f = S.foto, r = m.foto;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    cx.drawImage(baseImg, 0, 0, cv.width, cv.height);
+    if (f.img) {
+      const iw = f.img.width, ih = f.img.height;
+      const e0 = Math.max(r.w / iw, r.h / ih) * f.zoom;
+      const w = iw * e0, h = ih * e0;
+      const maxX = (w - r.w) / 2, maxY = (h - r.h) / 2;
+      f.dx = Math.max(-maxX, Math.min(maxX, f.dx));
+      f.dy = Math.max(-maxY, Math.min(maxY, f.dy));
+      cx.save();
+      cx.beginPath(); cx.rect(r.x, r.y, r.w, r.h); cx.clip();
+      cx.drawImage(f.img, r.x + (r.w - w) / 2 + f.dx, r.y + (r.h - h) / 2 + f.dy, w, h);
+      cx.fillStyle = 'rgba(255,214,160,0.07)'; cx.fillRect(r.x, r.y, r.w, r.h);   // luz quente da cena
+      for (let k = 0; k < 10; k++) {                                               // sombrinha da moldura
+        cx.strokeStyle = 'rgba(30,18,10,' + (0.33 * (1 - k / 10)).toFixed(3) + ')';
+        cx.lineWidth = 1; cx.strokeRect(r.x + k + 0.5, r.y + k + 0.5, r.w - 2 * k - 1, r.h - 2 * k - 1);
+      }
+      cx.restore();
+    }
+    const nm = $('nome').value.trim();
+    const letra = (px) => '700 ' + px + 'px "Dancing Script", cursive';
+    let tam = m.nome.tam;
+    cx.textAlign = 'center'; cx.textBaseline = 'alphabetic';
+    cx.font = letra(tam);
+    while (tam > 26 && cx.measureText(nm).width > m.nome.max) { tam -= 2; cx.font = letra(tam); }
+    cx.fillStyle = 'rgba(80,50,15,.55)'; cx.fillText(nm, m.nome.x + 2, m.nome.y + 2);
+    cx.fillStyle = '#A8781F'; cx.fillText(nm, m.nome.x, m.nome.y);
+    cx.fillStyle = '#9A6A1C';
+    m.titulos.forEach((l) => { cx.font = letra(l[3]); cx.fillText(l[0], l[1], l[2]); });
+  });
+}
+function reduzir(img) {   // no máximo 1600 px no lado maior (igual ao site)
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function controlesFoto() {
+  const tem = !!S.foto.img;
+  $('btnFotoVazio').hidden = tem; $('pega').hidden = !tem; $('zoomBox').hidden = !tem; $('fotoAcoes').hidden = !tem;
+  $('zoom').value = S.foto.zoom || 1;
+}
+function abrirArquivo(f) {
+  if (!f) return;
+  aviso('erroFoto', '');
+  if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) { aviso('erroFoto', 'Escolha uma foto (JPG ou PNG).'); return; }
+  const url = URL.createObjectURL(f), i = new Image();
+  i.onload = () => {
+    const c = reduzir(i);
+    URL.revokeObjectURL(url);
+    S.foto = { img: c, zoom: 1, dx: 0, dy: 0 };
+    try { S.fotoOrig = c.toDataURL('image/jpeg', 0.9); } catch (e) { S.fotoOrig = null; }
+    controlesFoto(); desenhar(); mudou();
+  };
+  i.onerror = () => { URL.revokeObjectURL(url); aviso('erroFoto', 'Não consegui abrir essa foto. Tente outra (de preferência JPG).'); };
+  i.src = url;
+}
+$('btnFotoVazio').addEventListener('click', () => $('arquivo').click());
+$('btnTrocarFoto').addEventListener('click', () => $('arquivo').click());
+$('arquivo').addEventListener('change', (e) => { abrirArquivo(e.target.files && e.target.files[0]); e.target.value = ''; });
+$('zoom').addEventListener('input', function () { S.foto.zoom = Number(this.value) || 1; desenhar(); });
+(function arrastar() {
+  const pega = $('pega');
+  let ativo = null, pintando = false;
+  pega.addEventListener('pointerdown', (e) => { if (!S.foto.img) return; ativo = { x: e.clientX, y: e.clientY }; try { pega.setPointerCapture(e.pointerId); } catch (x) {} });
+  pega.addEventListener('pointermove', (e) => {
+    if (!ativo) return;
+    const k = cv.width / (cv.clientWidth || cv.width);
+    S.foto.dx += (e.clientX - ativo.x) * k; S.foto.dy += (e.clientY - ativo.y) * k;
+    ativo = { x: e.clientX, y: e.clientY };
+    if (!pintando) { pintando = true; requestAnimationFrame(() => { pintando = false; desenhar(); }); }
+  });
+  ['pointerup', 'pointercancel'].forEach((t) => pega.addEventListener(t, () => { ativo = null; }));
+})();
+
+// ── passo 3: respostas → seleção ─────────────────────────────────────────────
+function montarSlots() {
+  $('elogios').innerHTML = [0, 1].map((i) => `
+    <div class="slot">
+      <select class="sel-q" aria-label="${i + 1}º elogio"></select>
+      <div class="livre-box" hidden>
+        <input type="text" class="q-pred" maxlength="50" autocomplete="off" placeholder="Ex.: desenha muito bem">
+        <p class="dica">Completa a frase: “E vi como você ___!”</p>
+      </div>
+    </div>`).join('');
+  $('combinados').innerHTML = [0, 1].map((i) => `
+    <div class="slot">
+      <select class="sel-c" aria-label="${i + 1}º combinado"></select>
+      <div class="livre-box" hidden>
+        <input type="text" class="c-dor" maxlength="70" autocomplete="off" placeholder="O que acontece hoje. Ex.: anda roendo as unhas">
+        <p class="dica">Completa: “os meus duendes me contaram que você ___.”</p>
+        <input type="text" class="c-faz" maxlength="60" autocomplete="off" placeholder="O combinado. Ex.: pare de roer as unhas">
+        <p class="dica">Completa: “A partir de agora, ___”</p>
+        <label class="politico"><input type="checkbox" class="c-pede" checked> Vale quando a família pedir (ex.: arrumar a cama)</label>
+      </div>
+    </div>`).join('');
+  preencherOpcoes();
+}
+function preencherOpcoes() {
+  if (!S.cat) return;
+  const f = S.sexo === 'f';
+  const fam = $('familia'), vf = fam.value;
+  fam.innerHTML = '<option value="">Escolher</option>' + S.cat.familias.map((x) => `<option value="${esc(x.id)}">${esc(x.rotulo)}</option>`).join('') +
+    '<option value="__livre">Outra pessoa (escrever)</option>';
+  fam.value = vf;
+  document.querySelectorAll('.sel-q').forEach((s, i) => {
+    const v = s.value;
+    s.innerHTML = `<option value="">${i ? '2º elogio (opcional)' : 'Escolher o 1º elogio'}</option>` +
+      S.cat.qualidades.map((q) => `<option value="${esc(q.id)}">${esc(f ? q.rotuloF : q.rotuloM)}</option>`).join('') +
+      '<option value="__livre">Outro (escrever)</option>';
+    s.value = v;
+  });
+  document.querySelectorAll('.sel-c').forEach((s, i) => {
+    const v = s.value;
+    s.innerHTML = `<option value="">${i ? '2º combinado (opcional)' : 'Escolher o 1º combinado'}</option>` +
+      S.cat.correcoes.map((c) => `<option value="${esc(c.id)}">${esc(f ? (c.rotuloF || c.rotulo) : c.rotulo)}</option>`).join('') +
+      '<option value="__livre">Outro (escrever)</option>';
+    s.value = v;
+  });
+}
+function atualizarLivres() {
+  $('boxQuem').hidden = $('familia').value !== '__livre';
+  document.querySelectorAll('#elogios .slot, #combinados .slot').forEach((sl) => {
+    sl.querySelector('.livre-box').hidden = sl.querySelector('select').value !== '__livre';
+  });
+}
+document.addEventListener('change', (e) => {
+  if (e.target.matches('#familia, .sel-q, .sel-c')) { atualizarLivres(); mudou(); }
+  if (e.target.matches('#quemPlural, .c-pede')) mudou();
+});
+document.addEventListener('input', (e) => { if (e.target.matches('#quem, .q-pred, .c-dor, .c-faz')) mudou(); });
+
+function lerSel() {
+  const fv = $('familia').value;
+  const quem = $('quem').value.trim();
+  const familia = fv === '__livre' ? (quem ? { quem, plural: $('quemPlural').checked } : null) : fv ? { id: fv } : null;
+  const qualidades = [...document.querySelectorAll('#elogios .slot')].map((sl) => {
+    const v = sl.querySelector('select').value;
+    if (v === '__livre') { const t = sl.querySelector('.q-pred').value.trim(); return t ? { pred: t } : null; }
+    return v ? { id: v } : null;
+  }).filter(Boolean);
+  const correcoes = [...document.querySelectorAll('#combinados .slot')].map((sl) => {
+    const v = sl.querySelector('select').value;
+    if (v === '__livre') {
+      const dor = sl.querySelector('.c-dor').value.trim(), faz = sl.querySelector('.c-faz').value.trim();
+      return dor && faz ? { dor, faz, pede: sl.querySelector('.c-pede').checked } : null;
+    }
+    return v ? { id: v } : null;
+  }).filter(Boolean);
+  return { nome: $('nome').value.trim(), nomeFala: $('nomeFala').value.trim(), sexo: S.sexo, familia, qualidades, correcoes };
+}
+// partes que não vierem (undefined) ficam como estão
+function aplicarSel(sel) {
+  sel = sel || {};
+  if (sel.familia) {
+    if (sel.familia.id) $('familia').value = sel.familia.id;
+    else { $('familia').value = '__livre'; $('quem').value = sel.familia.quem || ''; $('quemPlural').checked = !!sel.familia.plural; }
+  }
+  if (Array.isArray(sel.qualidades)) {
+    document.querySelectorAll('#elogios .slot').forEach((sl, i) => {
+      const q = sel.qualidades[i];
+      sl.querySelector('select').value = q ? (q.id || '__livre') : '';
+      sl.querySelector('.q-pred').value = q && q.pred ? q.pred : '';
+    });
+  }
+  if (Array.isArray(sel.correcoes)) {
+    document.querySelectorAll('#combinados .slot').forEach((sl, i) => {
+      const c = sel.correcoes[i];
+      sl.querySelector('select').value = c ? (c.id || '__livre') : '';
+      sl.querySelector('.c-dor').value = c && c.dor ? c.dor : '';
+      sl.querySelector('.c-faz').value = c && c.faz ? c.faz : '';
+      sl.querySelector('.c-pede').checked = !(c && c.pede === false);
+    });
+  }
+  atualizarLivres();
+  mudou();
+}
+
+$('btnLimparResp').addEventListener('click', () => { $('respostas').value = ''; aviso('avisoIA', ''); $('respostas').focus(); });
+$('btnLer').addEventListener('click', async () => {
+  const texto = $('respostas').value.trim();
+  if (texto.length < 5) { aviso('avisoIA', 'Cole a resposta do cliente primeiro.'); return; }
+  const b = $('btnLer');
+  b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+  aviso('avisoIA', '<span class="spin"></span>Lendo as respostas…', 'info');
+  const r = await chama('/noel/analisar', { texto, nome: $('nome').value.trim() });
+  b.disabled = false; b.innerHTML = IC.varinha;
+  if (!r.ok) { aviso('avisoIA', esc(r.error || 'Não consegui ler agora. Tente de novo ou preencha à mão.')); return; }
+  const s = r.sel || {};
+  if (!$('nome').value.trim() && s.nome) { $('nome').value = s.nome; desenhar(); }
+  if (!S.sexo && s.sexo) setSexo(s.sexo);
+  aplicarSel({
+    familia: s.familia || undefined,
+    qualidades: s.qualidades && s.qualidades.length ? s.qualidades : undefined,
+    correcoes: s.correcoes && s.correcoes.length ? s.correcoes : undefined
+  });
+  const av = Array.isArray(r.avisos) ? r.avisos : [];
+  if (av.length) aviso('avisoIA', '<b>Confira:</b><ul>' + av.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>', 'info');
+  else aviso('avisoIA', 'Pronto. Confira abaixo e ajuste se precisar.', 'ok');
+});
+
+// ── os passos ficam verdes quando estão completos ────────────────────────────
+function marcarPassos() {
+  const sel = lerSel();
+  $('passo1').classList.toggle('feito', $('cliente').value.trim().length >= 2 && !!sel.nome && !!sel.sexo);
+  $('passo2').classList.toggle('feito', !!S.foto.img);
+  $('passo3').classList.toggle('feito', !!sel.familia && sel.qualidades.length > 0 && sel.correcoes.length > 0);
+}
+
+// ── o roteiro (o que o Papai Noel vai falar) ─────────────────────────────────
+let tRot = null, seqRot = 0;
+function mudou() { marcarPassos(); clearTimeout(tRot); tRot = setTimeout(atualizarRoteiro, 700); }
+async function atualizarRoteiro() {
+  const sel = lerSel();
+  const falta = [];
+  if (!sel.nome) falta.push('o nome da criança');
+  if (!sel.sexo) falta.push('menino ou menina');
+  if (!sel.familia) falta.push('quem manda o recado');
+  if (!sel.qualidades.length) falta.push('1 elogio');
+  if (!sel.correcoes.length) falta.push('1 combinado');
+  S.rotOk = false;
+  if (falta.length) {
+    seqRot++;
+    $('roteiro').classList.remove('carregando');
+    $('roteiro').innerHTML = '<p class="card-hint" style="margin:0">Falta: ' + esc(falta.join(', ')) + '.</p>';
+    $('custoNota').textContent = '';
+    return;
+  }
+  const n = ++seqRot;
+  $('roteiro').classList.add('carregando');
+  const r = await chama('/noel/roteiro', sel);
+  if (n !== seqRot) return;
+  $('roteiro').classList.remove('carregando');
+  if (!r.ok) {
+    $('roteiro').innerHTML = '<div class="aviso aviso-erro on" style="margin:0">' + esc(r.error || 'Não consegui montar as falas.') + '</div>';
+    $('custoNota').textContent = '';
+    return;
+  }
+  S.rotOk = true;
+  $('roteiro').innerHTML = (r.cenas || []).map((c) => '<div class="cena"><div class="cena-tit">' + esc(c.titulo) + '</div>' +
+    (c.pecas || []).map((p) => '<div class="fala"><span>' + esc(p.texto) + '</span>' +
+      (p.nome ? '<span class="selo-andamento">com o nome</span>' : p.existe ? '<span class="selo-pronto">já gravada</span>' : '<span class="selo-novo">nova</span>') +
+      '</div>').join('') + '</div>').join('');
+  const nv = Number(r.novos) || 0;
+  $('custoNota').innerHTML = (nv ? nv + (nv > 1 ? ' falas novas serão gravadas agora e guardadas' : ' fala nova será gravada agora e guardada') + ' para os próximos recados.<br>' : 'Todas as falas já estão gravadas.<br>') +
+    'Custo estimado: <b>' + brl(r.custoBRL) + '</b>' + (S.admin && r.custoUsd != null ? ' (US$ ' + Number(r.custoUsd).toFixed(2) + ')' : '') +
+    ' · fica pronto em uns 2 a 3 minutos';
+}
+
+// ── gerar ────────────────────────────────────────────────────────────────────
+function botaoGerar(estado) {
+  const b = $('btnGerar');
+  if (estado === 'gerando') { b.disabled = true; b.innerHTML = '<span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:#1A1A1A"></span>Gerando o vídeo…'; }
+  else if (estado === 'enviando') { b.disabled = true; b.innerHTML = '<span class="spin" style="border-color:rgba(0,0,0,.2);border-top-color:#1A1A1A"></span>Começando…'; }
+  else { b.disabled = false; b.textContent = S.editId ? 'Gerar de novo com as mudanças' : 'Gerar vídeo'; }
+}
+$('btnGerar').addEventListener('click', gerar);
+async function gerar() {
+  if (S.ocupado) return;
+  aviso('erroGerar', '');
+  const sel = lerSel(), cliente = $('cliente').value.trim();
+  const erros = [];
+  if (cliente.length < 2) erros.push('Escreva o nome do cliente (passo 1).');
+  if (!sel.nome) erros.push('Escreva o nome da criança (passo 1).');
+  if (!sel.sexo) erros.push('Escolha menino ou menina (passo 1).');
+  if (!S.foto.img) erros.push('Escolha a foto da criança (passo 2).');
+  if (!sel.familia) erros.push('Diga quem manda o recado (passo 3).');
+  if (!sel.qualidades.length) erros.push('Coloque pelo menos 1 elogio (passo 3).');
+  if (!sel.correcoes.length) erros.push('Coloque pelo menos 1 combinado (passo 3).');
+  if (erros.length) { aviso('erroGerar', esc(erros[0])); return; }
+  S.ocupado = true; botaoGerar('enviando');
+  await desenhar();
+  let cena = '';
+  try { cena = baseImg ? cv.toDataURL('image/jpeg', 0.9) : ''; } catch (e) { cena = ''; }
+  if (!cena) { S.ocupado = false; botaoGerar(); aviso('erroGerar', 'A imagem do livro não carregou. Recarregue a página (Ctrl+Shift+R) e tente de novo.'); return; }
+  const corpo = Object.assign({}, sel, { id: S.editId || '', cliente, respostas: $('respostas').value,
+    enquadre: { z: S.foto.zoom, dx: S.foto.dx, dy: S.foto.dy }, cena });
+  if (S.fotoOrig) corpo.foto = S.fotoOrig;
+  const r = await chama('/noel/gerar', corpo, true);
+  S.ocupado = false;
+  if (!r.ok) { botaoGerar(); aviso('erroGerar', esc(r.error || 'Não consegui começar o vídeo. Tente de novo.')); return; }
+  S.editId = r.projeto.id; S.fotoOrig = null;   // a foto já ficou guardada
+  mostrarStatus(r.projeto);
+  seguir(r.projeto.id);
+  toast('O vídeo começou. Fica pronto em uns 2 a 3 minutos.');
+}
+
+function haQuanto(t) {
+  const s = Math.max(0, Math.round((Date.now() - (t || Date.now())) / 1000));
+  return s < 60 ? 'menos de 1 minuto' : Math.round(s / 60) === 1 ? '1 minuto' : Math.round(s / 60) + ' minutos';
+}
+function mostrarStatus(p) {
+  const c = $('cardStatus');
+  c.hidden = false;
+  if (p.estado === 'gerando') {
+    const a = p.andamento || {};
+    botaoGerar('gerando');
+    c.innerHTML = '<div class="st-linha"><span class="spin"></span>' + esc(a.etapa || 'Gerando') + (a.novos ? ' (' + (a.feitos || 0) + ' de ' + a.novos + ')' : '') + '</div>' +
+      '<p class="card-hint" style="margin:0">Começou há ' + haQuanto(a.desde) + '. Pode sair desta tela: o vídeo fica salvo em Resultados.' +
+      (p.video ? ' O vídeo anterior continua lá até o novo ficar pronto.' : '') + '</p>' +
+      (S.admin && a.motivo ? '<div class="aviso aviso-erro on" style="margin:10px 0 0">Admin — detalhe técnico: ' + esc(a.motivo) + '</div>' : '');
+    return;
+  }
+  botaoGerar();
+  if (p.estado === 'pronto' && p.video) {
+    c.innerHTML = '<div class="st-linha" style="color:var(--green)">Vídeo pronto</div>' +
+      '<video class="st-video" controls playsinline preload="metadata" src="' + esc(p.video.url) + '"></video>' +
+      '<div class="st-acoes"><a class="btn btn-gold" href="' + esc(WORKER_URL + p.video.baixar) + '">' + IC.baixar + 'Baixar</a>' +
+      '<button class="btn btn-ghost" type="button" id="btnVerResultados">Ver em Resultados</button></div>' +
+      (p.custoBRL ? '<div class="custo-nota">Custo: ' + brl(p.custoBRL) + '</div>' : '');
+    const v = $('btnVerResultados'); if (v) v.addEventListener('click', () => trocarAba('resultados'));
+    return;
+  }
+  if (p.estado === 'falhou') {
+    c.innerHTML = '<div class="aviso aviso-erro on" style="margin:0">Não deu certo desta vez. Confira os dados e clique em <b>Gerar de novo</b>.' +
+      (S.admin && p.andamento && p.andamento.motivo ? '<br>Admin — detalhe técnico: ' + esc(p.andamento.motivo) : '') + '</div>';
+    return;
+  }
+  c.hidden = true;
+}
+// acompanha o vídeo até ficar pronto (pausa com a tela escondida: consulta em aba escondida trava as outras)
+let tSeguir = null;
+function seguir(id) {
+  clearTimeout(tSeguir);
+  S.seguindo = id;
+  const passo = async () => {
+    if (S.seguindo !== id) return;
+    if (document.hidden) { tSeguir = setTimeout(passo, 4000); return; }
+    const r = await chama('/noel/status?id=' + encodeURIComponent(id));
+    if (S.seguindo !== id) return;
+    if (r.ok) {
+      atualizarItemLista(r.projeto);
+      if (S.editId === id) mostrarStatus(r.projeto);
+      if (r.projeto.estado !== 'gerando') {
+        S.seguindo = null;
+        if (r.projeto.estado === 'pronto') toast('O vídeo de ' + (r.projeto.crianca.nome || 'recado') + ' ficou pronto!');
+        return;
+      }
+    }
+    tSeguir = setTimeout(passo, 5000);
+  };
+  tSeguir = setTimeout(passo, 3000);
+}
+
+// ── começar outro / editar ───────────────────────────────────────────────────
+function limparTudo() {
+  S.editId = null; S.seguindo = null; clearTimeout(tSeguir);
+  S.foto = { img: null, zoom: 1, dx: 0, dy: 0 }; S.fotoOrig = null;
+  ['cliente', 'nome', 'nomeFala', 'respostas', 'quem'].forEach((id) => { $(id).value = ''; });
+  $('quemPlural').checked = false; $('familia').value = '';
+  $('boxPronuncia').hidden = true; $('btnPronuncia').hidden = false;
+  montarSlots(); setSexo('');
+  aviso('avisoIA', ''); aviso('erroGerar', ''); aviso('erroFoto', ''); aviso('avisoEdit', '');
+  $('cardStatus').hidden = true;
+  controlesFoto(); desenhar(); atualizarLivres(); botaoGerar();
+}
+$('btnNovo').addEventListener('click', () => {
+  const temAlgo = $('cliente').value.trim() || $('nome').value.trim() || $('respostas').value.trim() || S.foto.img;
+  if (temAlgo && !S.editId && !confirm('Limpar tudo e começar outro recado?')) return;
+  limparTudo();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+async function editar(id) {
+  const r = await chama('/noel/projeto?id=' + encodeURIComponent(id));
+  if (!r.ok) { toast(r.error || 'Não consegui abrir este recado.'); return; }
+  const p = r.projeto;
+  limparTudo();
+  S.editId = p.id;
+  $('cliente').value = p.cliente || '';
+  $('nome').value = (p.crianca && p.crianca.nome) || '';
+  $('nomeFala').value = (p.crianca && p.crianca.nomeFala) || '';
+  if ($('nomeFala').value) { $('boxPronuncia').hidden = false; $('btnPronuncia').hidden = true; }
+  setSexo(p.crianca && p.crianca.sexo);
+  $('respostas').value = p.respostas || '';
+  aplicarSel({ familia: (p.sel && p.sel.familia) || undefined, qualidades: (p.sel && p.sel.qualidades) || [], correcoes: (p.sel && p.sel.correcoes) || [] });
+  aviso('avisoEdit', 'Editando o recado de <b>' + esc(p.cliente) + '</b>. Mude o que precisar e clique em <b>Gerar de novo</b>: o vídeo novo substitui o antigo.', 'info');
+  trocarAba('criar');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (p.estado === 'gerando') { mostrarStatus(p); seguir(p.id); } else mostrarStatus(p);
+  botaoGerar(p.estado === 'gerando' ? 'gerando' : undefined);
+  if (p.temFoto) {
+    try {
+      const fr = await api('/noel/foto?id=' + encodeURIComponent(p.id));
+      if (!fr.ok) throw new Error('foto ' + fr.status);
+      const url = URL.createObjectURL(await fr.blob());
+      const img = await new Promise((ok, falha) => { const i = new Image(); i.onload = () => ok(i); i.onerror = falha; i.src = url; });
+      const c = reduzir(img); URL.revokeObjectURL(url);
+      if (S.editId !== p.id) return;
+      const e = p.enquadre || {};
+      S.foto = { img: c, zoom: Number(e.z) || 1, dx: Number(e.dx) || 0, dy: Number(e.dy) || 0 };
+      S.fotoOrig = null;
+      controlesFoto(); desenhar(); marcarPassos();
+    } catch (e) { aviso('erroFoto', 'Não consegui trazer a foto guardada. Escolha a foto de novo.'); }
+  }
+}
+
+// ── resultados ───────────────────────────────────────────────────────────────
+function seloDe(estado) {
+  if (estado === 'pronto') return '<span class="selo-pronto">Pronto</span>';
+  if (estado === 'gerando') return '<span class="selo-andamento"><span class="spin"></span>Gerando</span>';
+  if (estado === 'falhou') return '<span class="selo-erro">Não deu certo</span>';
+  return '';
+}
+const quando = (t) => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+async function carregarLista() {
+  if (!S.lista.length) $('lista').innerHTML = '<div class="vazio"><span class="spin"></span>Carregando…</div>';
+  const r = await chama('/noel/lista');
+  if (!r.ok) { $('lista').innerHTML = '<div class="vazio">' + esc(r.error || 'Não consegui carregar.') + '</div>'; return; }
+  S.lista = r.projetos || [];
+  desenharLista();
+  seguirLista();
+}
+function desenharLista() {
+  const q = norm($('busca').value.trim());
+  const itens = S.lista.filter((p) => !q || norm(p.cliente + ' ' + p.crianca).includes(q));
+  if (!S.lista.length) { $('lista').innerHTML = '<div class="vazio">Nenhum recado ainda. Crie o primeiro na aba Criar.</div>'; return; }
+  if (!itens.length) { $('lista').innerHTML = '<div class="vazio">Nenhum recado com esse nome.</div>'; return; }
+  $('lista').innerHTML = itens.map((p) => '<div class="pedido" data-id="' + esc(p.id) + '"><div class="pedido-topo">' +
+    '<div class="thumb"' + (p.livro ? ' style="background-image:url(\'' + esc(p.livro) + '\')"' : '') + '></div>' +
+    '<div class="pedido-info"><div class="pedido-nome">' + esc(p.cliente || '(sem nome)') + seloDe(p.estado) + '</div>' +
+    '<div class="pedido-meta">Criança: ' + esc(p.crianca || '—') + ' · ' + quando(p.atualizadoEm) + (p.atendente ? ' · ' + esc(p.atendente) : '') + '</div></div>' +
+    '<div class="pedido-acoes">' +
+      (p.video ? '<button class="btn btn-ghost" type="button" data-ac="ver">' + IC.play + 'Ver</button>' +
+        '<a class="btn btn-gold" href="' + esc(WORKER_URL + p.baixar) + '">' + IC.baixar + 'Baixar</a>' : '') +
+      '<button class="btn btn-ghost" type="button" data-ac="editar">' + IC.editar + 'Editar</button>' +
+      '<button class="btn btn-ghost so-icone lixo" type="button" data-ac="apagar" title="Apagar" aria-label="Apagar">' + IC.lixo + '</button>' +
+    '</div></div><div class="ver" hidden></div></div>').join('');
+}
+$('busca').addEventListener('input', desenharLista);
+$('lista').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-ac]'); if (!b) return;
+  const row = b.closest('.pedido'), id = row.dataset.id, p = S.lista.find((x) => x.id === id);
+  if (!p) return;
+  if (b.dataset.ac === 'ver') {
+    const box = row.querySelector('.ver');
+    if (!box.hidden) { box.hidden = true; box.innerHTML = ''; b.innerHTML = IC.play + 'Ver'; return; }
+    box.innerHTML = '<video controls playsinline autoplay src="' + esc(p.video) + '"></video>';
+    box.hidden = false; b.innerHTML = IC.fechar + 'Fechar';
+  } else if (b.dataset.ac === 'editar') {
+    editar(id);
+  } else if (b.dataset.ac === 'apagar') {
+    if (!confirm('Apagar o recado de ' + (p.cliente || 'este cliente') + '?\n\nO vídeo e a foto são apagados e não dá para desfazer.')) return;
+    b.disabled = true;
+    const r = await chama('/noel/apagar', { id });
+    if (!r.ok) { b.disabled = false; toast(r.error || 'Não consegui apagar.'); return; }
+    S.lista = S.lista.filter((x) => x.id !== id);
+    desenharLista();
+    if (S.editId === id) limparTudo();
+    toast('Recado apagado.');
+  }
+});
+function atualizarItemLista(p) {
+  const it = S.lista.find((x) => x.id === p.id);
+  if (!it) return;
+  it.estado = p.estado; it.video = p.video ? p.video.url : ''; it.baixar = p.video ? p.video.baixar : ''; it.atualizadoEm = p.atualizadoEm || it.atualizadoEm;
+  if (!$('aba-resultados').hidden) desenharLista();
+}
+// os que estão sendo gerados: confere a cada 10 s enquanto a aba Resultados está aberta e visível
+let tLista = null;
+function seguirLista() {
+  clearTimeout(tLista);
+  tLista = setTimeout(async () => {
+    if ($('aba-resultados').hidden) return;
+    const gerando = S.lista.filter((x) => x.estado === 'gerando' && x.id !== S.seguindo).slice(0, 3);
+    if (!gerando.length) return;
+    if (!document.hidden) for (const it of gerando) { const r = await chama('/noel/status?id=' + encodeURIComponent(it.id)); if (r.ok) atualizarItemLista(r.projeto); }
+    seguirLista();
+  }, 10000);
+}
+
+// ── início ───────────────────────────────────────────────────────────────────
+(async function iniciar() {
+  const cfg = await chama('/noel/config');
+  if (!cfg.ok || !cfg.liberado) {
+    $('bloqueado').textContent = cfg.ok ? 'O Recado do Noel ainda está em teste e logo será liberado.' : (cfg.error || 'Não consegui abrir agora. Recarregue a página.');
+    $('bloqueado').hidden = false;
+    return;
+  }
+  S.admin = !!cfg.admin;
+  $('conteudo').hidden = false;
+  desenhar();
+  const cat = await chama('/noel/catalogo');
+  if (!cat.ok) { aviso('avisoIA', esc(cat.error || 'Não consegui carregar as opções. Recarregue a página.')); return; }
+  S.cat = cat;
+  montarSlots();
+  atualizarLivres();
+  marcarPassos();
+})();
+</script>
+</body>
+</html>
