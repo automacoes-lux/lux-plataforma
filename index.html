@@ -72,7 +72,7 @@
 </style>
 
 <!-- ⬇️ TROQUE ESTE NÚMERO a cada atualização de tela no GitHub (força o navegador a baixar a versão nova) -->
-<script>window.__LUX_VERSION = '20261205e';</script>
+<script>window.__LUX_VERSION = '20261206a';</script>
 <script type="module" src="js/auth.js?v=20261120a"></script>
 </head>
 <body>
@@ -164,11 +164,12 @@
         <div class="nav-icon">🐱</div> Personagem Animado
         <span class="nav-badge badge-new">NOVO</span>
       </a>
-      <!-- (05/12) RECADO DO NOEL: o atendente vende o recado do Papai Noel no X1. Só admin enquanto o Thiago testa. Liberar =
-           tirar o data-role-required daqui e do view-recado-noel + KV config:noel:liberado=sim. Worker: lux-noel. -->
-      <a class="nav-item" data-tool="recado-noel" href="#" data-role-required="admin" style="display:none">
+      <!-- (05/12) AJUDA DO NOEL: o atendente vende o recado do Papai Noel no X1. Worker: lux-noel.
+           (06/12, Thiago) LIBERADA para todos: saiu o data-role-required daqui e do view-recado-noel + KV config:noel:liberado=sim.
+           Voltar a só admin = recolocar data-role-required="admin" style="display:none" nos dois + apagar a chave do KV. -->
+      <a class="nav-item" data-tool="recado-noel" href="#">
         <div class="nav-icon">🎅</div> Ajuda do Noel
-        <span class="nav-badge badge-new">TESTE</span>
+        <span class="nav-badge badge-new">NOVO</span>
       </a>
       <a class="nav-item" data-tool="atendimento" href="#">
         <div class="nav-icon">📋</div> Suporte
@@ -469,8 +470,8 @@
       <!-- iframe injetado lazy pelo shell.js -->
     </div>
 
-    <!-- RECADO DO NOEL (05/12 — só admin enquanto testa) -->
-    <div id="view-recado-noel" class="tool-panel" data-role-required="admin" style="display:none">
+    <!-- AJUDA DO NOEL (05/12; liberada para todos em 06/12) -->
+    <div id="view-recado-noel" class="tool-panel">
       <div class="tool-panel-header">
         <button class="btn-back" onclick="showDashboard()">← Voltar</button>
         <span class="tool-panel-title">🎅 AJUDA DO NOEL</span>
