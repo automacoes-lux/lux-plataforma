@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recado do Noel — Plataforma Lux</title>
+<title>Ajuda do Noel — Plataforma Lux</title>
 
 <script src="../js/auth-iframe.js"></script>
 
@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <style>
   /* ══════════════════════════════════════════════════════════════
-     RECADO DO NOEL (05/12/2026) — padrão visual Lux (skill design-lux).
+     AJUDA DO NOEL (era "Recado do Noel"; nome trocado 05/12/2026) — padrão visual Lux (skill design-lux).
      O Livro Mágico é montado aqui no navegador (canvas 864×1536), igual ao site do Recado do Noel.
      ══════════════════════════════════════════════════════════════ */
   @font-face{font-family:"Dancing Script";font-weight:700;font-display:block;src:url("noel/dancing-script.woff2") format("woff2")}
@@ -40,6 +40,7 @@
     display:grid;place-items:center;color:var(--cta-b);box-shadow:0 0 0 4px rgba(201,168,76,.12);
   }
   .mark .ic-sv{width:22px;height:22px}
+  .mark-logo{width:64px;height:64px;flex-shrink:0;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
   h1{font-size:20px;font-weight:600;letter-spacing:-.01em}
   .sub{color:var(--txt2);font-size:13.5px;margin-top:2px}
 
@@ -218,6 +219,52 @@
   .slot .livre-box{display:grid;gap:8px;padding-left:12px;border-left:2px solid var(--sup)}
   .slot .livre-box .dica{margin-top:-2px}
 
+  /* copiar a mensagem: o dourado padrão (texto preto) */
+  .btn-copiar.dourado{background:linear-gradient(90deg,var(--cta-a),var(--cta-b));color:#1A1A1A;font-weight:600;padding:10px 18px}
+  .btn-copiar.dourado:not(:disabled):hover{background:linear-gradient(90deg,var(--cta-a),var(--cta-b));filter:brightness(1.08)}
+  .btn-copiar.dourado.ok{color:#1A1A1A}
+  /* Verificar = ação de IA (azul) */
+  .btn-copiar.verificar{background:var(--azul);color:#fff;font-weight:600;padding:10px 18px}
+  .btn-copiar.verificar:not(:disabled):hover{background:#4A90F7}
+  .btn-copiar.verificar .spin{margin:0;border-color:rgba(255,255,255,.35);border-top-color:#fff}
+
+  /* a conferência das 5 respostas */
+  .conferencia{display:grid;gap:8px;margin-top:14px}
+  .ck{background:var(--campo);border-radius:var(--r)}
+  .ck-linha{display:flex;align-items:center;gap:12px;padding:11px 10px 11px 12px}
+  .ck-num{
+    width:22px;height:22px;border-radius:50%;background:var(--sup);color:var(--txt2);font-size:11.5px;font-weight:600;
+    display:grid;place-items:center;flex-shrink:0;
+  }
+  .ck-txt{flex:1;min-width:0}
+  .ck-rot{font-size:12px;color:var(--txt2);line-height:1.35}
+  .ck-rot small{color:var(--txt3);font-size:11.5px}
+  .ck-val{font-size:14px;font-weight:600;color:var(--txt);line-height:1.45;word-break:break-word;margin-top:1px}
+  .ck-val .sep{color:var(--txt3);font-weight:400;margin:0 6px}
+  .ck-ok{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:rgba(74,222,128,.14);color:var(--green)}
+  .ck-ok .ic-sv{width:15px;height:15px}
+  .ck.falta .ck-val{color:var(--red);font-weight:500}
+  .ck.falta .ck-ok{background:rgba(242,109,109,.14);color:var(--red)}
+  .ck-editar{
+    background:transparent;border:none;border-radius:8px;width:32px;height:32px;display:grid;place-items:center;flex-shrink:0;
+    color:#c8c8c8;cursor:pointer;transition:all .13s;padding:0;
+  }
+  .ck-editar:hover,.ck-editar[aria-expanded="true"]{background:var(--sup);color:var(--txt)}
+  .ck-editar .ic-sv{width:15px;height:15px}
+  .ck-painel{padding:12px;border-top:1px solid var(--line)}
+  .ck-painel input[type=text],.ck-painel select{background:var(--card)}
+  .ck-painel .slot:last-child{margin-bottom:0}
+  .ck-fim{display:flex;justify-content:flex-end;margin-top:10px}
+  .ck-fim .btn{padding:8px 22px;border-radius:var(--pill);font-size:13px}
+  .pronto-msg{
+    display:flex;align-items:center;gap:10px;border-radius:var(--r);padding:12px 14px;font-size:14px;font-weight:600;
+    background:rgba(74,222,128,.12);color:var(--green);margin-top:4px;
+  }
+  .pronto-msg .ic-sv{width:18px;height:18px}
+  .pronto-msg small{display:block;font-weight:400;font-size:12.5px;color:#A7E9BE;margin-top:2px}
+  .pronto-msg.quase{background:rgba(240,206,104,.12);color:var(--cta-b)}
+  .pronto-msg.quase small{color:#EBD9A0}
+
   .lado{position:sticky;top:14px}
   .roteiro{transition:opacity .2s}
   .roteiro.carregando{opacity:.5}
@@ -255,6 +302,7 @@
     .layout{grid-template-columns:1fr}
     header{gap:11px}
     h1{font-size:18px}
+    .mark-logo{width:54px;height:54px}
     body{padding:16px 11px 50px}
     .card{padding:14px}
     .abas{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
@@ -269,9 +317,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="mark" role="img" aria-label="Recado do Noel" data-ic="presente"></div>
+    <img class="mark-logo" src="noel/logo-ajuda-do-noel.webp?v=1" alt="Ajuda do Noel" width="64" height="64">
     <div>
-      <h1>Recado do Noel</h1>
+      <h1>Ajuda do Noel</h1>
       <div class="sub">O Papai Noel fala com a criança pelo nome e mostra a foto dela no Livro Mágico.</div>
     </div>
   </header>
@@ -290,36 +338,23 @@
       <div class="layout">
         <div>
           <div class="card">
-            <div class="card-head"><span class="titulo-secao">Antes: mande as perguntas ao cliente</span></div>
+            <div class="card-head"><span class="titulo-secao">Mensagem para o cliente</span></div>
             <p class="card-hint">Copie e mande no WhatsApp. O cliente responde as 5 perguntas e manda a foto da criança.</p>
             <div class="msg-cliente" id="msgCliente"></div>
             <div class="rodape-campo">
               <span></span>
-              <button class="btn-copiar" type="button" id="btnCopiarMsg"><span data-ic="copiar"></span><span class="rot-btn">Copiar mensagem</span></button>
+              <button class="btn-copiar dourado" type="button" id="btnCopiarMsg"><span data-ic="copiar"></span><span class="rot-btn">Copiar mensagem</span></button>
             </div>
           </div>
 
           <div class="card passo" id="passo1">
-            <div class="card-head"><span class="num">1</span><span class="titulo-secao">Cliente e criança</span></div>
-            <label class="rot" for="cliente">Nome do cliente</label>
-            <input type="text" id="cliente" maxlength="80" autocomplete="off" placeholder="Quem comprou (é por ele que você acha o vídeo depois)">
-            <label class="rot" for="nome">Nome da criança</label>
-            <input type="text" id="nome" maxlength="40" autocomplete="off" placeholder="Ex.: Maria Clara">
-            <div class="voz" id="sexo" role="group" aria-label="Menino ou menina">
-              <button type="button" data-s="m">Menino</button>
-              <button type="button" data-s="f">Menina</button>
-            </div>
-            <button class="link-mini" type="button" id="btnPronuncia">O nome tem uma pronúncia diferente?</button>
-            <div id="boxPronuncia" hidden>
-              <label class="rot" for="nomeFala">Como o Papai Noel deve falar</label>
-              <input type="text" id="nomeFala" maxlength="40" autocomplete="off" placeholder="Escreva como se fala. Ex.: Maicon">
-              <p class="dica">O livro mostra o nome escrito; o Papai Noel fala deste jeito.</p>
-            </div>
+            <div class="card-head"><span class="num">1</span><span class="titulo-secao">Nome do cliente</span></div>
+            <input type="text" id="cliente" maxlength="80" autocomplete="off" aria-label="Nome do cliente" placeholder="Quem comprou (é por ele que você acha o vídeo depois)">
           </div>
 
           <div class="card passo" id="passo2">
             <div class="card-head"><span class="num">2</span><span class="titulo-secao">Foto no Livro Mágico</span></div>
-            <p class="card-hint">Use uma foto da criança sozinha, de frente. Depois arraste a foto e use o zoom para enquadrar o rosto.</p>
+            <p class="card-hint">Use uma foto da criança sozinha, de frente. Depois arraste a foto e use o zoom para enquadrar o rosto. O nome da criança aparece no livro depois do passo 3.</p>
             <div class="livro" id="livro">
               <canvas id="cena" width="864" height="1536"></canvas>
               <div class="pega" id="pega" hidden></div>
@@ -338,34 +373,99 @@
 
           <div class="card passo" id="passo3">
             <div class="card-head"><span class="num">3</span><span class="titulo-secao">Respostas do cliente</span></div>
-            <p class="card-hint">Cole o que o cliente respondeu e clique na varinha: o sistema preenche quem manda o recado, os elogios e os combinados. Depois confira e ajuste abaixo.</p>
+            <p class="card-hint">Cole o que o cliente respondeu e clique em <b>Verificar</b>. O sistema confere as 5 respostas e preenche tudo sozinho.</p>
             <div class="campo">
               <textarea id="respostas" rows="6" maxlength="3000" placeholder="Cole aqui a resposta do cliente"></textarea>
               <div class="campo-acoes"><button class="btn-campo lixo" type="button" id="btnLimparResp" title="Limpar" aria-label="Limpar"><span data-ic="lixo"></span></button></div>
             </div>
             <div class="rodape-campo">
-              <span class="dica" style="margin:0">Ler as respostas com a IA</span>
-              <button class="btn-copiar varinha" type="button" id="btnLer" title="Ler as respostas" aria-label="Ler as respostas"><span data-ic="varinha"></span></button>
+              <button class="link-mini" type="button" id="btnAMao" style="margin:0">Preencher sem colar</button>
+              <button class="btn-copiar verificar" type="button" id="btnLer"><span data-ic="varinha"></span><span class="rot-btn">Verificar</span></button>
             </div>
             <div class="aviso" id="avisoIA" style="margin:12px 0 0"></div>
 
-            <div class="grupo">
-              <label class="rot" for="familia">Quem manda o recado</label>
-              <select id="familia"></select>
-              <div class="slot" id="boxQuem" hidden style="margin-top:8px">
-                <div class="livre-box">
-                  <input type="text" id="quem" maxlength="40" autocomplete="off" placeholder="Como o Papai Noel diria. Ex.: a madrinha Ana">
-                  <label class="politico"><input type="checkbox" id="quemPlural"> É mais de uma pessoa</label>
+            <!-- a conferência: as 5 perguntas, na mesma ordem da mensagem do cliente; cada uma abre para trocar -->
+            <div class="conferencia" id="conferencia" hidden>
+              <div class="ck" data-k="nome">
+                <div class="ck-linha">
+                  <span class="ck-num">1</span>
+                  <div class="ck-txt"><div class="ck-rot">Nome da criança</div><div class="ck-val" id="vNome"></div></div>
+                  <span class="ck-ok" aria-hidden="true"></span>
+                  <button class="ck-editar" type="button" aria-expanded="false" aria-label="Editar o nome da criança" title="Editar"><span data-ic="editar"></span></button>
+                </div>
+                <div class="ck-painel" hidden>
+                  <input type="text" id="nome" maxlength="40" autocomplete="off" aria-label="Nome da criança" placeholder="Ex.: Maria Clara">
+                  <button class="link-mini" type="button" id="btnPronuncia">O nome tem uma pronúncia diferente?</button>
+                  <div id="boxPronuncia" hidden>
+                    <label class="rot" for="nomeFala" style="margin-top:12px">Como o Papai Noel deve falar</label>
+                    <input type="text" id="nomeFala" maxlength="40" autocomplete="off" placeholder="Escreva como se fala. Ex.: Maicon">
+                    <p class="dica">O livro mostra o nome escrito; o Papai Noel fala deste jeito.</p>
+                  </div>
+                  <div class="ck-fim"><button class="btn btn-gold ck-fechar" type="button">OK</button></div>
                 </div>
               </div>
-            </div>
-            <div class="grupo">
-              <span class="rot">Elogios <small>(até 2)</small></span>
-              <div id="elogios"></div>
-            </div>
-            <div class="grupo">
-              <span class="rot">Combinados <small>(até 2)</small></span>
-              <div id="combinados"></div>
+
+              <div class="ck" data-k="sexo">
+                <div class="ck-linha">
+                  <span class="ck-num">2</span>
+                  <div class="ck-txt"><div class="ck-rot">Menino ou menina</div><div class="ck-val" id="vSexo"></div></div>
+                  <span class="ck-ok" aria-hidden="true"></span>
+                  <button class="ck-editar" type="button" aria-expanded="false" aria-label="Editar menino ou menina" title="Editar"><span data-ic="editar"></span></button>
+                </div>
+                <div class="ck-painel" hidden>
+                  <div class="voz" id="sexo" role="group" aria-label="Menino ou menina" style="margin-top:0">
+                    <button type="button" data-s="m">Menino</button>
+                    <button type="button" data-s="f">Menina</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="ck" data-k="familia">
+                <div class="ck-linha">
+                  <span class="ck-num">3</span>
+                  <div class="ck-txt"><div class="ck-rot">Quem manda o recado</div><div class="ck-val" id="vFamilia"></div></div>
+                  <span class="ck-ok" aria-hidden="true"></span>
+                  <button class="ck-editar" type="button" aria-expanded="false" aria-label="Editar quem manda o recado" title="Editar"><span data-ic="editar"></span></button>
+                </div>
+                <div class="ck-painel" hidden>
+                  <select id="familia" aria-label="Quem manda o recado"></select>
+                  <div class="slot" id="boxQuem" hidden style="margin-top:8px">
+                    <div class="livre-box">
+                      <input type="text" id="quem" maxlength="40" autocomplete="off" placeholder="Como o Papai Noel diria. Ex.: a madrinha Ana">
+                      <label class="politico"><input type="checkbox" id="quemPlural"> É mais de uma pessoa</label>
+                    </div>
+                  </div>
+                  <div class="ck-fim"><button class="btn btn-gold ck-fechar" type="button">OK</button></div>
+                </div>
+              </div>
+
+              <div class="ck" data-k="elogios">
+                <div class="ck-linha">
+                  <span class="ck-num">4</span>
+                  <div class="ck-txt"><div class="ck-rot">Elogios <small>(até 2)</small></div><div class="ck-val" id="vElogios"></div></div>
+                  <span class="ck-ok" aria-hidden="true"></span>
+                  <button class="ck-editar" type="button" aria-expanded="false" aria-label="Editar os elogios" title="Editar"><span data-ic="editar"></span></button>
+                </div>
+                <div class="ck-painel" hidden>
+                  <div id="elogios"></div>
+                  <div class="ck-fim"><button class="btn btn-gold ck-fechar" type="button">OK</button></div>
+                </div>
+              </div>
+
+              <div class="ck" data-k="combinados">
+                <div class="ck-linha">
+                  <span class="ck-num">5</span>
+                  <div class="ck-txt"><div class="ck-rot">Combinados <small>(até 2)</small></div><div class="ck-val" id="vCombinados"></div></div>
+                  <span class="ck-ok" aria-hidden="true"></span>
+                  <button class="ck-editar" type="button" aria-expanded="false" aria-label="Editar os combinados" title="Editar"><span data-ic="editar"></span></button>
+                </div>
+                <div class="ck-painel" hidden>
+                  <div id="combinados"></div>
+                  <div class="ck-fim"><button class="btn btn-gold ck-fechar" type="button">OK</button></div>
+                </div>
+              </div>
+
+              <div class="pronto-msg" id="prontoMsg" hidden></div>
             </div>
           </div>
         </div>
@@ -399,8 +499,9 @@
 <script>
 // ════════════════════════════════════════════════════════════════════════════
 // RECADO DO NOEL (05/12/2026, pedido do Thiago): o atendente vende o recado no WhatsApp (X1) para clientes da Lux.
-// Passo 1 = cliente + criança · Passo 2 = foto no Livro Mágico (montado aqui) · Passo 3 = respostas do cliente → a IA marca
-// o catálogo e o que não existe vira fala nova (gravada e guardada para os próximos). Servidor: Worker lux-noel.
+// 05/12 (Thiago): nome na tela = "Ajuda do Noel". Passo 1 = só o cliente · Passo 2 = foto no Livro Mágico (montado aqui) ·
+// Passo 3 = cola a resposta → Verificar (IA) → conferência das 5 perguntas com ✓ e um lápis em cada uma para TROCAR escolhendo
+// (sem colar de novo). O que não existe no catálogo vira fala nova (gravada e guardada para os próximos). Servidor: Worker lux-noel.
 // Resultados: buscar, ver, baixar, editar (gera de novo com os dados guardados) e apagar.
 // ════════════════════════════════════════════════════════════════════════════
 const WORKER_URL = 'https://lux-noel.plataformalux.workers.dev';
@@ -420,7 +521,10 @@ const IC = {
   copiar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>',
   lupa: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>',
   play: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
-  fechar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>'
+  fechar: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>',
+  check: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>',
+  checkCirculo: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>',
+  alerta: '<svg class="ic-sv" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 6h2v8h-2zm0 10h2v2h-2z"/></svg>'
 };
 document.querySelectorAll('[data-ic]').forEach((el) => { el.innerHTML = IC[el.dataset.ic] || ''; });
 
@@ -502,7 +606,8 @@ function setSexo(s) {
   preencherOpcoes();
   mudou();
 }
-document.querySelectorAll('#sexo button').forEach((b) => b.addEventListener('click', () => setSexo(b.dataset.s)));
+// escolher menino/menina já fecha o painel (é uma escolha só)
+document.querySelectorAll('#sexo button').forEach((b) => b.addEventListener('click', () => { setSexo(b.dataset.s); abrirPainel('sexo', false); }));
 $('btnPronuncia').addEventListener('click', () => { $('boxPronuncia').hidden = false; $('btnPronuncia').hidden = true; $('nomeFala').focus(); });
 $('cliente').addEventListener('input', marcarPassos);
 $('nome').addEventListener('input', () => { desenhar(); mudou(); });
@@ -704,34 +809,119 @@ function aplicarSel(sel) {
 }
 
 $('btnLimparResp').addEventListener('click', () => { $('respostas').value = ''; aviso('avisoIA', ''); $('respostas').focus(); });
+
+// ── Verificar: a IA lê a resposta colada e preenche as 5 perguntas (o que ela não achar fica marcado "Falta") ──
+function botaoVerificar(lendo) {
+  const b = $('btnLer');
+  b.disabled = !!lendo;
+  b.innerHTML = lendo ? '<span class="spin"></span><span class="rot-btn">Verificando…</span>' : IC.varinha + '<span class="rot-btn">Verificar</span>';
+}
 $('btnLer').addEventListener('click', async () => {
   const texto = $('respostas').value.trim();
-  if (texto.length < 5) { aviso('avisoIA', 'Cole a resposta do cliente primeiro.'); return; }
-  const b = $('btnLer');
-  b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-  aviso('avisoIA', '<span class="spin"></span>Lendo as respostas…', 'info');
-  const r = await chama('/noel/analisar', { texto, nome: $('nome').value.trim() });
-  b.disabled = false; b.innerHTML = IC.varinha;
-  if (!r.ok) { aviso('avisoIA', esc(r.error || 'Não consegui ler agora. Tente de novo ou preencha à mão.')); return; }
+  if (texto.length < 5) { aviso('avisoIA', 'Cole a resposta do cliente primeiro.'); $('respostas').focus(); return; }
+  botaoVerificar(true);
+  aviso('avisoIA', '');
+  const r = await chama('/noel/analisar', { texto });
+  botaoVerificar(false);
+  if (!r.ok) {
+    aviso('avisoIA', esc(r.error || 'Não consegui verificar agora.') + ' Clique em <b>Verificar</b> de novo ou em <b>Preencher sem colar</b>.');
+    return;
+  }
   const s = r.sel || {};
-  if (!$('nome').value.trim() && s.nome) { $('nome').value = s.nome; desenhar(); }
-  if (!S.sexo && s.sexo) setSexo(s.sexo);
-  aplicarSel({
-    familia: s.familia || undefined,
-    qualidades: s.qualidades && s.qualidades.length ? s.qualidades : undefined,
-    correcoes: s.correcoes && s.correcoes.length ? s.correcoes : undefined
-  });
+  // a resposta nova manda: o que a IA não achou fica vazio (aparece "Falta" para o atendente escolher)
+  $('nome').value = s.nome || '';
+  $('nomeFala').value = ''; $('boxPronuncia').hidden = true; $('btnPronuncia').hidden = false;
+  setSexo(s.sexo || '');
+  $('familia').value = ''; $('quem').value = ''; $('quemPlural').checked = false;
+  aplicarSel({ familia: s.familia || undefined, qualidades: s.qualidades || [], correcoes: s.correcoes || [] });
+  desenhar();
   const av = Array.isArray(r.avisos) ? r.avisos : [];
-  if (av.length) aviso('avisoIA', '<b>Confira:</b><ul>' + av.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>', 'info');
-  else aviso('avisoIA', 'Pronto. Confira abaixo e ajuste se precisar.', 'ok');
+  aviso('avisoIA', av.length ? '<b>Atenção:</b><ul>' + av.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '', 'info');
+  mostrarConferencia(true);
 });
+$('btnAMao').addEventListener('click', () => { mostrarConferencia(true); });
+
+// ── a conferência: cada pergunta com ✓ verde (ou "Falta") e o botão de editar ─────────────────────
+const maiuscula = (t) => { t = String(t || '').trim(); return t ? t.charAt(0).toUpperCase() + t.slice(1) : ''; };
+function rotuloQualidade(q) {
+  if (!q) return '';
+  if (q.pred) return maiuscula(q.pred);
+  const c = S.cat && S.cat.qualidades.find((x) => x.id === q.id);
+  return c ? (S.sexo === 'f' ? c.rotuloF : c.rotuloM) : q.id;
+}
+function rotuloCombinado(c) {
+  if (!c) return '';
+  if (c.dor) return maiuscula(c.dor);
+  const k = S.cat && S.cat.correcoes.find((x) => x.id === c.id);
+  return k ? (S.sexo === 'f' ? (k.rotuloF || k.rotulo) : k.rotulo) : c.id;
+}
+function rotuloFamilia(f) {
+  if (!f) return '';
+  if (f.quem) return maiuscula(f.quem);
+  const k = S.cat && S.cat.familias.find((x) => x.id === f.id);
+  return k ? k.rotulo : f.id;
+}
+function abrirPainel(k, abrir) {
+  const ck = document.querySelector('.ck[data-k="' + k + '"]');
+  if (!ck) return;
+  const p = ck.querySelector('.ck-painel'), b = ck.querySelector('.ck-editar');
+  const vai = abrir === undefined ? p.hidden : !!abrir;
+  p.hidden = !vai; b.setAttribute('aria-expanded', vai ? 'true' : 'false');
+}
+document.querySelectorAll('.ck-editar').forEach((b) => b.addEventListener('click', () => {
+  const k = b.closest('.ck').dataset.k;
+  abrirPainel(k);
+  if (k === 'nome' && !$('nome').closest('.ck-painel').hidden) $('nome').focus();
+}));
+document.querySelectorAll('.ck-fechar').forEach((b) => b.addEventListener('click', () => abrirPainel(b.closest('.ck').dataset.k, false)));
+$('nome').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); abrirPainel('nome', false); } });
+
+// verificou (ou abriu para preencher): mostra a lista e já abre a 1ª pergunta que falta
+function mostrarConferencia(abrirFalta) {
+  $('conferencia').hidden = false;
+  desenharConferencia();
+  if (abrirFalta) {
+    const falta = document.querySelector('.ck.falta');
+    document.querySelectorAll('.ck').forEach((ck) => abrirPainel(ck.dataset.k, ck === falta));
+  }
+}
+function desenharConferencia() {
+  if ($('conferencia').hidden) return;
+  const sel = lerSel();
+  const linha = (k, txt) => {
+    const ck = document.querySelector('.ck[data-k="' + k + '"]');
+    const ok = !!txt;
+    ck.classList.toggle('falta', !ok);
+    ck.querySelector('.ck-val').innerHTML = ok ? txt : 'Falta — clique no lápis para escolher';
+    ck.querySelector('.ck-ok').innerHTML = ok ? IC.check : IC.alerta;
+  };
+  const junta = (l) => l.map(esc).join('<span class="sep">·</span>');
+  linha('nome', sel.nome ? esc(sel.nome) + (sel.nomeFala ? ' <span class="sep">·</span><span style="font-weight:400;color:var(--txt2)">fala “' + esc(sel.nomeFala) + '”</span>' : '') : '');
+  linha('sexo', sel.sexo === 'f' ? 'Menina' : sel.sexo === 'm' ? 'Menino' : '');
+  linha('familia', sel.familia ? esc(rotuloFamilia(sel.familia)) : '');
+  linha('elogios', sel.qualidades.length ? junta(sel.qualidades.map(rotuloQualidade)) : '');
+  linha('combinados', sel.correcoes.length ? junta(sel.correcoes.map(rotuloCombinado)) : '');
+  // tudo certo → a mensagem verde; o que ainda falta fora do passo 3 aparece embaixo dela
+  const completo = !!(sel.nome && sel.sexo && sel.familia && sel.qualidades.length && sel.correcoes.length);
+  const m = $('prontoMsg');
+  if (!completo) { m.hidden = true; return; }
+  const fora = [];
+  if ($('cliente').value.trim().length < 2) fora.push('o nome do cliente (passo 1)');
+  if (!S.foto.img) fora.push('a foto da criança (passo 2)');
+  m.hidden = false;
+  m.classList.toggle('quase', fora.length > 0);
+  m.innerHTML = fora.length
+    ? IC.checkCirculo + '<div>Respostas conferidas.<small>Falta ' + esc(fora.join(' e ')) + '.</small></div>'
+    : IC.checkCirculo + '<div>Vídeo pronto para ser gerado.</div>';
+}
 
 // ── os passos ficam verdes quando estão completos ────────────────────────────
 function marcarPassos() {
   const sel = lerSel();
-  $('passo1').classList.toggle('feito', $('cliente').value.trim().length >= 2 && !!sel.nome && !!sel.sexo);
+  $('passo1').classList.toggle('feito', $('cliente').value.trim().length >= 2);
   $('passo2').classList.toggle('feito', !!S.foto.img);
-  $('passo3').classList.toggle('feito', !!sel.familia && sel.qualidades.length > 0 && sel.correcoes.length > 0);
+  $('passo3').classList.toggle('feito', !!sel.nome && !!sel.sexo && !!sel.familia && sel.qualidades.length > 0 && sel.correcoes.length > 0);
+  desenharConferencia();
 }
 
 // ── o roteiro (o que o Papai Noel vai falar) ─────────────────────────────────
@@ -788,12 +978,13 @@ async function gerar() {
   const sel = lerSel(), cliente = $('cliente').value.trim();
   const erros = [];
   if (cliente.length < 2) erros.push('Escreva o nome do cliente (passo 1).');
-  if (!sel.nome) erros.push('Escreva o nome da criança (passo 1).');
-  if (!sel.sexo) erros.push('Escolha menino ou menina (passo 1).');
   if (!S.foto.img) erros.push('Escolha a foto da criança (passo 2).');
-  if (!sel.familia) erros.push('Diga quem manda o recado (passo 3).');
-  if (!sel.qualidades.length) erros.push('Coloque pelo menos 1 elogio (passo 3).');
-  if (!sel.correcoes.length) erros.push('Coloque pelo menos 1 combinado (passo 3).');
+  if ($('conferencia').hidden) erros.push('Cole a resposta do cliente e clique em Verificar (passo 3).');
+  else if (!sel.nome) erros.push('Falta o nome da criança (passo 3).');
+  else if (!sel.sexo) erros.push('Falta menino ou menina (passo 3).');
+  else if (!sel.familia) erros.push('Falta quem manda o recado (passo 3).');
+  else if (!sel.qualidades.length) erros.push('Falta pelo menos 1 elogio (passo 3).');
+  else if (!sel.correcoes.length) erros.push('Falta pelo menos 1 combinado (passo 3).');
   if (erros.length) { aviso('erroGerar', esc(erros[0])); return; }
   S.ocupado = true; botaoGerar('enviando');
   await desenhar();
@@ -878,6 +1069,8 @@ function limparTudo() {
   $('boxPronuncia').hidden = true; $('btnPronuncia').hidden = false;
   montarSlots(); setSexo('');
   aviso('avisoIA', ''); aviso('erroGerar', ''); aviso('erroFoto', ''); aviso('avisoEdit', '');
+  $('conferencia').hidden = true; $('prontoMsg').hidden = true;
+  document.querySelectorAll('.ck').forEach((ck) => abrirPainel(ck.dataset.k, false));
   $('cardStatus').hidden = true;
   controlesFoto(); desenhar(); atualizarLivres(); botaoGerar();
 }
@@ -900,6 +1093,7 @@ async function editar(id) {
   setSexo(p.crianca && p.crianca.sexo);
   $('respostas').value = p.respostas || '';
   aplicarSel({ familia: (p.sel && p.sel.familia) || undefined, qualidades: (p.sel && p.sel.qualidades) || [], correcoes: (p.sel && p.sel.correcoes) || [] });
+  mostrarConferencia(false);
   aviso('avisoEdit', 'Editando o recado de <b>' + esc(p.cliente) + '</b>. Mude o que precisar e clique em <b>Gerar de novo</b>: o vídeo novo substitui o antigo.', 'info');
   trocarAba('criar');
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -999,7 +1193,7 @@ function seguirLista() {
 (async function iniciar() {
   const cfg = await chama('/noel/config');
   if (!cfg.ok || !cfg.liberado) {
-    $('bloqueado').textContent = cfg.ok ? 'O Recado do Noel ainda está em teste e logo será liberado.' : (cfg.error || 'Não consegui abrir agora. Recarregue a página.');
+    $('bloqueado').textContent = cfg.ok ? 'A Ajuda do Noel ainda está em teste e logo será liberada.' : (cfg.error || 'Não consegui abrir agora. Recarregue a página.');
     $('bloqueado').hidden = false;
     return;
   }
