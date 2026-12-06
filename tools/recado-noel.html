@@ -160,6 +160,25 @@
   .aviso-info{background:rgba(47,127,246,.12);color:#A9C8FB}
   .aviso ul{margin:4px 0 0 18px}
   .custo-nota{font-size:12.5px;color:var(--txt2);text-align:center;margin-top:10px;line-height:1.5}
+  /* 05/12: o lado direito mostra só o custo em reais e o tempo (a linha do tempo das falas saiu, a pedido do Thiago) */
+  .custo-card{padding:14px 16px;text-align:center;transition:opacity .2s}
+  .custo-card.carregando{opacity:.5}
+  .custo-card .custo-nota{margin-top:0;font-size:13.5px}
+  .custo-card .custo-nota b{color:var(--txt);font-size:15px}
+
+  /* pop-up "verifique antes de gerar" */
+  .modal-fundo{position:fixed;inset:0;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:20px;z-index:60;opacity:0;pointer-events:none;transition:opacity .15s}
+  .modal-fundo.on{opacity:1;pointer-events:auto}
+  .modal{background:var(--card);border-radius:var(--r-card);padding:24px 22px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5);transform:translateY(8px);transition:transform .15s}
+  .modal-fundo.on .modal{transform:none}
+  .modal-ic{width:46px;height:46px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:rgba(47,127,246,.14);color:var(--azul)}
+  .modal-ic .ic-sv{width:22px;height:22px}
+  .modal h3{margin:0 0 8px;font-size:16px;font-weight:600;color:var(--txt)}
+  .modal p{margin:0 0 18px;font-size:13.5px;line-height:1.55;color:var(--txt2)}
+  .modal .btn{width:100%;border-radius:var(--pill)}
+  #btnLer.chamando{box-shadow:0 0 0 4px rgba(47,127,246,.35);animation:pulsaVerificar 1s ease-in-out 3}
+  @keyframes pulsaVerificar{50%{box-shadow:0 0 0 9px rgba(47,127,246,.12)}}
+  @media (prefers-reduced-motion:reduce){#btnLer.chamando{animation:none}}
 
   .spin{
     display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.25);border-top-color:#fff;border-radius:50%;
@@ -232,8 +251,9 @@
   .conferencia{display:grid;gap:8px;margin-top:14px}
   .ck{background:var(--campo);border-radius:var(--r)}
   .ck-linha{display:flex;align-items:center;gap:12px;padding:11px 10px 11px 12px}
+  /* 05/12 (Thiago): números da conferência em AMARELO com a letra preta */
   .ck-num{
-    width:22px;height:22px;border-radius:50%;background:var(--sup);color:var(--txt2);font-size:11.5px;font-weight:600;
+    width:22px;height:22px;border-radius:50%;background:var(--cta-b);color:#1A1A1A;font-size:11.5px;font-weight:700;
     display:grid;place-items:center;flex-shrink:0;
   }
   .ck-txt{flex:1;min-width:0}
@@ -471,10 +491,8 @@
         </div>
 
         <aside class="lado">
-          <div class="card">
-            <div class="card-head"><span class="titulo-secao">O que o Papai Noel vai falar</span></div>
-            <div class="roteiro" id="roteiro"><p class="card-hint" style="margin:0">Preencha os passos para ver as falas.</p></div>
-            <div class="custo-nota" id="custoNota"></div>
+          <div class="card custo-card" id="cardCusto">
+            <div class="custo-nota" id="custoNota">Preencha os passos para ver o custo estimado.</div>
           </div>
           <div class="aviso aviso-erro" id="erroGerar"></div>
           <button class="btn btn-gold btn-lg" type="button" id="btnGerar">Gerar vídeo</button>
@@ -495,6 +513,15 @@
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- 05/12 (Thiago): Verificar é OBRIGATÓRIO — quem clicar em Gerar vídeo sem verificar recebe este aviso -->
+<div class="modal-fundo" id="modalVerificar" role="dialog" aria-modal="true" aria-labelledby="modalVerificarTit" aria-hidden="true">
+  <div class="modal">
+    <div class="modal-ic"><span data-ic="varinha"></span></div>
+    <h3 id="modalVerificarTit">Verifique as respostas primeiro</h3>
+    <p id="modalVerificarTxt">Antes de gerar o vídeo, clique em <b>Verificar</b> no passo 3 para o sistema conferir as respostas do cliente.</p>
+    <button class="btn btn-gold" type="button" id="btnModalVerificar">Ir para o Verificar</button>
+  </div>
+</div>
 
 <script>
 // ════════════════════════════════════════════════════════════════════════════
@@ -545,7 +572,8 @@ const MSG_CLIENTE = [
 
 const S = {
   admin: false, cat: null, sexo: '', editId: null, ocupado: false, seguindo: null,
-  foto: { img: null, zoom: 1, dx: 0, dy: 0 }, fotoOrig: null, lista: [], rotOk: false
+  foto: { img: null, zoom: 1, dx: 0, dy: 0 }, fotoOrig: null, lista: [], rotOk: false,
+  verificado: null   // 05/12: o texto que passou pelo Verificar ('' = preenchido sem colar)
 };
 
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 4500); }
@@ -828,6 +856,7 @@ $('btnLer').addEventListener('click', async () => {
     return;
   }
   const s = r.sel || {};
+  S.verificado = texto;   // 05/12: esta resposta foi verificada (se o texto mudar, precisa verificar de novo)
   // a resposta nova manda: o que a IA não achou fica vazio (aparece "Falta" para o atendente escolher)
   $('nome').value = s.nome || '';
   $('nomeFala').value = ''; $('boxPronuncia').hidden = true; $('btnPronuncia').hidden = false;
@@ -938,30 +967,22 @@ async function atualizarRoteiro() {
   S.rotOk = false;
   if (falta.length) {
     seqRot++;
-    $('roteiro').classList.remove('carregando');
-    $('roteiro').innerHTML = '<p class="card-hint" style="margin:0">Falta: ' + esc(falta.join(', ')) + '.</p>';
-    $('custoNota').textContent = '';
+    $('cardCusto').classList.remove('carregando');
+    $('custoNota').textContent = 'Preencha os passos para ver o custo estimado.';
     return;
   }
   const n = ++seqRot;
-  $('roteiro').classList.add('carregando');
+  $('cardCusto').classList.add('carregando');
   const r = await chama('/noel/roteiro', sel);
   if (n !== seqRot) return;
-  $('roteiro').classList.remove('carregando');
+  $('cardCusto').classList.remove('carregando');
   if (!r.ok) {
-    $('roteiro').innerHTML = '<div class="aviso aviso-erro on" style="margin:0">' + esc(r.error || 'Não consegui montar as falas.') + '</div>';
-    $('custoNota').textContent = '';
+    $('custoNota').textContent = r.error || 'Não consegui calcular o custo agora.';
     return;
   }
   S.rotOk = true;
-  $('roteiro').innerHTML = (r.cenas || []).map((c) => '<div class="cena"><div class="cena-tit">' + esc(c.titulo) + '</div>' +
-    (c.pecas || []).map((p) => '<div class="fala"><span>' + esc(p.texto) + '</span>' +
-      (p.nome ? '<span class="selo-andamento">com o nome</span>' : p.existe ? '<span class="selo-pronto">já gravada</span>' : '<span class="selo-novo">nova</span>') +
-      '</div>').join('') + '</div>').join('');
-  const nv = Number(r.novos) || 0;
-  $('custoNota').innerHTML = (nv ? nv + (nv > 1 ? ' falas novas serão gravadas agora e guardadas' : ' fala nova será gravada agora e guardada') + ' para os próximos recados.<br>' : 'Todas as falas já estão gravadas.<br>') +
-    'Custo estimado: <b>' + brl(r.custoBRL) + '</b>' + (S.admin && r.custoUsd != null ? ' (US$ ' + Number(r.custoUsd).toFixed(2) + ')' : '') +
-    ' · fica pronto em uns 2 a 4 minutos';
+  // 05/12 (Thiago): só o custo estimado em reais + o tempo (sem a linha do tempo das falas, sem US$, sem "falas já gravadas")
+  $('custoNota').innerHTML = 'Custo estimado: <b>' + brl(r.custoBRL) + '</b><br>Fica pronto em 1 a 3 minutos';
 }
 
 // ── gerar ────────────────────────────────────────────────────────────────────
@@ -972,9 +993,36 @@ function botaoGerar(estado) {
   else { b.disabled = false; b.textContent = S.editId ? 'Gerar de novo com as mudanças' : 'Gerar vídeo'; }
 }
 $('btnGerar').addEventListener('click', gerar);
+// pop-up "verifique antes de gerar"
+function abrirModalVerificar(html) {
+  $('modalVerificarTxt').innerHTML = html;
+  const m = $('modalVerificar'); m.classList.add('on'); m.setAttribute('aria-hidden', 'false');
+  setTimeout(() => $('btnModalVerificar').focus(), 50);
+}
+function fecharModalVerificar(irVerificar) {
+  const m = $('modalVerificar'); m.classList.remove('on'); m.setAttribute('aria-hidden', 'true');
+  if (!irVerificar) return;
+  const alvo = $('respostas').value.trim() ? $('btnLer') : $('respostas');
+  alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const b = $('btnLer'); b.classList.remove('chamando'); void b.offsetWidth; b.classList.add('chamando');
+  setTimeout(() => { b.classList.remove('chamando'); if (alvo === $('respostas')) alvo.focus({ preventScroll: true }); }, 3200);
+}
+$('btnModalVerificar').addEventListener('click', () => fecharModalVerificar(true));
+$('modalVerificar').addEventListener('click', (e) => { if (e.target === $('modalVerificar')) fecharModalVerificar(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('modalVerificar').classList.contains('on')) fecharModalVerificar(false); });
 async function gerar() {
   if (S.ocupado) return;
   aviso('erroGerar', '');
+  // 05/12 (Thiago): Verificar é OBRIGATÓRIO. Sem verificar (ou com a resposta trocada depois de verificar) → pop-up.
+  // "Preencher sem colar" só vale quando não há nada colado (o atendente escolheu tudo nas listas).
+  const colado = $('respostas').value.trim();
+  if (colado ? S.verificado !== colado : $('conferencia').hidden) {
+    abrirModalVerificar(colado && S.verificado
+      ? 'A resposta do cliente mudou depois da verificação. Clique em <b>Verificar</b> de novo no passo 3 antes de gerar o vídeo.'
+      : colado ? 'Antes de gerar o vídeo, clique em <b>Verificar</b> no passo 3 para o sistema conferir as respostas do cliente.'
+        : 'Antes de gerar o vídeo, cole a resposta do cliente no passo 3 e clique em <b>Verificar</b>.');
+    return;
+  }
   const sel = lerSel(), cliente = $('cliente').value.trim();
   const erros = [];
   if (cliente.length < 2) erros.push('Escreva o nome do cliente (passo 1).');
@@ -1000,7 +1048,7 @@ async function gerar() {
   S.editId = r.projeto.id; S.fotoOrig = null;   // a foto já ficou guardada
   mostrarStatus(r.projeto);
   seguir(r.projeto.id);
-  toast('O vídeo começou. Fica pronto em uns 2 a 4 minutos.');
+  toast('O vídeo começou. Fica pronto em 1 a 3 minutos.');
 }
 
 function haQuanto(t) {
@@ -1062,7 +1110,7 @@ function seguir(id) {
 
 // ── começar outro / editar ───────────────────────────────────────────────────
 function limparTudo() {
-  S.editId = null; S.seguindo = null; clearTimeout(tSeguir);
+  S.editId = null; S.seguindo = null; clearTimeout(tSeguir); S.verificado = null;
   S.foto = { img: null, zoom: 1, dx: 0, dy: 0 }; S.fotoOrig = null;
   ['cliente', 'nome', 'nomeFala', 'respostas', 'quem'].forEach((id) => { $(id).value = ''; });
   $('quemPlural').checked = false; $('familia').value = '';
@@ -1092,6 +1140,7 @@ async function editar(id) {
   if ($('nomeFala').value) { $('boxPronuncia').hidden = false; $('btnPronuncia').hidden = true; }
   setSexo(p.crianca && p.crianca.sexo);
   $('respostas').value = p.respostas || '';
+  S.verificado = String(p.respostas || '').trim();   // recado já gerado = respostas já conferidas
   aplicarSel({ familia: (p.sel && p.sel.familia) || undefined, qualidades: (p.sel && p.sel.qualidades) || [], correcoes: (p.sel && p.sel.correcoes) || [] });
   mostrarConferencia(false);
   aviso('avisoEdit', 'Editando o recado de <b>' + esc(p.cliente) + '</b>. Mude o que precisar e clique em <b>Gerar de novo</b>: o vídeo novo substitui o antigo.', 'info');
