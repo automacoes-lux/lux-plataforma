@@ -542,7 +542,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
   .img-cena-bt,.img-cena-nota,.img-cena-volta{max-width:220px;margin-left:auto;margin-right:auto}
   .pers-grid,.pp-grid{grid-template-columns:1fr}
 }
-.modo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.9rem;margin-top:1.4rem}
+.modo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.9rem;margin-top:1.4rem}
 .modo-card.hide,.filtro-cat button.hide{display:none}
 .modo-card.promo svg{color:#F28C28}
 .etq-promo{background:#F28C28;color:#000}
@@ -555,6 +555,48 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
 .voltar-modo:hover{color:var(--gold)}
 .gesto-fixo{font-size:13px;color:var(--text-mid);padding:.35rem 0 .7rem}
 @media(max-width:520px){ .modo-grid{grid-template-columns:1fr} .modo-card{min-height:130px} }
+/* (28/12, Thiago) MODO LIVRE: a atendente conta a ideia e recebe o storyboard pronto */
+.modo-card.livre{position:relative}
+.modo-card.livre svg{color:#8FA8FF}
+.lv-teste{position:absolute;top:.7rem;left:50%;transform:translateX(-50%);background:#fff;color:#000;font-size:11.5px;font-weight:700;line-height:1;padding:.32rem .65rem;border-radius:999px;white-space:nowrap}
+.etq-livre{background:#8FA8FF;color:#000}
+.filtro-cat button[data-cat="livre"].on{background:#8FA8FF;color:#000;border-color:#8FA8FF}
+.lv-mic{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;min-height:44px;background:var(--bg-input);border:.5px solid var(--border-bright);border-radius:999px;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;padding:.4rem 1.1rem;cursor:pointer}
+.lv-mic svg{width:18px;height:18px;fill:currentColor;flex:none}
+.lv-mic.gravando{background:#D9262C;border-color:#D9262C;color:#fff}
+.lv-mic:disabled{opacity:.55;cursor:not-allowed}
+.lv-linha{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;margin-top:.55rem}
+.lv-linha .soon-note{margin-top:0}
+.lv-exs{margin-top:.8rem;font-size:12.5px;line-height:1.55;color:var(--text-mid)}
+.lv-exs b{color:var(--text);font-weight:600}
+.lv-espera{display:flex;align-items:center;gap:1rem}
+.lv-espera .lv-giro{width:34px;height:34px;flex:none;border-radius:50%;border:3px solid rgba(201,168,76,.25);border-top-color:var(--gold);animation:lvgira 1s linear infinite}
+@keyframes lvgira{to{transform:rotate(360deg)}}
+.lv-espera b{display:block;font-size:15px;color:var(--text)}
+.lv-espera span{font-size:12.5px;color:var(--text-dim);line-height:1.5}
+.lv-tit{font-size:18px;font-weight:700;color:var(--text);line-height:1.3}
+.lv-num{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;margin-top:.45rem;font-size:13px;color:var(--text-mid)}
+.lv-num b{color:var(--text)}
+.lv-notas{margin-top:.9rem;padding-top:.8rem;border-top:.5px solid var(--border);font-size:13px;line-height:1.55;color:var(--text-mid)}
+.lv-notas b{display:block;color:var(--text);font-size:13px;margin-bottom:.15rem}
+.lv-notas ul{margin:0 0 .7rem;padding-left:1.1rem}
+.lv-notas ul:last-child{margin-bottom:0}
+.lv-vozes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.7rem}
+.lv-pess{font-size:13px;font-weight:600;color:var(--text);margin-bottom:.3rem}
+.lv-cena .cena-grid{align-items:start}
+.lv-cena .cena-media img{cursor:zoom-in}
+.lv-quem{font-size:13.5px;font-weight:600;color:var(--gold)}
+.lv-fala{min-height:74px;font-size:15px;line-height:1.5}
+.lv-acao{margin:.2rem 0 0;padding-left:1.15rem;font-size:13.5px;line-height:1.55;color:var(--text-mid)}
+.lv-acao li{margin-bottom:.15rem}
+.lv-bts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
+.lv-bts .btn-ghost{flex:0 1 auto;width:auto;margin:0;min-height:42px;padding:.5rem .95rem;font-size:13.5px}
+.lv-bts .lv-dest{border-color:var(--gold);color:var(--gold)}
+.lv-alvo{display:inline-flex;align-items:center;gap:.5rem;background:rgba(143,168,255,.14);color:#C3D0FF;border-radius:999px;padding:.3rem .5rem .3rem .8rem;font-size:12.5px;font-weight:600;margin-bottom:.6rem}
+.lv-alvo button{background:none;border:0;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:.15rem .3rem}
+.lv-trava{opacity:.45;pointer-events:none}
+@media(max-width:600px){ .lv-linha{flex-direction:column;align-items:stretch} .lv-linha .soon-note{text-align:right} .lv-bts .btn-ghost{flex:1 1 100%} }
+@media(prefers-reduced-motion:reduce){ .lv-espera .lv-giro{animation-duration:4s} }
 /* (08/11, Thiago) BLACK FRIDAY: o MESMO painel do Avatar 150 (tools/videos-premium.html): trilha de 4 etapas e 4 cartões em sequência */
 .bfp{--lx-bg:#0D0D0F;--lx-card:#191A1D;--lx-campo:#212226;--lx-sup:#2A2B30;--lx-line:#2E2F35;--lx-txt:#F2F2F3;--lx-txt2:#9B9BA3;--lx-txt3:#6B6C74;--lx-cta-a:#C9932F;--lx-cta-b:#F0CE68;--lx-ok:#4ADE80;--lx-laranja:#F08A3C;
   font-family:'Inter',system-ui,sans-serif;color:var(--lx-txt);max-width:720px;margin:0 auto;font-size:15px}
@@ -669,6 +711,8 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
       <button type="button" class="modo-card natal" onclick="escolherModo('natal')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2l4 6h-2.2l3.7 5h-2.3l4.3 6H13v3h-2v-3H4.5l4.3-6H6.5l3.7-5H8l4-6z"/></svg>Natal</button>
       <button type="button" class="modo-card bf" onclick="escolherModo('blackfriday')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.6 2.8H4.8c-1.1 0-2 .9-2 2v7.8c0 .5.2 1 .6 1.4l7.7 7.7c.8.8 2 .8 2.8 0l7.8-7.8c.8-.8.8-2 0-2.8L14 3.4c-.4-.4-.9-.6-1.4-.6z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/><circle cx="7" cy="7" r="1.5" fill="#fff"/><path d="M15.6 9.8l-5.5 5.5" stroke="#FFD400" stroke-width="1.9" stroke-linecap="round"/><circle cx="10.9" cy="10.6" r="1.5" fill="#FFD400"/><circle cx="14.8" cy="14.5" r="1.5" fill="#FFD400"/></svg>Black Friday</button>
       <button type="button" class="modo-card promo hide" id="cardPromo" onclick="escolherModo('promo')"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.4-.53-.8-1.07-1.2-1.6-.99.74-2.24 1.68-3.2 2.4.4.53.8 1.07 1.2 1.6.96-.72 2.21-1.65 3.2-2.4zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4zm11.5 3c0-1.33-.58-2.53-1.5-3.35v6.69c.92-.81 1.5-2.01 1.5-3.34z"/></svg>Promo</button>
+      <!-- (28/12, Thiago) MODO LIVRE: só aparece para quem o servidor liberar (admin, enquanto em testes) -->
+      <button type="button" class="modo-card livre hide" id="cardLivre" onclick="escolherModo('livre')"><span class="lv-teste">Em testes</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7zm2.85 11.1l-.85.6V16h-4v-2.3l-.85-.6C7.8 12.16 7 10.63 7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.63-.8 3.16-2.15 4.1z"/></svg>Modo Livre</button>
     </div>
   </div>
   <div id="areaEditor" class="hide">
@@ -679,7 +723,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
   <!-- ══════════ PASSO 1 — BRIEFING ══════════ -->
   <div id="p1">
   <div class="step">
-    <div class="step-head"><div class="step-title" style="font-family:'Cinzel',serif;color:var(--gold);font-size:17px">Passo 1 · Briefing</div></div>
+    <div class="step-head"><div class="step-title" style="font-family:'Cinzel',serif;color:var(--gold);font-size:17px"><span id="tituloP1">Passo 1 · Briefing</span></div></div>
     <div class="mini">Categoria</div>
     <input type="text" id="fCategoria" list="catSugestoes"/>
     <datalist id="catSugestoes">
@@ -737,9 +781,15 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
   </div>
 
   <div class="step">
-    <div class="step-head"><div class="step-title">Informações do cliente <span style="color:var(--gold)">*</span></div></div>
+    <div class="step-head"><div class="step-title"><span id="tituloBrief">Informações do cliente</span> <span style="color:var(--gold)">*</span></div></div>
+    <div class="step-hint hide" id="dicaLivre">Conte do seu jeito: quem aparece, o que cada um fala, o que segura, onde está. O que você não disser, o sistema escolhe e avisa.</div>
     <textarea id="fBriefing" maxlength="1500" style="min-height:150px"></textarea>
-    <div class="soon-note" id="contBriefing" style="text-align:right;margin-top:.25rem">0 / 1500</div>
+    <div class="lv-linha"><button type="button" class="lv-mic hide" id="lvMicIdeia" onclick="lvMic('ideia')"></button><div class="soon-note" id="contBriefing" style="text-align:right;margin-left:auto">0 / 1500</div></div>
+    <div class="lv-exs hide" id="exLivre"><b>Exemplo:</b> “As 3 pessoas da loja juntas no balcão. A moça da esquerda pergunta se a pessoa está precisando de celular novo, o do meio fala que tem todas as marcas e parcela em 12 vezes, e o da direita, segurando um celular, chama para o WhatsApp.”</div>
+    <div class="hide" id="cxDadosLivre">
+      <div class="mini" style="margin-top:1rem">Informações do cliente (contato, oferta, preço, endereço), se precisar aparecer no vídeo</div>
+      <textarea id="fDadosLivre" maxlength="800" style="min-height:76px"></textarea>
+    </div>
   </div>
 
   <div class="step" id="stepVozP1"><div id="vozP1" class="voz-cx"></div></div>
@@ -778,6 +828,23 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
     <!-- (04/12, Thiago — projeto aberto pelo Editar com as cenas prontas mostrava "Gerar as cenas que faltam" e a atendente achava que ia gerar tudo de novo) -->
     <button class="btn-gold hide" id="btnIrMontar" onclick="irPara(3)" style="margin-top:.7rem">🎬 MONTAR VÍDEO</button>
     <div class="soon-note" id="custoP2"></div>
+  </div>
+
+  <!-- ══════════ PASSO 2 DO MODO LIVRE — STORYBOARD (28/12) ══════════ -->
+  <div id="p2L" class="hide">
+    <div class="sec-title">Passo 2 · Storyboard</div>
+    <div id="lvTopo"></div>
+    <div id="lvCorpo"></div>
+    <div class="step hide" id="lvPedir">
+      <div class="step-head"><div class="step-title" id="lvPedirTit">Quer mudar alguma coisa?</div></div>
+      <div id="lvAlvoCx"></div>
+      <textarea id="lvPedido" maxlength="1500" style="min-height:92px" aria-label="O que você quer mudar"></textarea>
+      <div class="lv-linha"><button type="button" class="lv-mic" id="lvMicPedido" onclick="lvMic('pedido')"></button>
+        <button type="button" class="btn-ghost lv-env" id="lvEnviar" onclick="lvMudar()" style="flex:0 1 auto;min-height:44px">Pedir mudança</button></div>
+    </div>
+    <button class="btn-gold hide" id="lvGerar" onclick="lvGerarCenas()">GERAR AS CENAS</button>
+    <button class="btn-gold hide" id="lvMontar" onclick="irPara(3)" style="margin-top:.7rem">MONTAR VÍDEO</button>
+    <div class="soon-note" id="lvNota"></div>
   </div>
 
   <!-- ══════════ PASSO 3 — MONTAGEM ══════════ -->
@@ -940,6 +1007,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
       <button type="button" data-cat="natal" onclick="filtrarCat('natal')">Natal</button>
       <button type="button" data-cat="bf" onclick="filtrarCat('bf')">Black Friday</button>
       <button type="button" data-cat="promo" class="hide" id="filtroPromo" onclick="filtrarCat('promo')">Promo</button>
+      <button type="button" data-cat="livre" class="hide" id="filtroLivre" onclick="filtrarCat('livre')">Livre</button>
     </div>
     <div class="busca"><span class="lupa">🔎</span><input type="text" id="buscaRes" placeholder="Buscar por categoria, cliente ou atendente" autocomplete="off"/></div>
     <div id="listaResultados"><div class="pj-vazio">Carregando…</div></div>
@@ -1038,6 +1106,9 @@ const producao = new Map();      // vídeos recém-enviados, até a lista do ser
 // (08/11, Thiago) a ferramenta abre escolhendo o editor. Natal = o personagem é sempre o Papai Noel; o atendente só manda os ambientes.
 let modo = null, trilhasDe = null;
 const natal = () => modo === 'natal';
+const livre = () => modo === 'livre';   // (28/12) MODO LIVRE
+const maxBrief = () => livre() ? 2500 : 1500;
+const contaBrief = () => { $('contBriefing').textContent = $('fBriefing').value.length + ' / ' + maxBrief(); };
 const bf = () => modo === 'blackfriday' || modo === 'promo';   // (09/11, Thiago) o Promo usa o mesmo painel do Black Friday; a montagem é a do Avatar 150
 let fotosBF = [];          // [{ nova (base64) | clipKey + tipo:'video' | key, url, local }]
 let bfEstiloOk = false;    // o estilo é escolha obrigatória, igual ao Avatar 150
@@ -1045,16 +1116,21 @@ const vCliente = () => (bf() ? $('bfEmpresa') : $('fCliente')).value.trim();
 const vCategoria = () => (bf() ? $('bfCategoria') : $('fCategoria')).value.trim();
 const vBriefing = () => (bf() ? $('bfOferta') : $('fBriefing')).value.trim();
 const dadosBF = () => bf() ? { contato: $('bfContato').value.trim(), bfWhats: $('bfWhats').value.trim(), bfEnd: $('bfEndereco').value.trim(), fotosBF: corpoFotosBF(fotosBF) } : {};
-const rotuloTudo = () => natal() ? '✨ GERAR PAPAI NOEL E TEXTO' : '✨ GERAR PERSONAGEM E TEXTO';
+const rotuloTudo = () => livre() ? 'MONTAR O STORYBOARD' : natal() ? '✨ GERAR PAPAI NOEL E TEXTO' : '✨ GERAR PERSONAGEM E TEXTO';
 function aplicarModo(){
-  $('stepVozP1').classList.toggle('hide', natal());
+  $('stepVozP1').classList.toggle('hide', natal() || livre());
+  ['dicaLivre', 'exLivre', 'cxDadosLivre', 'lvMicIdeia'].forEach(id => $(id).classList.toggle('hide', !livre()));
+  $('tituloP1').textContent = livre() ? 'Passo 1 · Sua ideia' : 'Passo 1 · Briefing';
+  $('tituloBrief').textContent = livre() ? 'Conte a sua ideia' : 'Informações do cliente';
+  $('fBriefing').maxLength = maxBrief(); contaBrief(); if (livre()) lvMicPinta();
   $('telaModo').classList.toggle('hide', !!modo);
   $('areaEditor').classList.toggle('hide', !modo);
   $('blocoEstilo').classList.toggle('hide', natal());
   $('telaBF').classList.toggle('hide', !bf());
   $('wzbar').classList.toggle('hide', bf());
   $('p1').classList.toggle('hide', bf() || passo !== 1);
-  $('p2').classList.toggle('hide', bf() || passo !== 2);
+  $('p2').classList.toggle('hide', bf() || livre() || passo !== 2);
+  $('p2L').classList.toggle('hide', !livre() || passo !== 2);
   $('p3').classList.toggle('hide', bf() || passo !== 3);
   if (bf()) pintarBF();
   $('tituloPers').textContent = natal() ? 'Ambientes' : 'Personagens';
@@ -1069,7 +1145,7 @@ function voltarModos(){
   proj = null; pers = []; fotosBF = []; bfEstiloOk = false; modo = null; vozModo = 'ia'; vozBusy = ''; vozEsc = ''; vozEscPend = false; vozAberta = false;
   ['bfCategoria', 'bfContato', 'bfEmpresa', 'bfWhats', 'bfEndereco', 'bfOferta', 'bfFala', 'bfAjuste'].forEach(id => { $(id).value = ''; });
   if (audioTeste) { audioTeste.pause(); audioTeste = null; } fecharTrCli(); trilhaSel = null; legendas = true; legDesl = 0; ajAberto = false; estilo = 'real'; conversa = false; nCenas = 'auto'; inicioNatal = 'treno'; corLeg = COR_PADRAO; estiloLeg = LEG_PADRAO;
-  $('fCliente').value = ''; $('fCategoria').value = ''; $('fBriefing').value = ''; $('contBriefing').textContent = '0 / 1500'; $('notaSalvo').textContent = ''; $('notaTudo').textContent = '';
+  $('fCliente').value = ''; $('fCategoria').value = ''; $('fBriefing').value = ''; $('fDadosLivre').value = ''; $('lvPedido').value = ''; lvAlvo = 0; lvIni = 0; contaBrief(); $('notaSalvo').textContent = ''; $('notaTudo').textContent = '';
   document.querySelectorAll('#chipsEstilo .chip').forEach(x => x.classList.toggle('on', x.dataset.v === 'real'));
   $('telaFinal').classList.add('hide');
   pintarLegenda();
@@ -1107,12 +1183,13 @@ function abrirAba(a){
 }
 function passoLiberado(n){
   if (n === 1) return true;
-  if (n === 2) return !!(proj && proj.roteiro);
+  if (livre() && lvPensando()) return n < 3;
+  if (n === 2) return !!(proj && (proj.roteiro || (livre() && proj.livre && proj.livre.fase)));
   if (n === 3) return !!(proj && proj.roteiro && proj.cenas && proj.roteiro.cenas.every((c, i) => proj.cenas[i] && proj.cenas[i].video));
   return false;
 }
 function pintarWz(){
-  const nomes = ['Briefing', natal() ? 'Papai Noel e cenas' : 'Personagens e cenas', 'Montagem'];
+  const nomes = livre() ? ['Sua ideia', 'Storyboard', 'Montagem'] : ['Briefing', natal() ? 'Papai Noel e cenas' : 'Personagens e cenas', 'Montagem'];
   $('wzbar').innerHTML = nomes.map((n, i) => {
     const k = i + 1, lib = passoLiberado(k);
     const cls = k === passo ? 'atual' : (lib && k < passo ? 'feito' : (lib ? 'liberado' : ''));
@@ -1124,9 +1201,11 @@ function irPara(n){
   if (!passoLiberado(n)) return;
   passo = n;
   $('p1').classList.toggle('hide', n !== 1);
-  $('p2').classList.toggle('hide', n !== 2);
+  $('p2').classList.toggle('hide', livre() || n !== 2);
+  $('p2L').classList.toggle('hide', !livre() || n !== 2);
   $('p3').classList.toggle('hide', n !== 3);
-  if (n === 2) pintarPasso2();
+  if (n === 2) { if (livre()) pintarLivre(); else pintarPasso2(); }
+  if (n === 3 && livre() && !trilhaSel && proj.cfgMontagem && proj.cfgMontagem.trilha) trilhaSel = proj.cfgMontagem.trilha;   // a trilha que veio no storyboard
   if (n === 3) pintarPasso3();
   pintarWz();
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1162,7 +1241,7 @@ function pintarInicio(){
       : 'A 1ª cena é o trenó pousando e o Papai Noel descendo para falar.');
 }
 function pintarConversa(){
-  const mostra = !!modo && !natal() && !bf() && vozModo !== 'cliente' && pers.filter(temFoto).length > 1;
+  const mostra = !!modo && !natal() && !bf() && !livre() && vozModo !== 'cliente' && pers.filter(temFoto).length > 1;
   $('blocoConversa').classList.toggle('hide', !mostra);
   document.querySelectorAll('#chipsConversa .chip').forEach(x => x.classList.toggle('on', (x.dataset.v === 'conversa') === conversa));
   pintarNCenas();
@@ -1176,14 +1255,15 @@ document.querySelectorAll('#chipsNCenas .chip').forEach(c => c.addEventListener(
   if (proj && proj.roteiro) toast('Para valer, clique em "' + rotuloTudo().replace(/^\S+\s/, '') + '" de novo: o texto é reescrito com ' + (nCenas === 'auto' ? 'o número automático de cenas' : nCenas + ' cenas') + '. Ou remova a cena que sobrou no passo 2.');
 }));
 function pintarNCenas(){
-  $('blocoNCenas').classList.toggle('hide', !modo || bf());
+  $('blocoNCenas').classList.toggle('hide', !modo || bf() || livre());
   document.querySelectorAll('#chipsNCenas .chip').forEach(x => x.classList.toggle('on', x.dataset.v === nCenas));
   const n = natal() ? 0 : pers.filter(temFoto).length;
   $('notaNCenas').textContent = nCenas !== 'auto' ? 'O texto vem dividido em ' + nCenas + ' cenas (cada cena tem cerca de 10 segundos).'
     : (n >= 2 && !conversa && vozModo !== 'cliente') ? 'Automático: uma cena para cada personagem (' + n + ' cenas).'
     : (vozModo === 'cliente' ? 'Automático: o áudio do cliente é dividido pelo tamanho dele.' : 'Automático: 3 cenas (4 se o texto for longo).');
 }
-$('fBriefing').addEventListener('input', () => { $('contBriefing').textContent = $('fBriefing').value.length + ' / 1500'; agendaRascunho(); });
+$('fBriefing').addEventListener('input', () => { contaBrief(); agendaRascunho(); });
+$('fDadosLivre').addEventListener('input', () => agendaRascunho());
 $('fCliente').addEventListener('input', () => agendaRascunho());
 $('fCategoria').addEventListener('input', () => agendaRascunho());
 // (08/11, Thiago: "todos os processos devem ser salvos automaticamente") o passo 1 vai para o servidor sozinho: campos e fotos.
@@ -1367,7 +1447,7 @@ function salvarRascunho(){
     const fotosEnv = fotosBF.slice();
     const vozEnv = vozEscPend && !natal() ? vozEsc : null;   // (04/12) voz escolhida no briefing antes de o projeto existir
     const d = await chama('/pn/rascunho', Object.assign({ id: proj ? proj.id : undefined, cliente: vCliente(), categoria: vCategoria(),
-      briefing: vBriefing(), estilo, modo: natal() ? 'natal' : (bf() ? modo : undefined), conversa: (natal() || bf()) ? undefined : conversa, nCenas: bf() ? undefined : nCenas, natalInicio: natal() ? inicioNatal : undefined, personagens: ents,
+      briefing: vBriefing(), dadosLivre: livre() ? $('fDadosLivre').value.trim() : undefined, estilo, modo: natal() ? 'natal' : (bf() || livre() ? modo : undefined), conversa: (natal() || bf() || livre()) ? undefined : conversa, nCenas: bf() || livre() ? undefined : nCenas, natalInicio: natal() ? inicioNatal : undefined, personagens: ents,
       vozEscolhida: vozEnv === null ? undefined : vozEnv }, dadosBF()));
     if (!d.ok) { $('notaSalvo').textContent = '⚠️ Não consegui salvar: ' + (d.error || 'tente de novo'); return; }
     proj = d.projeto;
@@ -1774,6 +1854,7 @@ async function escolher(ev, k, tipo){
 }
 
 async function gerarTudo(){
+  if (livre()) return lvPlano();
   if (ocupado) return toast('⏳ Espere terminar o que está em andamento.');
   const cliente = $('fCliente').value.trim(), briefing = $('fBriefing').value.trim();
   if (!cliente) return toast('✍️ Escreva o nome do cliente.');
@@ -1947,7 +2028,7 @@ function rotuloPessoa(ms, j, curto){
 let vozesPN = null, vozesBusca = null, audioVoz = null;
 function carregaVozes(){
   if (vozesBusca) return;
-  vozesBusca = chama('/pn/vozes').then(d => { if (d && d.ok) { vozesPN = d.vozes; if (passo === 2 && proj && proj.roteiro) pintarPasso2(); if (modo && !natal()) pintarVozCli(); } else vozesBusca = null; }).catch(() => { vozesBusca = null; });
+  vozesBusca = chama('/pn/vozes').then(d => { if (d && d.ok) { vozesPN = d.vozes; if (passo === 2 && proj && proj.roteiro) { if (livre()) pintarLivre(); else pintarPasso2(); } if (modo && !natal()) pintarVozCli(); } else vozesBusca = null; }).catch(() => { vozesBusca = null; });
 }
 function linhaVoz(k, m, sexo, atual, auto, nome, rotulo){
   if (!vozesPN) return '<div class="pp-sub">' + (rotulo ? rotulo + ' · ' : '') + 'Voz ' + esc(nome || 'automática') + '</div>';
@@ -2012,6 +2093,7 @@ function statusCena(i){
   return { cls: '', txt: 'Não gerada' };
 }
 function pintarCenas(){
+  if (livre()) return pintarLivre();   // (28/12) o Modo Livre tem o storyboard dele
   const n = proj.personagens.length;
   const algumaGerando = (proj.cenas || []).some(c => c && c.gerando);
   $('boxCenas').innerHTML = proj.roteiro.cenas.map((rc, i) => {
@@ -2304,6 +2386,7 @@ async function gerar(cena, lista){
 function acompanhar(){
   clearTimeout(timer);
   const pendente = proj && ((proj.cenas || []).some(c => c && c.gerando) || (proj.montagem && !proj.montagem.pronto && !proj.montagem.erro) || (proj.bfJob && !proj.bfJob.pronto && !proj.bfJob.erro));
+  if (livre()) return lvAcompanha(pendente);
   if (!pendente) return;
   timer = setTimeout(async () => {
     const d = await chama('/pn/status', { id: proj.id });
@@ -2317,6 +2400,219 @@ function acompanhar(){
     }
     acompanhar();
   }, 6000);
+}
+// ════════ (28/12, Thiago) MODO LIVRE ════════
+// "só jogarem lá a ideia e você montar toda a ideia do vídeo": o passo 1 manda as imagens e a ideia; o servidor devolve o storyboard (imagens,
+// quem fala, falas e ações); ela aprova ou pede mudança escrevendo ou falando; cada cena pronta é conferida sozinha e, com defeito, refeita uma vez.
+const IC_MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5-3c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>';
+const IC_PARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
+const LV_MIC_SEG = 180;
+let lvAlvo = 0, lvIni = 0, lvG = null, lvTic = null;   // lvAlvo = a cena que ela quer mudar (0 = o vídeo todo); lvG = a gravação em andamento
+const lvPensando = () => !!(proj && proj.livre && (proj.livre.pensando || proj.livre.fase === 'pensando' || proj.livre.fase === 'desenhando'));
+const lvCenaRodando = (c) => !!(c && (c.gerando || c.conferindo || c.refazendo));
+const lvCampo = (q) => $(q === 'ideia' ? 'fBriefing' : 'lvPedido');
+function lvMicPinta(){
+  [['ideia', 'lvMicIdeia', 'Contar por áudio'], ['pedido', 'lvMicPedido', 'Pedir por áudio']].forEach(([q, id, rot]) => {
+    const b = $(id), meu = lvG && lvG.q === q, seg = meu ? Math.floor((Date.now() - lvG.t0) / 1000) : 0;
+    b.classList.toggle('gravando', !!(meu && !lvG.enviando)); b.disabled = !!(lvG && (!meu || lvG.enviando)) || (q === 'pedido' && lvPensando());
+    b.innerHTML = !meu ? IC_MIC + rot : (lvG.enviando ? 'Escrevendo o que você falou…' : IC_PARA + 'Parar · ' + mmss(seg));
+  });
+}
+async function lvMic(q){
+  if (lvG) { if (lvG.q === q && !lvG.enviando) { try { lvG.rec.stop(); } catch (e) {} } return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') return toast('Este navegador não grava áudio. Use o Chrome.');
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { return toast(e && e.name === 'NotAllowedError' ? 'O microfone está bloqueado. Libere o microfone para este site no navegador e tente de novo.' : 'Não consegui abrir o microfone.'); }
+  const tipo = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(c => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) || '';
+  let rec;
+  try { rec = tipo ? new MediaRecorder(stream, { mimeType: tipo }) : new MediaRecorder(stream); }
+  catch (e) { stream.getTracks().forEach(t => t.stop()); return toast('Não consegui começar a gravar.'); }
+  const g = lvG = { q, rec, t0: Date.now(), chunks: [], enviando: false };
+  rec.addEventListener('dataavailable', ev => { if (ev.data && ev.data.size) g.chunks.push(ev.data); });
+  rec.addEventListener('stop', async () => {
+    clearInterval(g.timer); stream.getTracks().forEach(t => t.stop());
+    const blob = new Blob(g.chunks, { type: rec.mimeType || 'audio/webm' });
+    if (blob.size < 1500) { lvG = null; lvMicPinta(); return toast('O áudio ficou curto demais. Aperte o microfone e explique de novo.'); }
+    g.enviando = true; lvMicPinta();
+    try {
+      const d = await chama('/pn/livre/ouvir', { audio: await blobParaBase64(blob), mime: blob.type });
+      if (!d.ok) throw new Error(d.error);
+      const el = lvCampo(q); el.value = (el.value.trim() ? el.value.trim() + '\n' : '') + d.texto;
+      if (q === 'ideia') { contaBrief(); agendaRascunho(50); }
+      el.focus(); toast('Pronto. Confira o texto antes de enviar.');
+    } catch (e) { toast(e.message || 'Não consegui entender o áudio.'); }
+    lvG = null; lvMicPinta();
+  });
+  rec.start(1000);
+  g.timer = setInterval(() => { if (lvG !== g || g.enviando) return; if (Date.now() - g.t0 >= LV_MIC_SEG * 1000) { try { rec.stop(); } catch (e) {} } else lvMicPinta(); }, 500);
+  lvMicPinta();
+}
+// passo 1 → storyboard
+async function lvPlano(){
+  if (ocupado) return toast('Espere terminar o que está em andamento.');
+  const cliente = $('fCliente').value.trim(), briefing = $('fBriefing').value.trim();
+  if (!cliente) return toast('Escreva o nome do cliente.');
+  if (!temFoto(pers[0])) return toast('Envie a imagem do personagem 1 (a foto ou a imagem pronta).');
+  const semFoto = pers.findIndex(p => !temFoto(p) && temAmb(p));
+  if (semFoto >= 0) return toast('O personagem ' + (semFoto + 1) + ' tem ambiente, mas falta a foto dele.');
+  if (palavras(briefing) < 5) return toast('Conte a ideia do vídeo com mais detalhes.');
+  if (proj && proj.roteiro && !confirm('Montar um storyboard novo? O atual sai do lugar. (Para mudar só uma parte, use "Pedir mudança" no passo 2.)')) return;
+  clearTimeout(rascT); rascT = null;
+  if (rascRodando) await rascRodando;
+  ocupado = true; $('btnTudo').disabled = true; $('btnTudo').textContent = 'ENVIANDO A IDEIA…'; $('notaTudo').textContent = '';
+  try {
+    const d = await chama('/pn/livre/plano', { id: proj ? proj.id : undefined, modo: 'livre', cliente, categoria: $('fCategoria').value.trim(), briefing, dadosLivre: $('fDadosLivre').value.trim(), estilo,
+      personagens: pers.filter(temFoto).map(p => temPronta(p) ? entPronta(p) : { foto: p.fotoNova || undefined, fotoKey: p.fotoNova ? undefined : p.fotoKey,
+        ambiente: p.ambNova ? p.ambNova : (p.ambTirar ? null : undefined), ambienteKey: (!p.ambNova && !p.ambTirar) ? p.ambKey : undefined }) });
+    if (!d.ok) throw new Error(d.error || 'não consegui enviar a ideia');
+    trilhaSel = null; lvAlvo = 0; lvIni = Date.now(); recebe(d.projeto); irPara(2); acompanhar();
+  } catch (e) { $('notaTudo').textContent = e.message; toast(e.message); }
+  finally { ocupado = false; $('btnTudo').disabled = false; $('btnTudo').textContent = rotuloTudo(); }
+}
+function lvEsperaTxt(){
+  const L = proj.livre, s = Math.max(0, Math.round((Date.now() - (lvIni || L.desde || Date.now())) / 1000));
+  const des = L.fase === 'desenhando';
+  return { tit: des ? 'Criando as imagens das cenas' : (L.tipo === 'mudar' ? 'Fazendo a mudança que você pediu' : 'Montando o storyboard'),
+    sub: (des ? 'Quase lá: cerca de 1 minuto.' : 'Lendo as imagens e pensando cada cena. Leva de 1 a 3 minutos.') + ' Pode fechar a tela: ele continua e fica em Projetos. · ' + mmss(s) };
+}
+function lvStatus(i){
+  const c = (proj.cenas || [])[i] || {};
+  if (c.refazendo) return { cls: 'gerando', txt: 'Refazendo sozinha' };
+  if (c.gerando) return { cls: 'gerando', txt: c.refezMotivo ? 'Refazendo sozinha' : 'Gerando' };
+  if (c.conferindo) return { cls: 'gerando', txt: 'Conferindo' };
+  if (c.erro) return { cls: 'atencao', txt: 'Erro' };
+  if (c.video && c.desatualizada) return { cls: 'atencao', txt: 'Mudou: gere de novo' };
+  if (c.video) return c.aviso ? { cls: 'atencao', txt: 'Confira' } : { cls: 'ok', txt: 'Pronta' };
+  return { cls: '', txt: 'Não gerada' };
+}
+function pintarLivre(){
+  if (!proj || !proj.livre) return;
+  if (!vozesPN) carregaVozes();
+  const L = proj.livre, cs = (proj.roteiro && proj.roteiro.cenas) || [], pensa = lvPensando();
+  clearInterval(lvTic);
+  const escrevendo = document.activeElement && document.activeElement.closest && document.activeElement.closest('#lvCorpo textarea');
+  // topo: espera, pergunta, erro ou o resumo
+  let topo = '';
+  if (pensa) { const t = lvEsperaTxt(); topo = '<div class="step"><div class="lv-espera"><div class="lv-giro"></div><div><b id="lvEspTit">' + t.tit + '</b><span id="lvEspSub">' + t.sub + '</span></div></div>' +
+      (L.ultimoPedido && L.tipo === 'mudar' ? '<div class="gesto-desc pedido-acao" style="margin-top:.7rem">Seu pedido' + (L.cenaPedida ? ' (cena ' + L.cenaPedida + ')' : '') + ': “' + esc(L.ultimoPedido) + '”</div>' : '') + '</div>';
+    lvTic = setInterval(() => { if (!lvPensando() || !$('lvEspSub')) return clearInterval(lvTic); const t = lvEsperaTxt(); $('lvEspTit').textContent = t.tit; $('lvEspSub').textContent = t.sub; }, 1000); }
+  if (!pensa && L.erro) topo += '<div class="step"><div class="alerta">' + esc(L.erro) + '</div>' + (cs.length ? '' : '<div class="lv-bts"><button type="button" class="btn-ghost lv-dest" onclick="irPara(1)">Voltar para a ideia</button><button type="button" class="btn-ghost" onclick="lvPlano()">Tentar de novo</button></div>') + '</div>';
+  if (!pensa && L.fase === 'pergunta') topo += '<div class="step"><div class="step-head"><div class="step-title">Só uma dúvida antes de montar</div></div><div class="lv-tit" style="font-size:16px;font-weight:600">' + esc(L.pergunta) + '</div></div>';
+  if (cs.length && !pensa) {
+    const notas = (t, l) => l.length ? '<b>' + t + '</b><ul>' + l.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '';
+    const n = notas('Ajustei para funcionar', L.ajustei) + notas('Decidi por você', L.decidi);
+    topo += '<div class="step"><div class="lv-tit">' + esc(L.titulo || proj.cliente) + '</div><div class="lv-num"><span><b>' + cs.length + '</b> ' + (cs.length > 1 ? 'cenas' : 'cena') + '</span><span>cerca de <b>' + L.segundos + ' s</b></span>' +
+      (L.faltam ? '<span>gerar ' + (L.faltam < cs.length ? 'o que falta' : 'as cenas') + ': cerca de <b>' + reais(L.previstoBRL) + '</b></span>' : '') + (proj.custoBRL ? '<span>gasto até aqui: <b>' + reais(proj.custoBRL) + '</b></span>' : '') + '</div>' +
+      (n ? '<div class="lv-notas">' + n + '</div>' : '') + '</div>';
+    if (vozesPN) topo += '<div class="step"><div class="step-head"><div class="step-title">Vozes</div></div><div class="lv-vozes">' + L.pessoas.filter(x => cs.some(c => c.quemId === x.id)).map(x =>
+      '<div><div class="lv-pess">' + esc(x.quem) + '</div><div class="pp-voz"><select aria-label="Voz de ' + esc(x.quem) + '" onchange="lvVoz(\'' + esc(x.id) + '\',this.value)">' +
+        vozesPN.filter(v => v.sexo === x.sexo).concat(vozesPN.filter(v => v.sexo !== x.sexo)).map(v => '<option value="' + v.id + '"' + (v.id === x.voz ? ' selected' : '') + '>' + esc(v.nome) + (/^kids/i.test(v.nome) ? '' : ' · ' + (v.sexo === 'F' ? 'feminina' : 'masculina')) + '</option>').join('') +
+        '</select><button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" onclick="ouvirVoz(this.previousElementSibling.value,this)">▶</button></div></div>').join('') + '</div></div>';
+  }
+  $('lvTopo').innerHTML = topo;
+  // as cenas
+  if (!escrevendo) $('lvCorpo').innerHTML = cs.map((rc, i) => {
+    const c = (proj.cenas || [])[i] || {}, st = lvStatus(i), roda = lvCenaRodando(c), im = rc.imgCena;
+    const media = c.video ? '<video src="' + esc(c.video.url) + '#t=0.5" controls playsinline preload="metadata"' + (Array.isArray(c.video.pedacos) && c.video.pedacos.length > 1 ? ' data-pedacos="' + esc(JSON.stringify(c.video.pedacos.map(x => x.url))) + '"' : '') + '></video>'
+      : (im ? '<img src="' + esc(im.url) + '" alt="Imagem da cena ' + (i + 1) + '" onclick="ampliar(this.src)"/>' : '<div class="pp-sem">' + (rc.imagemErro ? 'Não consegui criar esta imagem.' : (pensa ? 'Criando a imagem…' : 'Sem imagem')) + '</div>');
+    return '<div class="step cena lv-cena" data-i="' + i + '"><div class="step-head"><div class="step-title">Cena ' + (i + 1) + ' · ' + esc(rc.titulo || '') + '</div><span class="selo ' + st.cls + '">' + st.txt + '</span></div>' +
+      '<div class="cena-grid"><div><div class="cena-media">' + media + (c.gerando ? '<div class="cena-espera">Gerando o vídeo desta cena… (1 a 2 min)</div>' : '') + '</div></div><div>' +
+        '<div class="lv-quem">' + esc(rc.quem || '') + ' · cerca de ' + rc.segundos + ' s</div>' +
+        '<div class="mini">Fala</div><textarea class="lv-fala" data-lv-fala="' + i + '" maxlength="400"' + (roda || pensa ? ' disabled' : '') + '>' + esc(rc.fala) + '</textarea>' +
+        '<div class="mini">O que acontece</div><ol class="lv-acao">' + String(rc.acao || '').split('\n').filter(Boolean).map(x => '<li>' + esc(x.replace(/^\d+[.)]\s*/, '')) + '</li>').join('') + '</ol>' +
+        (c.erro ? '<div class="alerta">' + esc(c.erro) + '</div>' : '') +
+        (c.aviso ? '<div class="alerta aviso">Confira esta cena: ' + esc(c.aviso) + '</div>' : '') +
+        (!c.aviso && c.refezMotivo && c.video && !roda ? '<div class="gesto-desc">Refiz esta cena sozinha: ' + esc(c.refezMotivo) + '</div>' : '') +
+        '<div class="lv-bts"><button type="button" class="btn-ghost lv-dest lv-foco" onclick="lvFoco(' + (i + 1) + ')"' + (pensa ? ' disabled' : '') + '>Mudar esta cena</button>' +
+          (rc.imagemCriada ? '<button type="button" class="btn-ghost" onclick="lvImagem(' + (i + 1) + ')"' + (roda || pensa ? ' disabled' : '') + '>Fazer outra imagem</button>' : '') +
+          (im ? '<button type="button" class="btn-ghost" onclick="gerarCena(' + i + ')"' + (roda || pensa ? ' disabled' : '') + '>' + (c.video ? 'Refazer o vídeo' : 'Gerar só esta') + '</button>' : '') + '</div>' +
+      '</div></div></div>';
+  }).join('');
+  $('lvCorpo').classList.toggle('lv-trava', pensa && cs.length > 0);
+  $('lvCorpo').querySelectorAll('video[data-pedacos]').forEach(v => { let us = []; try { us = JSON.parse(v.dataset.pedacos); } catch (e) {} let k = 0;
+    v.addEventListener('ended', () => { k++; if (k < us.length) { v.src = us[k]; v.play().catch(() => {}); } else { k = 0; v.src = us[0] + '#t=0.5'; } }); });
+  $('lvCorpo').querySelectorAll('[data-lv-fala]').forEach(t => t.addEventListener('change', () => lvFala(+t.dataset.lvFala, t.value)));
+  // o pedido de mudança
+  const perg = L.fase === 'pergunta';
+  $('lvPedir').classList.toggle('hide', pensa || !(cs.length || perg));
+  $('lvPedirTit').textContent = perg ? 'Sua resposta' : 'Quer mudar alguma coisa?';
+  $('lvEnviar').textContent = perg ? 'Responder' : 'Pedir mudança';
+  $('lvPedido').placeholder = perg ? '' : (lvAlvo ? 'Ex: nesta cena ele aponta para a vitrine em vez de levantar o celular' : 'Ex: troque a ordem, comece pelo dono da loja e deixe a fala da moça mais curta');
+  $('lvAlvoCx').innerHTML = lvAlvo && !perg ? '<span class="lv-alvo">Só a cena ' + lvAlvo + '<button type="button" onclick="lvFoco(0)" aria-label="Valer para o vídeo todo">×</button></span>' : '';
+  // os botões do fim
+  const roda = (proj.cenas || []).some(lvCenaRodando), todas = cs.length > 0 && cs.every((x, i) => proj.cenas[i] && proj.cenas[i].video), semImg = cs.some(rc => !rc.imgCena);
+  $('lvGerar').classList.toggle('hide', !cs.length || pensa || (!L.faltam && !roda));
+  $('lvGerar').disabled = roda || semImg;
+  $('lvGerar').textContent = roda ? 'GERANDO AS CENAS…' : (L.faltam < cs.length ? 'GERAR O QUE FALTA · ' : 'APROVAR E GERAR · ') + 'CERCA DE ' + reais(L.previstoBRL);
+  $('lvMontar').classList.toggle('hide', !todas || roda || pensa);
+  $('lvNota').textContent = pensa || !cs.length ? '' : roda ? 'Cada cena leva de 1 a 2 minutos e é conferida sozinha. Se sair com defeito, ela é refeita uma vez.' : (semImg ? 'Falta a imagem de alguma cena: clique em "Fazer outra imagem" nela.' : '');
+  lvMicPinta(); pintarWz();
+}
+function lvFoco(n){ lvAlvo = n; pintarLivre(); if (n) { $('lvPedir').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('lvPedido').focus({ preventScroll: true }), 350); } }
+async function lvMudar(){
+  if (ocupado) return toast('Espere terminar o que está em andamento.');
+  if (lvG) return toast('Termine o áudio primeiro.');
+  const pedido = $('lvPedido').value.trim();
+  if (!pedido) return toast('Escreva ou fale o que você quer mudar.');
+  ocupado = true;
+  try {
+    const d = await chama('/pn/livre/mudar', { id: proj.id, pedido, cena: lvAlvo || undefined });
+    if (!d.ok) throw new Error(d.error || 'não consegui enviar o pedido');
+    $('lvPedido').value = ''; lvAlvo = 0; lvIni = Date.now(); proj = d.projeto; pintarLivre(); acompanhar();
+    $('lvTopo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { toast(e.message); } finally { ocupado = false; }
+}
+async function lvImagem(n){
+  if (ocupado) return toast('Espere terminar o que está em andamento.');
+  ocupado = true;
+  try {
+    const d = await chama('/pn/livre/imagem', { id: proj.id, cena: n });
+    if (!d.ok) throw new Error(d.error || 'não consegui refazer a imagem');
+    lvIni = Date.now(); proj = d.projeto; pintarLivre(); acompanhar(); $('lvTopo').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { toast(e.message); } finally { ocupado = false; }
+}
+async function lvFala(i, v){
+  if (!v.trim() || !proj.roteiro || v.trim() === proj.roteiro.cenas[i].fala) return;
+  const d = await chama('/pn/salvar', { id: proj.id, cenas: [{ n: i + 1, fala: v.trim() }] });
+  if (!d.ok) return toast(d.error || 'não consegui salvar a fala');
+  proj = d.projeto; pintarLivre();
+}
+async function lvVoz(id, voz){
+  const i = proj.roteiro.cenas.findIndex(c => c.quemId === id); if (i < 0) return;
+  const d = await chama('/pn/salvar', { id: proj.id, cenas: [{ n: i + 1, voz }] });
+  if (!d.ok) return toast(d.error || 'não consegui trocar a voz');
+  proj = d.projeto; pintarLivre(); toast('Voz trocada em todas as cenas dessa pessoa.');
+}
+async function lvGerarCenas(){
+  const al = document.activeElement; if (al && al.dataset && al.dataset.lvFala !== undefined) { al.blur(); await lvFala(+al.dataset.lvFala, al.value); }   // a fala que ela acabou de mudar
+  await filaSalvar;
+  const faltam = proj.roteiro.cenas.map((x, i) => i).filter(i => { const c = (proj.cenas || [])[i] || {}; return (!c.video || c.desatualizada) && !lvCenaRodando(c); });
+  if (!faltam.length) return;
+  if (faltam.length === proj.roteiro.cenas.length) await gerar(0); else await gerar(0, faltam);
+}
+// enquanto o storyboard é montado, um pedido trabalha (cria as imagens) e os outros só olham o andamento
+let lvTrab = false;
+function lvAcompanha(pendente){
+  if (!proj || !proj.livre) return;
+  const pensa = lvPensando();
+  if (!pendente && !pensa && !(proj.cenas || []).some(lvCenaRodando)) return;
+  timer = setTimeout(async () => {
+    const id = proj && proj.id; if (!id || !livre()) return;
+    const usar = (d) => {
+      if (!d || !d.ok || !proj || proj.id !== id || !livre() || (d.projeto.atualizadoEm || 0) < (proj.atualizadoEm || 0)) return;
+      const foto = (p) => JSON.stringify([p.livre, (p.cenas || []).map(c => [c.gerando, c.conferindo, c.refazendo, c.aviso, c.video && c.video.key, c.erro]), ((p.roteiro || {}).cenas || []).map(c => [c.fala, c.voz, c.imgCena && c.imgCena.key])]);
+      const antes = foto(proj), eraPensa = lvPensando(); proj = d.projeto;
+      if (passo === 2 && foto(proj) !== antes) pintarLivre();
+      if (passo === 3) pintarFinal();
+      if (eraPensa && !lvPensando() && proj.livre.fase === 'pronto' && !proj.livre.erro) toast('Storyboard pronto. Confira as cenas.');
+      pintarWz();
+    };
+    if (pensa && lvTrab) usar(await chama('/pn/status', { id, soOlhar: true }));
+    else if (pensa) { lvTrab = true; chama('/pn/status', { id }).then(d => { lvTrab = false; usar(d); acompanhar(); }).catch(() => { lvTrab = false; }); }
+    else usar(await chama('/pn/status', { id }));
+    acompanhar();
+  }, 5000);
 }
 // (08/11, Thiago) "Copiar briefing": UMA imagem com cada cena (a imagem do personagem + "Personagem N" + a fala), para a atendente
 // colar para o cliente entender como o vídeo vai ser montado. Sem gesto. As imagens vêm pela rota pública /cenas/baixar (tem CORS).
@@ -2687,7 +2983,7 @@ const ajChave = () => (proj ? proj.id : '') + '|' + ((proj && proj.videoFinal &&
 function ajFundo(){   // o fundo da prévia: Padrão/Natal = a imagem do personagem (sem legenda); Black Friday/Promo = um quadro do vídeo pronto
   if (!proj) return '';
   if (bf()) { const v = proj.videoFinal; return v && v.url ? '<video class="aj-fundo" muted playsinline preload="metadata" src="' + esc(v.url) + '#t=6"></video>' : ''; }
-  const s0 = (proj.personagens || [])[0], u = s0 && s0.img && s0.img.url;
+  const s0 = (proj.personagens || [])[0], cL = livre() && proj.roteiro ? proj.roteiro.cenas.find(c => c.imgCena && c.imgCena.url) : null, u = cL ? cL.imgCena.url : (s0 && s0.img && s0.img.url);
   return u ? '<img class="aj-fundo" src="' + esc(u) + '" alt="">' : '';
 }
 function pintarAjusteLeg(){
@@ -2841,8 +3137,8 @@ function juntaProducao(lst){
 function vigiaLista(){ clearTimeout(listaT); if (listaTodos.some(p => p.gerando)) listaT = setTimeout(() => (document.hidden || !window.innerWidth) ? vigiaLista() : carregarLista(), 15000); }
 // (09/11, Thiago) categoria do vídeo: etiqueta ao lado do nome e botões em cima da busca (clicar de novo mostra todos)
 let catRes = '';
-const catDe = (p) => p.natal ? 'natal' : (p.bf ? 'bf' : (p.promo ? 'promo' : 'padrao'));
-const NOME_CAT = { padrao: 'Padrão', natal: 'Natal', bf: 'Black Friday', promo: 'Promo' };
+const catDe = (p) => p.natal ? 'natal' : (p.bf ? 'bf' : (p.promo ? 'promo' : (p.livre ? 'livre' : 'padrao')));
+const NOME_CAT = { padrao: 'Padrão', natal: 'Natal', bf: 'Black Friday', promo: 'Promo', livre: 'Livre' };
 const etiquetaCat = (p) => '<span class="etq etq-' + catDe(p) + '">' + NOME_CAT[catDe(p)] + '</span>';
 function filtrarCat(c){
   catRes = catRes === c ? '' : c;
@@ -2869,7 +3165,7 @@ function cardLista(p, pronto){
       (p.thumb ? '<img loading="lazy" src="' + esc(p.thumb) + '" alt=""/>' : '<video muted playsinline preload="none"></video>') + '<span class="mini-play">▶</span></button>'
     : '<div class="pj-th">' + (p.thumb ? '<img src="' + esc(p.thumb) + '" alt=""/>' : '') + '</div>';
   return '<div class="pj">' + th + '<div class="pj-in">' + (p.categoria ? '<div class="pj-cat">' + esc(p.categoria) + '</div>' : '') +
-    '<div class="pj-lin"><div class="pj-nm">' + esc(p.cliente || '(sem nome)') + '</div>' + (pronto ? etiquetaCat(p) : '') + '</div><div class="pj-sb">' + (pronto ? '🎬 vídeo pronto · ' : (p.natal ? 'Natal · ' : (p.bf ? 'Black Friday · ' : (p.promo ? 'Promo · ' : '')))) + esc(data) + '</div>' +
+    '<div class="pj-lin"><div class="pj-nm">' + esc(p.cliente || '(sem nome)') + '</div>' + (pronto ? etiquetaCat(p) : '') + '</div><div class="pj-sb">' + (pronto ? '🎬 vídeo pronto · ' : (p.natal ? 'Natal · ' : (p.bf ? 'Black Friday · ' : (p.promo ? 'Promo · ' : (p.livre ? 'Livre · ' : ''))))) + esc(data) + '</div>' +
     (p.atendente ? '<div class="pj-at">👤 ' + esc(p.atendente) + '</div>' : '') + '</div>' +
     '<div class="pj-bt">' + (p.antigo ? '' : '<button class="ouro" onclick="abrirProjeto(\'' + p.id + '\')">' + (pronto ? '✏️ Editar' : '▶ Continuar') + '</button>') +
     (pronto ? '<button onclick="baixar(\'' + esc(p.videoKey) + '\',\'' + esc(p.cliente) + '\')">⬇️ Baixar</button>' : '') +
@@ -2899,12 +3195,13 @@ async function abrirProjeto(id){
   const d = await chama('/pn/projeto?id=' + encodeURIComponent(id));
   if (!d.ok) return toast('⚠️ ' + (d.error || 'não consegui abrir'));
   const p = d.projeto;
-  modo = p.modo === 'natal' ? 'natal' : (p.modo === 'blackfriday' || p.modo === 'promo' ? p.modo : 'padrao');
+  modo = p.modo === 'natal' ? 'natal' : (p.modo === 'blackfriday' || p.modo === 'promo' || p.modo === 'livre' ? p.modo : 'padrao');
+  $('fDadosLivre').value = p.dadosLivre || ''; lvAlvo = 0; $('lvPedido').value = ''; lvIni = (p.livre && p.livre.desde) || 0;
   if (bf()) fotosBF = [];
   recebe(p);
   aplicarModo();
   $('fCliente').value = p.cliente || ''; $('fCategoria').value = p.categoria || ''; $('fBriefing').value = p.briefing || '';
-  $('contBriefing').textContent = $('fBriefing').value.length + ' / 1500';
+  contaBrief();
   estilo = p.estilo === 'animado' ? 'animado' : 'real';
   document.querySelectorAll('#chipsEstilo .chip').forEach(x => x.classList.toggle('on', x.dataset.v === estilo));
   conversa = !!p.conversa;
@@ -2926,7 +3223,7 @@ async function abrirProjeto(id){
   pintarPers();
   pintarVozCli();
   abrirAba('criar');
-  irPara(p.videoFinal ? 3 : (p.roteiro ? 2 : 1));
+  irPara(p.videoFinal ? 3 : (p.roteiro || (livre() && p.livre && p.livre.fase) ? 2 : 1));
   acompanhar();
   toast('✅ Projeto aberto.');
 }
@@ -2942,7 +3239,7 @@ async function apagarProjeto(id){
 // Fica de fora o que já muda na hora na tela (abas, cores, ouvir trilha, tirar foto, Fechar). Toda função async chamada no clique entra sozinha: o giro dura o tempo dela.
 (function(){
   // (03/12) .pp-baixar (exemplo da voz): vários botões com o MESMO onclick (um por personagem) → o giro travava no errado; o aviso já confirma
-  const SEM_GIRO = '.mic-acao,.mic-cancela,.voz-bt,.filtro-cat button,.tabbtn,.modo-card,.voltar-modo,.cor,.play,.trilha-play,[data-ouvir],.pp-baixar,.vz-sel,.rm,.pers-rm,.est-btn,.pj-th,#bfTrilha button,.prev-bts button:not(.ouro):not([id]),.trcli-bts .ouvir,.trcli-bts .cancela';
+  const SEM_GIRO = '.lv-mic,.lv-alvo button,.lv-foco,.mic-acao,.mic-cancela,.voz-bt,.filtro-cat button,.tabbtn,.modo-card,.voltar-modo,.cor,.play,.trilha-play,[data-ouvir],.pp-baixar,.vz-sel,.rm,.pers-rm,.est-btn,.pj-th,#bfTrilha button,.prev-bts button:not(.ouro):not([id]),.trcli-bts .ouvir,.trcli-bts .cancela';
   const TETO_MS = 180000;   // nenhum botão fica travado para sempre
   const ativos = new Map();  // chave do botão → quantas coisas ainda seguram o giro
   let noClique = null;
@@ -2981,7 +3278,7 @@ async function apagarProjeto(id){
 (async function(){
   pintarPers(); pintarWz();
   const d = await chama('/pn/gestos');
-  if (d.ok) { gestos = d.gestos || []; if (d.promo) ['cardPromo', 'filtroPromo'].forEach(id => $(id).classList.remove('hide')); }   // (09/11) Promo: só para quem o servidor liberar
+  if (d.ok) { gestos = d.gestos || []; if (d.promo) ['cardPromo', 'filtroPromo'].forEach(id => $(id).classList.remove('hide')); if (d.livre) ['cardLivre', 'filtroLivre'].forEach(id => $(id).classList.remove('hide')); }   // (09/11) Promo: só para quem o servidor liberar
   else if (d.error) $('notaTudo').textContent = '⚠️ ' + d.error;
 })();
 </script>
