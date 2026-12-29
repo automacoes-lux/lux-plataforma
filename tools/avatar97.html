@@ -562,6 +562,39 @@ button.mini916:hover{border-color:var(--gold)}
 .letra-duv .ops button{padding:6px 11px;border-radius:999px;border:.5px solid var(--gold);background:transparent;color:var(--gold);font-size:12.5px;cursor:pointer}
 .letra-duv .ops button:hover{background:rgba(201,168,76,.15)}
 .letra-duv input{padding:6px 9px;border-radius:8px;border:.5px solid var(--border-bright);background:#0d0d0f;color:var(--text);font-size:12.5px;width:130px}
+/* (29/12) PASSO 4 — instruções do vídeo por texto ou áudio */
+.ins-opc{font-size:12.5px;font-weight:400;color:var(--text-dim)}
+#insTexto{display:block;width:100%;min-height:84px;padding:11px 12px;border-radius:12px;border:.5px solid var(--border-bright);background:var(--bg-input);
+  color:var(--text);font-size:16px;line-height:1.5;font-family:inherit;resize:vertical;outline:none}
+#insTexto:focus{border-color:var(--gold)}
+#insTexto::placeholder{color:var(--text-dim);font-size:14px}
+.ins-rot{font-size:13px;font-weight:600;color:var(--text);margin:0 0 7px}
+.ins-quem{margin-bottom:14px}
+.ins-quem.alerta{animation:estAlerta .9s ease 2;border-radius:12px}
+.ins-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ins-pessoas{margin-top:10px;padding:10px 12px;border-radius:12px;border:.5px solid var(--border-bright);background:rgba(255,255,255,.02)}
+.ins-chip{min-height:36px;padding:7px 13px;border-radius:999px;border:1px solid var(--border-bright);background:transparent;color:var(--text-mid);font-weight:500;font-size:13.5px;line-height:1.25;font-family:inherit;cursor:pointer;text-align:left}
+.ins-chip:hover{border-color:var(--gold)}
+.ins-chip.on{border-color:var(--gold);background:rgba(201,168,76,.16);color:var(--text);font-weight:600}
+.ins-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.ins-bt{min-height:38px;padding:8px 15px;border-radius:999px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:600;font-size:13.5px;line-height:1.2;font-family:inherit;cursor:pointer}
+.ins-bt:hover{background:rgba(201,168,76,.12)}
+.ins-bt.cheio{background:var(--gold);color:#0d0d0f}
+.ins-bt.leve{border-color:var(--border-bright);color:var(--text-mid)}
+.ins-bt.gravando{background:#c62828;border-color:#c62828;color:#fff}
+.ins-bt:disabled{opacity:.6;cursor:default}
+.ins-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ins-sug button{padding:6px 11px;border-radius:999px;border:.5px dashed var(--border-bright);background:transparent;color:var(--text-dim);font-size:12.5px;font-family:inherit;cursor:pointer}
+.ins-sug button:hover{border-color:var(--gold);color:var(--gold)}
+.ins-res{margin-top:13px;padding:12px 13px;border-radius:12px;border:1px solid rgba(201,168,76,.45);background:rgba(201,168,76,.06);font-size:13.5px;line-height:1.5;color:var(--text)}
+.ins-res.ok{border-color:rgba(80,200,120,.45);background:rgba(80,200,120,.07)}
+.ins-res.sim{border-color:var(--border-bright);background:rgba(255,255,255,.02);color:var(--text-mid)}
+.ins-res ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.ins-res li{display:flex;gap:8px;align-items:flex-start}
+.ins-res li span:first-child{flex-shrink:0;width:21px;text-align:center}
+.ins-av{margin-top:9px;padding:9px 11px;border-radius:9px;background:rgba(255,152,0,.12);border:1px solid rgba(255,152,0,.4);color:#ffcf8a;font-size:12.5px;line-height:1.5}
+.ins-av small{display:block;margin-top:4px;color:var(--text-mid);font-size:12px}
+@media(max-width:480px){.ins-res .ins-acoes .ins-bt{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -822,6 +855,23 @@ button.mini916:hover{border-color:var(--gold)}
         <div class="cor-nome" id="corLegendaNome"></div>
       </div>
       <div id="corLegendaOff" style="display:none;font-size:12.5px;color:var(--text-dim)">A legenda está desligada: o vídeo sai sem letra. Para ter legenda, ligue a chave <b>Legenda</b> (On) no Passo 1.</div>
+    </div>
+
+    <!-- (29/12, Thiago) PASSO 4 — INSTRUÇÕES DO VÍDEO: por texto ou áudio. A plataforma mostra o que entendeu ANTES de gerar;
+         com 2 ou mais pessoas na imagem, "Quem canta?" precisa ser respondido (o resto é opcional). -->
+    <div class="card" id="cardInstr">
+      <div class="step-eyebrow"><span class="dot"></span>Passo 4</div>
+      <div class="card-title">Instruções do vídeo <span class="ins-opc">(opcional)</span></div>
+      <div class="card-hint">Conte do seu jeito o que o cliente quer: quem canta, quem fica parado, como se mexe. Antes de gerar, eu mostro o que entendi.</div>
+      <div id="insQuem"></div>
+      <textarea id="insTexto" rows="3" maxlength="1200" placeholder="Ex.: só as duas mulheres cantam, as crianças ficam de boca fechada. No final, mandam um beijo."></textarea>
+      <div class="ins-acoes">
+        <button type="button" class="ins-bt" id="insMic" onclick="insMicAcao()">🎤 Falar</button>
+        <button type="button" class="ins-bt leve" id="insMicX" style="display:none" onclick="insMicCancela()">Cancelar</button>
+        <button type="button" class="ins-bt cheio" id="insLerBt" style="display:none" onclick="insLer()">Ler as instruções</button>
+      </div>
+      <div class="ins-sug" id="insSug"></div>
+      <div id="insRes"></div>
     </div>
 
     <div class="card storyboard-card">
@@ -1183,6 +1233,7 @@ function marcaAmbientes() { return ambExtra.map((a) => (a && a.img) ? marcaForte
 function soLegendaMudou() {
   const o = editOrigem;
   if (!o || !avatarPreview || !avatarPreview.reaproveitada || !avatarPreview.cartoonBase64 || !music || !music.base64) return false;
+  if (insPedido() !== (o.ins || '|')) return false;   // (29/12) mudou o Passo 4 = canto novo (vem primeiro: as contas abaixo são pesadas)
   return marcaForte(avatarPreview.cartoonBase64) === o.img && marcaForte(music.base64) === o.trecho &&
     !!naoDancar === o.naoDancar && !!mascote === o.mascote && marcaAmbientes() === o.ambs;
 }
@@ -1544,16 +1595,20 @@ function refreshAvatarUI() {
 // braços cruzados, língua de fora, boca pouco definida). Nenhum prompt conserta isso no vídeo (King Coco, Anjinhos): ou se
 // corrige a IMAGEM antes (edita só o problema, pela mesma fila da imagem — pode sair da tela) ou se grava assim mesmo.
 var avisosImagem = [], conferindoImagem = 0;   // var (não let): o refreshAvatarUI pode rodar antes desta linha
-async function conferirImagemAtual() {
+var elencoProm = null;
+function conferirImagemAtual(mudo) { elencoProm = conferirImagemJa(mudo); return elencoProm; }   // (29/12) mudo = só quem aparece na imagem (Editar/Projetos), sem os avisos
+async function conferirImagemJa(mudo) {
   if (!avatarPreview || !avatarPreview.cartoonBase64) return;
   const alvo = avatarPreview.cartoonBase64, meu = ++conferindoImagem;
-  mostrarAvisoImagem([]);
+  if (!mudo) mostrarAvisoImagem([]);
+  insImagemNova();
   try {
     const r = await api('/a97ImagemConferir', { method: 'POST', body: JSON.stringify({ base64: alvo, mimeType: 'image/png' }) });
     const j = await r.json();
     if (meu !== conferindoImagem || !avatarPreview || avatarPreview.cartoonBase64 !== alvo) return;   // a imagem mudou enquanto conferia
-    mostrarAvisoImagem((j && j.avisos) || []);
-  } catch (e) {}   // sem resposta = sem aviso (nunca trava a atendente)
+    if (!mudo) mostrarAvisoImagem((j && j.avisos) || []);
+    insElencoChegou(j);
+  } catch (e) { if (meu === conferindoImagem) insElencoChegou(null); }   // sem resposta = sem aviso (nunca trava a atendente)
 }
 function mostrarAvisoImagem(avisos) {
   avisosImagem = Array.isArray(avisos) ? avisos : [];
@@ -1573,6 +1628,7 @@ async function corrigirImagem() {
   const bc = document.getElementById('btnCorrigirImagem'); if (bc) bc.textContent = '⏳ Corrigindo… pode sair da tela';
   avatarGerando = true;
   const foto = clientPhoto, eraPronta = !!avatarPreview.pronta;
+  if (insEmDia() && instr.lido.ok && insPrecisa()) { instr.antes = instr.lido.papeis; instr.antesImg = insMarcaImg(); }   // (29/12) as mesmas pessoas: o Passo 4 continua valendo na imagem corrigida
   try {
     try { if (_rascTimer) { clearTimeout(_rascTimer); _rascTimer = null; } await noMaximo(rascSalvarAgora(), 20000); } catch (e) {}   // (23/11) internet lenta: não segura a imagem
     const j = await gerarAvatarNaFila({ corrigir: { base64: avatarPreview.cartoonBase64, codigos: avisosImagem.map(a => a.codigo) } });
@@ -1580,7 +1636,7 @@ async function corrigirImagem() {
     aplicaAvatarGerado(j);   // conta como uma geração de imagem (mesmo custo do "Gerar de novo") e confere de novo
     if (eraPronta && avatarPreview) { avatarPreview.pronta = true; refreshAvatarUI(); rascSalvar(); }   // continua sendo a cena final
     toast('✅ Imagem corrigida. Confira antes de seguir.');
-  } catch (err) { toast('⚠️ ' + err.message); }
+  } catch (err) { instr.antes = null; toast('⚠️ ' + err.message); }
   finally { avatarGerando = false; btns.forEach(b => { b.disabled = false; if (b._txt) b.textContent = b._txt; }); renderAmbientes(); }
 }
 
@@ -1777,6 +1833,7 @@ async function gerarAvatar() {
   const noteEl = document.getElementById('avatarNote');
   const note = (noteEl && noteEl.value || '').trim();
   mostrarAvisoImagem([]);   // (13/11) a imagem vai mudar: o aviso da anterior sai
+  instr.antes = null;   // (29/12) imagem nova: o Passo 4 é lido de novo
   const btns = ['btnGenAvatar', 'btnRegenAvatar'].map(id => document.getElementById(id)).filter(Boolean);
   btns.forEach(b => { b.disabled = true; b._txt = b.textContent; b.textContent = '⏳ Gerando… pode sair da tela'; });
   avatarGerando = true; renderAmbientes();
@@ -3052,6 +3109,7 @@ function renderAmbientes() {
   const prontas = imagensProntas(), varias = prontas.length > 1;
   if (!prontas.some((x) => x.n === imgSel)) imgSel = 1;
   box.innerHTML = cardAmb(1) + cardAmb(2) + cardAmb(3) + resAmb(1, varias) + resAmb(2, varias) + resAmb(3, varias);
+  insPinta();   // (29/12) as sugestões do Passo 4 dependem dos ambientes prontos
   const lbl = document.getElementById('avatarNoteLbl');
   if (lbl) lbl.textContent = varias ? 'O que ajustar na imagem do Ambiente ' + imgSel + '? (opcional — escolha a imagem no círculo em cima dela)' : 'O que ajustar? (opcional)';
 }
@@ -3165,6 +3223,375 @@ function ambientesPendentes() {
     if (a.foto && !a.pronta && !a.img) return 'O Ambiente ' + n + ' ainda está sem imagem: clique em "Tentar de novo" ou tire a foto dele (Passo 1).';
   }
   return '';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// (29/12, Thiago) PASSO 4 — INSTRUÇÕES DO VÍDEO, por texto ou áudio. O texto NUNCA vai direto para o vídeo: o servidor lê junto
+// com a imagem (/a97Instrucoes), devolve "Entendi assim" e a atendente confirma. Com 2+ pessoas na imagem, "Quem canta?" é obrigatório.
+// var (não let): o checklist e os ambientes chamam estas funções antes de esta parte rodar.
+// ═══════════════════════════════════════════════════════════════════════════════
+function insNova() { return { quem: null, quemImg: '', quemDoTexto: false, so: false, lido: null, estado: '', erro: '', seq: 0, antes: null, antesImg: '', ajustada: '', dancaAntes: null, usd: 0 }; }
+var instr = insNova(), elencoImg = null, insMic = null, _insMarca = { b: null, m: '' };
+var INS_MIC_MAX = 120;   // segundos de gravação
+var INS_FALA = /cant|voz|vozes|boca|dubl/i;   // o texto já fala de quem canta?
+var INS_SUG = [['Sem dançar', 'Quem canta não dança, só faz gestos com as mãos.'], ['Dança mais discreta', 'Dança mais discreta.'], ['Manequins parados', 'Os manequins ficam parados.'],
+  ['Pessoas do fundo paradas', 'As pessoas do fundo ficam paradas.'], ['Beijo no final', 'No final, manda um beijo.']];
+function insTexto() { const el = document.getElementById('insTexto'); return el ? el.value.trim() : ''; }
+function insMarcaImg() {   // guarda a última conta: a imagem tem milhões de letras e isto roda a cada tecla
+  const b = avatarPreview && avatarPreview.cartoonBase64; if (!b) return '';
+  if (!_insMarca || _insMarca.b !== b) _insMarca = { b, m: marcaForte(b) };
+  return _insMarca.m;
+}
+function insNs() { return imagensProntas().map((x) => x.n).join(','); }
+function insQuemMarca(q) { return !q || q.todos ? '' : (q.cantam || []).slice().sort().join(','); }
+function insPedido() { return instr ? insTexto() + '|' + insQuemMarca(instr.quem) : '|'; }
+function insPrecisa() { return !!(instr && (insTexto() || (instr.quem && !instr.quem.todos))); }
+function insEmDia() {
+  const l = instr && instr.lido;
+  return !!(l && l.pedido === insPedido() && l.img === insMarcaImg() && (!insTexto() || l.ns === insNs()));
+}
+// O que falta no Passo 4 para poder gerar (null = nada). { cod, txt (aviso ao gerar), curto (Conferência) }
+function insPendencia(aoGerar) {
+  if (!instr || !avatarPreview || !avatarPreview.cartoonBase64) return null;
+  if (insMic) return { cod: 'mic', txt: 'Termine a gravação do Passo 4 antes de gerar.', curto: 'gravando…' };
+  if (instr.estado === 'lendo') return { cod: 'espera', txt: 'Aguarde: ainda estou lendo as instruções do Passo 4.', curto: 'lendo…' };
+  if (aoGerar && elencoImg && elencoImg.estado === 'vendo' && Date.now() - elencoImg.t < 45000) return { cod: 'espera', txt: 'Aguarde uns segundos: ainda estou olhando quem aparece na imagem (Passo 4).', curto: 'olhando a imagem…' };
+  const emDia = insEmDia(), dizQuem = emDia && instr.lido.plano.papel.includes('canta');
+  if (elencoImg && elencoImg.perguntar && !instr.quem && !dizQuem && (emDia || !INS_FALA.test(insTexto()))) return { cod: 'quem', txt: 'Escolha quem canta na imagem (Passo 4).', curto: 'falta escolher quem canta' };
+  if (instr.quem && !instr.quem.todos && !(instr.quem.cantam || []).length) return { cod: 'quem', txt: 'Marque quem canta (Passo 4).', curto: 'falta marcar quem canta' };
+  if (!insPrecisa()) return null;
+  if (!emDia) return instr.estado === 'erro'
+    ? { cod: 'ler', txt: 'Não consegui ler as instruções do Passo 4. Vou tentar de novo; se preferir, apague o texto.', curto: 'não consegui ler' }
+    : { cod: 'ler', txt: 'Estou lendo as instruções do Passo 4. Confira o que entendi e gere de novo.', curto: 'falta ler e confirmar' };
+  if (!instr.lido.ok) return { cod: 'ok', txt: 'Confira o "Entendi assim" do Passo 4 e confirme.', curto: 'falta confirmar o que entendi' };
+  return null;
+}
+function insResolve(erro) {   // a atendente mandou gerar e o que falta é o Passo 4: leva até lá (e já começa a leitura)
+  const p = insPendencia(true); if (!p || p.txt !== erro) return;
+  const c = document.getElementById(p.cod === 'quem' ? 'insQuem' : 'cardInstr'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (p.cod === 'ler') insLer();
+  if (p.cod === 'quem' && c && c.firstElementChild) { c.firstElementChild.classList.remove('alerta'); void c.offsetWidth; c.firstElementChild.classList.add('alerta'); }
+}
+
+// ── quem aparece na imagem (vem junto da conferência da imagem)
+function insImagemNova() {
+  if (!instr) return;
+  const m = insMarcaImg();
+  if (elencoImg && elencoImg.img === m && elencoImg.chave) return;   // a mesma imagem: já sei quem está nela
+  elencoImg = { img: m, estado: 'vendo', t: Date.now(), perguntar: false, pessoas: [], chave: '' };
+  if (instr.quem && instr.quemImg !== m && !instr.antes) {   // outra imagem: a numeração das pessoas muda ("todos cantam" continua valendo)
+    if (instr.quem.todos) instr.quemImg = m; else { instr.quem = null; instr.quemDoTexto = false; instr.so = false; }
+  }
+  if (instr.estado === 'lendo') { instr.seq++; instr.estado = ''; }
+  insPinta(); renderChecklist();
+}
+function insElencoChegou(j) {
+  if (!instr) return;
+  const ok = !!(j && j.ok && j.chave);
+  elencoImg = { img: insMarcaImg(), estado: ok ? 'pronto' : 'falhou', t: Date.now(), chave: ok ? j.chave : '', perguntar: !!(ok && j.perguntar), pessoas: (ok && Array.isArray(j.pessoas)) ? j.pessoas : [] };
+  insPinta(); renderChecklist();
+  if (ok && !instr.antes && instr.quem && instr.quem.todos && !insTexto()) {   // "todos cantam" na imagem nova: anota sozinho
+    if (!elencoImg.perguntar) { instr.quem = null; insPinta(); renderChecklist(); } else if (!insEmDia()) insLer();
+  }
+  if (ok && insAntes()) insLer();   // a imagem foi ajustada: acha as mesmas pessoas na imagem nova
+}
+// quem fazia o quê ANTES do ajuste: só vale quando a imagem nova já chegou (o celular pode recarregar no meio)
+function insAntes() { return instr.antes && instr.antesImg !== insMarcaImg() ? instr.antes : null; }
+async function insGaranteElenco() {
+  const pronto = () => !!(elencoImg && elencoImg.chave && elencoImg.img === insMarcaImg());
+  if (!pronto() && elencoImg && elencoImg.estado === 'vendo' && elencoProm) await elencoProm;
+  if (!pronto()) await conferirImagemAtual(true);
+  return pronto();
+}
+
+// ── botões "Quem canta?"
+function insEscolheQuem(modo) {
+  if (instr.estado === 'lendo') return;
+  if (modo === 'todos') { instr.quem = { todos: true }; instr.so = false; }
+  else { instr.so = true; if (!instr.quem || instr.quem.todos) instr.quem = { cantam: [] }; }
+  insMudouQuem();
+}
+function insAlterna(id) {
+  if (instr.estado === 'lendo') return;
+  const l = (instr.quem && instr.quem.cantam) || [], novo = l.includes(id) ? l.filter((x) => x !== id) : l.concat(id);
+  instr.quem = { cantam: novo };
+  insMudouQuem();
+}
+var _insT = null;
+function insMudouQuem() {
+  instr.quemImg = insMarcaImg(); instr.quemDoTexto = false; instr.antes = null;
+  if (instr.estado === 'erro') instr.estado = '';
+  insPinta(); renderChecklist(); rascSalvar();
+  clearTimeout(_insT);
+  // só botão, sem texto: monta sozinho (não usa IA de leitura). Espera um pouco: ela pode marcar mais de uma pessoa.
+  if (!insTexto() && instr.quem && (instr.quem.todos || instr.quem.cantam.length)) _insT = setTimeout(() => { if (!insTexto() && !insEmDia()) insLer(); }, instr.quem.todos ? 50 : 1200);
+}
+
+// ── leitura
+function insReduz(src) {   // a imagem vai menor (a leitura não precisa dela inteira)
+  return new Promise((ok, erro) => {
+    const im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1152 / im.naturalHeight), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+      ok(c.toDataURL('image/jpeg', 0.85).split(',')[1]);
+    };
+    im.onerror = () => erro(new Error('não consegui abrir a imagem'));
+    im.src = src;
+  });
+}
+async function insLer() {
+  if (!instr || instr.estado === 'lendo') return;
+  const texto = insTexto(), antes = insAntes();
+  if (!avatarPreview || !avatarPreview.cartoonBase64) { toast('Crie primeiro a imagem do personagem (Passo 1): eu leio as instruções olhando para ela.'); return; }
+  if (!texto && !antes && !instr.quem) return;
+  if (texto && !antes) {
+    const g = [2, 3].find((n) => ambExtra[n - 2].estado === 'gerando');
+    if (g) { toast('⏳ Espere a imagem do Ambiente ' + g + ' ficar pronta para eu ler as instruções.'); return; }
+  }
+  clearTimeout(_insT);
+  const eu = instr, meu = ++eu.seq, img = insMarcaImg();
+  const vivo = () => instr === eu && eu.seq === meu && insMarcaImg() === img;
+  eu.estado = 'lendo'; eu.erro = ''; insPinta(); renderChecklist();
+  try {
+    if (!(await insGaranteElenco())) throw new Error('não consegui olhar a imagem');
+    if (!vivo()) return;
+    if (elencoImg.perguntar && !eu.quem && !antes && !INS_FALA.test(texto)) {   // o texto não fala de quem canta: a pergunta vem primeiro (evita ler duas vezes)
+      eu.estado = ''; insPinta(); renderChecklist(); toast('Escolha primeiro quem canta na imagem.'); insResolve('Escolha quem canta na imagem (Passo 4).'); return;
+    }
+    const imagens = await Promise.all(imagensProntas().map(async (x) => ({ n: x.n, base64: await insReduz(x.src) })));
+    let j = null;
+    for (let k = 0; k < 2; k++) {
+      const r = await api('/a97Instrucoes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: sinalPrazo(100000),
+        body: JSON.stringify({ chave: elencoImg.chave, imagens, texto, quem: antes || eu.quemDoTexto ? null : eu.quem, antes: antes || undefined }) });
+      j = await r.json();
+      if (!(j && j.codigo === 'imagem') || k) break;
+      elencoImg = null; if (!(await insGaranteElenco())) throw new Error('não consegui olhar a imagem');
+    }
+    if (!vivo()) return;
+    if (!j || !j.ok) throw new Error((j && j.error) || 'sem resposta');
+    eu.usd = Number((eu.usd + (Number(j.usd) || 0)).toFixed(5));
+    const p = j.plano;
+    // o texto disse quem canta: os botões acompanham
+    if ((texto || antes) && p.papel.includes('canta') && (j.pessoas || []).length > 1) {
+      const cantam = p.papel.map((x, i) => (x === 'canta' ? i : -1)).filter((i) => i >= 0);
+      const novo = j.pessoas.every((x) => p.papel[x.id] === 'canta') ? { todos: true } : { cantam };
+      if (!eu.quem || insQuemMarca(novo) !== insQuemMarca(eu.quem)) eu.quemDoTexto = !antes;
+      eu.quem = novo; eu.quemImg = img; eu.so = !novo.todos;
+    }
+    if ((j.naoDancar === true || j.naoDancar === false) && j.naoDancar !== naoDancar) {   // "sem dançar" no texto = a chave do Passo 1
+      if (eu.dancaAntes === null) eu.dancaAntes = naoDancar;
+      naoDancar = j.naoDancar; setMotorBtn();
+    }
+    let recado = j.recado || [];
+    if (antes) { eu.ajustada = img; eu.antes = null; recado = []; }
+    else if (eu.ajustada === img) recado = recado.filter((x) => !/^Quem canta precisa/.test(x));   // já ajustei esta imagem: não insiste
+    eu.lido = { pedido: insPedido(), img, ns: insNs(), plano: p, resumo: j.resumo || [], avisos: j.avisos || [], recado, alvo: j.alvo || 1, papeis: j.papeis || [], vazio: !!j.vazio,
+      soBotao: !texto && !antes, daImagem: !!antes, ok: !texto && !antes && !recado.length };   // só o botão "quem canta" = já é a escolha dela
+    eu.estado = '';
+  } catch (e) {
+    if (!vivo()) return;
+    eu.estado = 'erro'; eu.erro = String((e && e.message) || e).slice(0, 160);
+  }
+  insPinta(); renderChecklist(); rascSalvar();
+}
+function insConfirma() {
+  if (!insEmDia()) { insPinta(); return; }
+  instr.lido.ok = true; insPinta(); renderChecklist(); rascSalvar();
+  toast('✅ Combinado. O vídeo vai seguir estas instruções.');
+}
+function insMudar() { const el = document.getElementById('insTexto'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }
+function insApagar() {
+  const el = document.getElementById('insTexto'); if (el) el.value = '';
+  if (instr.quemDoTexto) { instr.quem = null; instr.quemDoTexto = false; instr.so = false; }
+  if (instr.dancaAntes !== null) { naoDancar = instr.dancaAntes; instr.dancaAntes = null; setMotorBtn(); }
+  instr.estado = ''; instr.erro = ''; instr.lido = null; instr.antes = null;
+  if (instr.quem) insMudouQuem(); else { insPinta(); renderChecklist(); rascSalvar(); }
+}
+
+// ── "Ajustar a imagem": edita SÓ o que o pedido precisa (quem canta vai para a frente…), pela mesma fila das imagens
+async function insAjustar() {
+  const l = instr.lido;
+  if (!l || !insEmDia() || !l.recado.length) return;
+  if (avatarGerando) { toast('⏳ A imagem ainda está sendo feita. Pode sair da tela, ela continua.'); return; }
+  const alvo = l.alvo || 1, a = alvo > 1 ? ambExtra[alvo - 2] : null, base = alvo > 1 ? (a && a.img) : avatarPreview.cartoonBase64;
+  if (!base) { toast('⚠️ A imagem do Ambiente ' + alvo + ' não está pronta.'); return; }
+  const btns = ['btnGenAvatar', 'btnRegenAvatar', 'btnCorrigirImagem'].map((id) => document.getElementById(id)).filter(Boolean);
+  btns.forEach((b) => { b.disabled = true; });
+  avatarGerando = true;
+  const eu = instr, foto = clientPhoto, eraPronta = !!avatarPreview.pronta;
+  if (alvo === 1) { eu.antes = l.papeis; eu.antesImg = insMarcaImg(); }   // vai guardado no projeto: se o celular recarregar, a imagem nova ainda acha as mesmas pessoas
+  insPinta(); renderAmbientes();
+  try {
+    try { if (_rascTimer) { clearTimeout(_rascTimer); _rascTimer = null; } await noMaximo(rascSalvarAgora(), 20000); } catch (e) {}
+    const j = await gerarAvatarNaFila({ corrigir: { base64: base, plano: l.plano, alvo } });
+    if (instr !== eu || clientPhoto !== foto) { toast('A imagem ajustada chegou, mas o projeto mudou enquanto ela era feita.'); return; }
+    avatarGerando = false;
+    if (alvo === 1) {
+      aplicaAvatarGerado(j);   // conta como uma imagem; confere de novo e, no fim, lê as instruções na imagem nova
+      if (eraPronta && avatarPreview) { avatarPreview.pronta = true; refreshAvatarUI(); rascSalvar(); }
+      toast('✅ Imagem ajustada. Confira no Passo 1.');
+    } else {
+      a.img = j.cartoonBase64; a.estado = 'pronta'; a.reaproveitada = false; cartoonGens++;
+      l.recado = []; l.daImagem = true;
+      renderStoryboard(); renderAmbientes(); renderChecklist(); rascSalvar();
+      toast('✅ Imagem do Ambiente ' + alvo + ' ajustada. Confira no Passo 1.');
+    }
+  } catch (err) { eu.antes = null; toast('⚠️ ' + err.message); }
+  finally { avatarGerando = false; btns.forEach((b) => { b.disabled = false; }); renderAmbientes(); insPinta(); }
+}
+
+// ── áudio
+function insMicTempo() { const s = Math.floor((Date.now() - insMic.t0) / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function insMicPinta() {
+  const b = document.getElementById('insMic'), x = document.getElementById('insMicX'); if (!b) return;
+  b.classList.toggle('gravando', !!(insMic && !insMic.enviando));
+  b.disabled = !!((insMic && insMic.enviando) || (instr && instr.estado === 'lendo'));
+  b.textContent = !insMic ? '🎤 Falar' : insMic.enviando ? '⏳ Ouvindo…' : '⏹ Parar · ' + insMicTempo();
+  if (x) x.style.display = insMic && !insMic.enviando ? '' : 'none';
+}
+async function insMicAcao() {
+  if (insMic) { if (!insMic.enviando) { try { insMic.rec.stop(); } catch (e) {} } return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') { toast('⚠️ Este navegador não grava áudio. Escreva o pedido ou use o Chrome.'); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { toast(e && e.name === 'NotAllowedError' ? '⚠️ O microfone está bloqueado. Libere o microfone para este site no navegador e tente de novo.' : '⚠️ Não consegui abrir o microfone.'); return; }
+  let tipo = '';
+  for (const c of ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg']) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c)) { tipo = c; break; } }
+  let rec;
+  try { rec = tipo ? new MediaRecorder(stream, { mimeType: tipo }) : new MediaRecorder(stream); }
+  catch (e) { stream.getTracks().forEach((x) => x.stop()); toast('⚠️ Não consegui começar a gravar.'); return; }
+  const m = insMic = { rec, stream, pedacos: [], t0: Date.now(), cancelado: false, enviando: false, dono: instr };
+  rec.addEventListener('dataavailable', (ev) => { if (ev.data && ev.data.size) m.pedacos.push(ev.data); });
+  rec.addEventListener('stop', () => insMicParou(m));
+  rec.start(1000);
+  m.timer = setInterval(() => { if (insMic !== m || m.enviando) return; if (Date.now() - m.t0 >= INS_MIC_MAX * 1000) { try { m.rec.stop(); } catch (e) {} } else insMicPinta(); }, 500);
+  insMicPinta(); renderChecklist();
+  toast('🎤 Gravando. Conte o que o cliente quer e aperte em Parar.');
+}
+function insMicCancela() { if (insMic && !insMic.enviando) { insMic.cancelado = true; try { insMic.rec.stop(); } catch (e) {} } }
+async function insMicParou(m) {
+  clearInterval(m.timer);
+  try { m.stream.getTracks().forEach((x) => x.stop()); } catch (e) {}
+  const fim = () => { if (insMic === m) insMic = null; insMicPinta(); renderChecklist(); };
+  if (m.cancelado || instr !== m.dono) { fim(); return; }
+  const seg = Math.round((Date.now() - m.t0) / 1000), blob = new Blob(m.pedacos, { type: m.rec.mimeType || 'audio/webm' });
+  if (blob.size < 1500 || seg < 1) { fim(); toast('⚠️ O áudio ficou curto demais. Aperte em Falar e explique de novo.'); return; }
+  m.enviando = true; insMicPinta();
+  let texto = '';
+  try {
+    const r = await api('/a97Instrucoes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: sinalPrazo(90000), body: JSON.stringify({ audio: { base64: await blobToBase64(blob), mimeType: blob.type, segundos: seg } }) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'não consegui ouvir a gravação');
+    if (instr !== m.dono) { fim(); return; }
+    instr.usd = Number((instr.usd + (Number(j.usd) || 0)).toFixed(5));
+    texto = String(j.texto || '').trim();
+    if (!texto) throw new Error('não ouvi nenhuma fala na gravação. Tente de novo mais perto do microfone.');
+  } catch (e) { fim(); toast('⚠️ ' + ((e && e.message) || 'Não consegui ouvir a gravação.')); return; }
+  fim();
+  insSoma(texto);
+  if (avatarPreview && avatarPreview.cartoonBase64) insLer(); else toast('✅ Anotado. Eu leio as instruções quando a imagem do Passo 1 estiver pronta.');
+}
+function insSoma(frase) {   // junta a frase no fim do que já está escrito
+  const el = document.getElementById('insTexto'); if (!el) return;
+  const v = el.value.trim(); if (v.toLowerCase().includes(frase.toLowerCase())) return;
+  el.value = (v ? v.replace(/([^.!?])$/, '$1.') + ' ' : '') + frase;
+  insMudouTexto();
+}
+function insMudouTexto() {
+  if (instr.quemDoTexto) { instr.quem = null; instr.quemDoTexto = false; instr.so = false; }   // quem canta tinha vindo do texto antigo
+  if (instr.estado === 'lendo') { instr.seq++; instr.estado = ''; }
+  if (instr.estado === 'erro') instr.estado = '';
+  if (!insTexto() && instr.dancaAntes !== null) { naoDancar = instr.dancaAntes; instr.dancaAntes = null; setMotorBtn(); }
+  insPinta(); renderChecklist(); rascSalvar();
+  if (!insTexto() && instr.quem) insMudouQuem();
+}
+{ const el = document.getElementById('insTexto'); if (el) el.addEventListener('input', insMudouTexto); }
+
+// ── desenho do cartão
+function insNome(n) { const x = String(n || '').replace(/^(a|o|as|os|um|uma)\s+/i, ''); return x.charAt(0).toUpperCase() + x.slice(1); }   // "a mulher da esquerda" → "Mulher da esquerda"
+function insPinta() {
+  if (!instr || !document.getElementById('cardInstr')) return;
+  const temImg = !!(avatarPreview && avatarPreview.cartoonBase64), lendo = instr.estado === 'lendo', texto = insTexto(), emDia = insEmDia(), l = instr.lido;
+  { const tx = document.getElementById('insTexto'); if (tx && tx.offsetParent && tx._v !== tx.value) { tx._v = tx.value; tx.style.height = 'auto'; tx.style.height = Math.min(320, tx.scrollHeight + 3) + 'px'; } }   // cresce com o texto
+  // 1) quem canta?
+  const bq = document.getElementById('insQuem');
+  let h = '';
+  if (temImg && elencoImg && elencoImg.perguntar) {
+    const q = instr.quem, todos = !!(q && q.todos), alguns = !!(q && !q.todos), dis = lendo ? ' disabled' : '';
+    h = '<div class="ins-quem"><div class="ins-rot">Quem canta? <span class="ins-opc">(obrigatório: a imagem tem mais de uma pessoa)</span></div><div class="ins-chips">' +
+      '<button type="button" class="ins-chip' + (todos ? ' on' : '') + '" aria-pressed="' + todos + '"' + dis + ' onclick="insEscolheQuem(\'todos\')">🎤 Todos cantam</button>' +
+      '<button type="button" class="ins-chip' + (alguns ? ' on' : '') + '" aria-pressed="' + alguns + '"' + dis + ' onclick="insEscolheQuem(\'alguns\')">Só alguns cantam</button></div>' +
+      (alguns ? '<div class="ins-pessoas"><div class="ins-rot" style="font-weight:500">Toque em quem canta. Os outros ficam de boca fechada.</div><div class="ins-chips">' +
+        elencoImg.pessoas.map((x) => { const on = (q.cantam || []).includes(x.id); return '<button type="button" class="ins-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '"' + dis + ' onclick="insAlterna(' + Number(x.id) + ')">' + (on ? '🎤 ' : '') + escH(insNome(x.nome)) + '</button>'; }).join('') +
+        '</div></div>' : '') + '</div>';
+  } else if (temImg && elencoImg && elencoImg.estado === 'vendo') h = '<div class="letra-dica" style="margin:0 0 10px">Olhando quem aparece na imagem…</div>';
+  if (bq && bq._h !== h) { bq.innerHTML = h; bq._h = h; }
+  // 2) sugestões
+  const sg = document.getElementById('insSug'), sug = INS_SUG.concat(imagensProntas().filter((x) => x.n > 1).map((x) => ['Começar pelo Ambiente ' + x.n, 'Começar pelo Ambiente ' + x.n + '.']));
+  const hs = sug.filter((x) => !texto.toLowerCase().includes(x[1].toLowerCase())).map((x) => '<button type="button" onclick="insSoma(\'' + x[1] + '\')">+ ' + x[0] + '</button>').join('');
+  if (sg && sg._h !== hs) { sg.innerHTML = hs; sg._h = hs; }
+  // 3) botão de leitura e microfone
+  const bl = document.getElementById('insLerBt');
+  if (bl) { bl.style.display = texto && !emDia && !lendo ? '' : 'none'; }
+  insMicPinta();
+  // 4) o que entendi
+  const br = document.getElementById('insRes'); let r = '';
+  if (lendo) r = '<div class="ins-res sim">⏳ ' + (texto ? 'Lendo as instruções e olhando a imagem…' : instr.antes ? 'Achando as mesmas pessoas na imagem nova…' : 'Anotando quem canta…') + '</div>';
+  else if (instr.estado === 'erro' && !emDia && (texto || insPrecisa())) r = '<div class="ins-res sim">⚠️ Não consegui ler as instruções (' + escH(instr.erro) + ').<div class="ins-acoes"><button type="button" class="ins-bt" onclick="insLer()">Tentar de novo</button>' +
+    (texto ? '<button type="button" class="ins-bt leve" onclick="insApagar()">Seguir sem as instruções</button>' : '') + '</div></div>';
+  else if (emDia && (texto || !l.ok || l.resumo.length > 1 || l.recado.length)) {
+    const n = 1 + (l.alvo === 1 ? [2, 3].filter((k) => ambExtra[k - 2].foto && !ambExtra[k - 2].pronta).length : 0), aj = avatarGerando;
+    const nada = !l.resumo.length;
+    r = '<div class="ins-res' + (l.ok ? ' ok' : '') + '"><b>' + (nada ? (l.avisos.length ? 'Li o pedido, mas nada dele muda o vídeo:' : 'Não achei no texto um pedido que mude o vídeo.') : l.ok ? '✅ O vídeo vai sair assim:' : 'Entendi assim:') + '</b>' +
+      (l.resumo.length ? '<ul>' + l.resumo.map((x) => '<li><span>' + escH(x.i) + '</span><span>' + escH(x.t) + '</span></li>').join('') + '</ul>' : '') +
+      (l.avisos.length ? '<div class="ins-av">' + l.avisos.map((x) => '⚠️ ' + escH(x)).join('<br>') + '</div>' : '') +
+      (!l.ok && l.recado.length ? '<div class="ins-av">' + l.recado.map((x) => '🖼️ ' + escH(x)).join('<br>') + '<small>Ajustar agora evita refazer o vídeo depois. Conta como ' + (n > 1 ? n + ' imagens (os outros ambientes são refeitos junto).' : 'uma imagem.') + '</small></div>' : '') +
+      (!l.ok && l.daImagem ? '<div class="letra-dica">A imagem foi ajustada. Olhe no Passo 1 se ela ficou certa antes de confirmar.</div>' : '') +
+      '<div class="ins-acoes">' + (l.ok
+        ? (texto ? '<button type="button" class="ins-bt leve" onclick="insMudar()">✏️ Mudar</button><button type="button" class="ins-bt leve" onclick="insApagar()">Apagar</button>' : '')
+        : l.recado.length
+          ? '<button type="button" class="ins-bt cheio"' + (aj ? ' disabled' : '') + ' onclick="insAjustar()">' + (aj ? '⏳ Ajustando… pode sair da tela' : '✨ Ajustar a imagem') + '</button>' +
+            (aj ? '' : '<button type="button" class="ins-bt" onclick="insConfirma()">Gravar com a imagem assim mesmo</button>' + (texto ? '<button type="button" class="ins-bt leve" onclick="insMudar()">✏️ Mudar o texto</button>' : ''))
+          : '<button type="button" class="ins-bt cheio" onclick="insConfirma()">' + (nada ? 'Seguir assim mesmo' : '✓ É isso mesmo') + '</button>' + (texto ? '<button type="button" class="ins-bt leve" onclick="insMudar()">✏️ Mudar o texto</button>' : '')) + '</div></div>';
+    if (l.ok && !texto) r = r.replace('<div class="ins-acoes"></div>', '');
+  } else if (texto && !temImg) r = '<div class="ins-res sim">Anotado. Eu leio as instruções quando a imagem do Passo 1 estiver pronta.</div>';
+  else if (texto && l) r = '<div class="ins-res sim">O pedido ou a imagem mudou: aperte em <b>Ler as instruções</b>.</div>';
+  if (br && br._h !== r) { br.innerHTML = r; br._h = r; }
+}
+
+// ── pedido, projeto salvo e Editar
+function insParaEnvio() {
+  const l = instr && instr.lido;
+  if (!l || !l.ok || !insEmDia()) return null;
+  return { texto: insTexto(), quem: instr.quem, plano: l.plano, ns: imagensProntas().map((x) => x.n), usd: instr.usd };
+}
+function insParaProjeto() {
+  if (!instr || !(insTexto() || instr.quem)) return null;
+  const i = instr; return { texto: insTexto(), quem: i.quem, quemImg: i.quemImg, quemDoTexto: i.quemDoTexto, so: i.so, lido: i.lido, antes: i.antes, antesImg: i.antesImg, ajustada: i.ajustada, dancaAntes: i.dancaAntes, usd: i.usd };
+}
+function insLimpa() {
+  clearTimeout(_insT); if (insMic && !insMic.enviando) insMicCancela();
+  instr = insNova(); elencoImg = null;
+  const el = document.getElementById('insTexto'); if (el) el.value = '';
+  insPinta();
+}
+function insDoProjeto(x) {
+  if (!x || typeof x !== 'object') return;
+  const el = document.getElementById('insTexto'); if (el) el.value = x.texto || '';
+  Object.assign(instr, { quem: x.quem || null, quemImg: x.quemImg || '', quemDoTexto: !!x.quemDoTexto, so: !!x.so, lido: x.lido || null, antes: x.antes || null, antesImg: x.antesImg || '', ajustada: x.ajustada || '',
+    dancaAntes: typeof x.dancaAntes === 'boolean' ? x.dancaAntes : null, usd: Number(x.usd) || 0 });
+  insPinta();
+}
+function insDoPedido(x) {   // Editar: volta confirmado e já pago
+  if (!x || !x.plano) return;
+  const el = document.getElementById('insTexto'); if (el) el.value = x.texto || '';
+  const img = insMarcaImg();
+  Object.assign(instr, { quem: x.quem || null, quemImg: img, so: !!(x.quem && !x.quem.todos), ajustada: img, usd: 0 });
+  instr.lido = { pedido: insPedido(), img, ns: insNs(), plano: x.plano, resumo: x.resumo || [], avisos: x.avisos || [], recado: [], alvo: 1,
+    papeis: (x.plano.elenco || []).map((e, i) => ({ pt: e.pt, en: e.en, papel: (x.plano.papel || [])[i] })), vazio: false, soBotao: !x.texto, daImagem: false, ok: true };
+  insPinta();
 }
 
 // ── LETRA (dupla checagem) ──
@@ -3304,7 +3731,7 @@ function letraParaEnvio() {
   }).filter((f) => f.palavras.length);
   return { conferida: true, frases };
 }
-pintarCores(); setLegOffBtn(); setEfeOffBtn(); setRealBtn(); renderClientPhoto();   // estado inicial da tela (Personagens 1/2 + os 3 ambientes)
+insPinta(); pintarCores(); setLegOffBtn(); setEfeOffBtn(); setRealBtn(); renderClientPhoto();   // estado inicial da tela (Personagens 1/2 + os 3 ambientes)
 
 // (13/09) Passo 3: checklist vertical — ✅ o que está pronto, ❌ o que está errado ou falta.
 function renderChecklist() {
@@ -3333,6 +3760,10 @@ function renderChecklist() {
     const np = letraPendencias();
     itens.push([!np, 'Letra da legenda', !letra || letra.estado === 'lendo' ? 'conferindo…' : letra.estado === 'erro' ? 'não foi lida — Ler de novo'
       : np ? np + ' palavra' + (np > 1 ? 's' : '') + ' para confirmar abaixo' : '']);
+  }
+  if (instr && (insPrecisa() || (elencoImg && elencoImg.perguntar))) {   // (29/12) Passo 4
+    let pi = insPendencia(); if (pi && soLegendaMudou()) pi = null;
+    itens.push([!pi, 'Instruções do vídeo (Passo 4)', pi ? pi.curto : '']);
   }
   ul.innerHTML = itens.map(([ok, nome, dica]) =>
       '<li class="' + (ok ? 'ok' : 'falta') + '"><span class="ck-ico">' + (ok ? '✅' : '❌') + '</span><span>' + nome +
@@ -4054,6 +4485,7 @@ function validar() {
   if (!avatarPreview || !avatarPreview.approved) return 'Gere a imagem do personagem (Passo 1).';
   { const pa = ambientesPendentes(); if (pa) return pa; }   // (15/11) ambientes 2/3 com foto precisam da imagem pronta
   if (!music) return 'Envie a música (Passo 2).';
+  { const pi = insPendencia(true); if (pi && !soLegendaMudou()) return pi.txt; }   // (29/12) Passo 4: nada vai para o vídeo sem a atendente confirmar
   if (!legendaOff) {   // (15/11) legenda: a letra conferida é obrigatória — dúvida = a atendente confirma ANTES de gerar
     if (!letra || letra.estado === 'lendo') return 'Aguarde: a letra da legenda ainda está sendo conferida (Conferência).';
     if (letra.estado === 'erro') return 'A letra da legenda não foi lida: clique em "Ler de novo" na Conferência (ou desligue a chave "Legenda").';
@@ -4074,7 +4506,7 @@ function validar() {
 
 async function gerarClipe() {
   const erro = validar();
-  if (erro) { toast('⚠️ ' + erro); return; }
+  if (erro) { toast('⚠️ ' + erro); insResolve(erro); return; }
 
   const btn = document.getElementById('btnGerar');
   btn.disabled = true;
@@ -4196,6 +4628,7 @@ async function gerarClipe() {
         foto: a.foto ? { base64: a.foto.base64, name: a.foto.name, mimeType: a.foto.mimeType } : null })),
       legenda: { on: !legendaOff, cor: corLeg },
       efeitos: { on: !efeitoOff },
+      instrucoes: insParaEnvio(),   // (29/12) Passo 4 confirmado: { texto, quem, plano, ns, usd }
       letra: legendaOff ? null : letraParaEnvio(),
       letraUSD: (!legendaOff && letra && letra.estado === 'pronta' && !letra.reaproveitada) ? (Number(letra.usd) || 0) : 0
     };
@@ -4815,12 +5248,14 @@ async function editarClipe(orderId) {
       playerSrc: URL.createObjectURL(trecho),
       wasCut: true
     });
+    insDoPedido(d.instrucoes);   // (29/12) Passo 4 do jeito que foi confirmado
     renderLetra(); renderAmbientes(); renderChecklist();   // (15/11)
     // (24/11) impressão digital do que voltou: se só a legenda mudar, o gerar vira edição rápida (reaproveita o canto)
-    editOrigem = { orderId, img: marcaForte(imagemB64), trecho: marcaForte(trechoB64), ambs: marcaAmbientes(), naoDancar: !!naoDancar, mascote: !!mascote };
+    editOrigem = { orderId, img: marcaForte(imagemB64), trecho: marcaForte(trechoB64), ambs: marcaAmbientes(), naoDancar: !!naoDancar, mascote: !!mascote, ins: insPedido() };
     showTab('criar');
     window.scrollTo(0, 0);
     toast('✏️ "' + (d.clientName || '') + '" está de volta no Criar vídeo, do jeito que estava. Ajuste o que quiser e gere de novo.');
+    conferirImagemAtual(true);   // (29/12) quem aparece na imagem, para o "Quem canta?"
   } catch (e) {
     toast('⚠️ Não consegui trazer o vídeo de volta: ' + e.message);
   } finally {
@@ -4930,6 +5365,7 @@ async function rascSalvarAgora() {
       legendaOff: !!legendaOff, efeitoOff: !!efeitoOff, corLeg: corLeg,
       ambPronta: ambExtra.map((a) => !!a.pronta),
       letra: (letra && letra.estado === 'pronta') ? letra : null,
+      instrucoes: insParaProjeto(),   // (29/12) Passo 4
       passo: rascPasso(), passoMax: 3
     };
     const r = await api('/a97RascunhoSalvar', { method: 'POST', body: JSON.stringify({ projectId: rascunhoId, estado }) });
@@ -5100,7 +5536,9 @@ async function continuarProjeto(pid) {
       rawAudioFile = new File([bOriginal], rawAudioName, { type: bOriginal.type || 'audio/mpeg' });
       abrirEditorCorte();
     }
+    insDoProjeto(e.instrucoes);   // (29/12) Passo 4
     renderLetra(); renderAmbientes(); renderChecklist();
+    if (avatarPreview) conferirImagemAtual(true);   // (29/12) quem aparece na imagem, para o "Quem canta?"
     [2, 3].forEach((n) => { const a = ambExtra[n - 2]; if (a.foto && !a.img && !a.pronta) gerarAmbiente(n); });   // (15/11) ambiente com foto e sem imagem: cria agora
     showTab('criar');
     window.scrollTo(0, 0);
@@ -5293,6 +5731,7 @@ function resetCreateForm() {
   // (15/11) videoclipe volta ao padrão: legenda amarela, com efeitos, só o Ambiente 1, sem letra
   legendaOff = true; efeitoOff = false; corLeg = COR_LEG_PADRAO; setLegOffBtn(); setEfeOffBtn(); pintarCores();
   ambExtra = [novoAmb(), novoAmb()];   // a imagem que estiver sendo feita para a tela antiga é descartada (gerarAmbiente confere)
+  insLimpa();   // (29/12) Passo 4
   letraSeq++; letra = null; pularLetra = false; renderLetra();
   trechoLivre = true; setTrechoBtn();   // (20/10) sempre livre   // (12/09) editor de música volta à janela de 1 minuto
   _cfgCarregada = false;
@@ -5324,6 +5763,7 @@ function sairEdicao() {
   naoDancar = false; naoDancarOriginal = false; setMotorBtn();   // (01/11) volta ao padrão (dançando)
   trechoLivre = true; setTrechoBtn();   // (20/10) sempre livre   // (12/09) editor de música volta à janela de 1 minuto
   _cfgCarregada = false;
+  insLimpa();   // (29/12) Passo 4
   lyricBlocks = null; lyricOn = false; updateLyricStatus();
   const cn = document.getElementById('clientName'); if (cn) cn.value = '';
   aplicarModoEdicao(null);
