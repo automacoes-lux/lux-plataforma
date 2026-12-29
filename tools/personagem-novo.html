@@ -587,6 +587,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
 .lv-cena .cena-media img{cursor:zoom-in}
 .lv-quem{font-size:13.5px;font-weight:600;color:var(--gold)}
 .lv-fala{min-height:74px;font-size:15px;line-height:1.5}
+.lv-muda{margin:.55rem 0 .2rem;padding:.6rem .8rem;border-radius:10px;background:rgba(255,255,255,.05);font-size:13px;line-height:1.5;color:var(--text-mid)}
 .lv-acao{margin:.2rem 0 0;padding-left:1.15rem;font-size:13.5px;line-height:1.55;color:var(--text-mid)}
 .lv-acao li{margin-bottom:.15rem}
 .lv-bts{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.8rem}
@@ -783,7 +784,7 @@ button.btn-proc::before{content:'';display:inline-block;flex:none;width:1em;heig
     <div class="step-hint hide" id="dicaLivre">Conte do seu jeito: quem aparece, o que cada um fala, o que segura, onde está. O que você não disser, o sistema escolhe e avisa.</div>
     <textarea id="fBriefing" maxlength="1500" style="min-height:150px"></textarea>
     <div class="lv-linha"><button type="button" class="lv-mic hide" id="lvMicIdeia" onclick="lvMic('ideia')"></button><div class="soon-note" id="contBriefing" style="text-align:right;margin-left:auto">0 / 1500</div></div>
-    <div class="lv-exs hide" id="exLivre"><b>Exemplo:</b> “As 3 pessoas da loja juntas no balcão. A moça da esquerda pergunta se a pessoa está precisando de celular novo, o do meio fala que tem todas as marcas e parcela em 12 vezes, e o da direita, segurando um celular, chama para o WhatsApp.”</div>
+    <div class="lv-exs hide" id="exLivre"><b>Exemplo:</b> “As 3 pessoas da loja juntas no balcão. A moça da esquerda pergunta se a pessoa está precisando de celular novo, o do meio fala que tem todas as marcas e parcela em 12 vezes, e o da direita, segurando um celular, chama para o WhatsApp.”<br/><b style="display:inline-block;margin-top:.5rem">Também pode ser uma história:</b> “O homem perdeu o cabelo e tem vergonha de sair com a filha. Ele quase desiste, mas o dono do salão atende com carinho e coloca a prótese. No fim ele se vê no espelho, se emociona, e o dono convida as pessoas.”</div>
     <div class="hide" id="cxDadosLivre">
       <div class="mini" style="margin-top:1rem">Informações do cliente (contato, oferta, preço, endereço), se precisar aparecer no vídeo</div>
       <textarea id="fDadosLivre" maxlength="800" style="min-height:76px"></textarea>
@@ -2472,7 +2473,7 @@ function lvEsperaTxt(){
   const L = proj.livre, s = Math.max(0, Math.round((Date.now() - (lvIni || L.desde || Date.now())) / 1000));
   const des = L.fase === 'desenhando';
   return { tit: des ? 'Criando as imagens das cenas' : (L.tipo === 'mudar' ? 'Fazendo a mudança que você pediu' : 'Montando o storyboard'),
-    sub: (des ? 'Quase lá: cerca de 1 minuto.' : 'Lendo as imagens e pensando cada cena. Leva de 1 a 3 minutos.') + ' Pode fechar a tela: ele continua e fica em Projetos. · ' + mmss(s) };
+    sub: (des ? 'Quase lá: de 1 a 2 minutos.' : 'Lendo as imagens e pensando cada cena. Leva de 1 a 4 minutos.') + ' Pode fechar a tela: ele continua e fica em Projetos. · ' + mmss(s) };
 }
 function lvStatus(i){
   const c = (proj.cenas || [])[i] || {};
@@ -2503,7 +2504,7 @@ function pintarLivre(){
     topo += '<div class="step"><div class="lv-tit">' + esc(L.titulo || proj.cliente) + '</div><div class="lv-num"><span><b>' + cs.length + '</b> ' + (cs.length > 1 ? 'cenas' : 'cena') + '</span><span>cerca de <b>' + L.segundos + ' s</b></span>' +
       (L.faltam ? '<span>gerar ' + (L.faltam < cs.length ? 'o que falta' : 'as cenas') + ': cerca de <b>' + reais(L.previstoBRL) + '</b></span>' : '') + (proj.custoBRL ? '<span>gasto até aqui: <b>' + reais(proj.custoBRL) + '</b></span>' : '') + '</div>' +
       (n ? '<div class="lv-notas">' + n + '</div>' : '') + '</div>';
-    if (vozesPN) topo += '<div class="step"><div class="step-head"><div class="step-title">Vozes</div></div><div class="lv-vozes">' + L.pessoas.filter(x => cs.some(c => c.quemId === x.id)).map(x =>
+    if (vozesPN) topo += '<div class="step"><div class="step-head"><div class="step-title">Vozes</div></div><div class="lv-vozes">' + L.pessoas.filter(x => cs.some(c => c.quemId === x.id && !c.muda)).map(x =>
       '<div><div class="lv-pess">' + esc(x.quem) + '</div><div class="pp-voz"><select aria-label="Voz de ' + esc(x.quem) + '" onchange="lvVoz(\'' + esc(x.id) + '\',this.value)">' +
         vozesPN.filter(v => v.sexo === x.sexo).concat(vozesPN.filter(v => v.sexo !== x.sexo)).map(v => '<option value="' + v.id + '"' + (v.id === x.voz ? ' selected' : '') + '>' + esc(v.nome) + (/^kids/i.test(v.nome) ? '' : ' · ' + (v.sexo === 'F' ? 'feminina' : 'masculina')) + '</option>').join('') +
         '</select><button type="button" class="pp-ouvir" data-ouvir title="Ouvir esta voz" onclick="ouvirVoz(this.previousElementSibling.value,this)">▶</button></div></div>').join('') + '</div></div>';
@@ -2516,8 +2517,8 @@ function pintarLivre(){
       : (im ? '<img src="' + esc(im.url) + '" alt="Imagem da cena ' + (i + 1) + '" onclick="ampliar(this.src)"/>' : '<div class="pp-sem">' + (rc.imagemErro ? 'Não consegui criar esta imagem.' : (pensa ? 'Criando a imagem…' : 'Sem imagem')) + '</div>');
     return '<div class="step cena lv-cena" data-i="' + i + '"><div class="step-head"><div class="step-title">Cena ' + (i + 1) + ' · ' + esc(rc.titulo || '') + '</div><span class="selo ' + st.cls + '">' + st.txt + '</span></div>' +
       '<div class="cena-grid"><div><div class="cena-media">' + media + (c.gerando ? '<div class="cena-espera">Gerando o vídeo desta cena… (1 a 2 min)</div>' : '') + '</div></div><div>' +
-        '<div class="lv-quem">' + esc(rc.quem || '') + ' · cerca de ' + rc.segundos + ' s</div>' +
-        '<div class="mini">Fala</div><textarea class="lv-fala" data-lv-fala="' + i + '" maxlength="400"' + (roda || pensa ? ' disabled' : '') + '>' + esc(rc.fala) + '</textarea>' +
+        '<div class="lv-quem">' + esc(rc.muda ? 'Ninguém fala' : (rc.quem || '')) + ' · cerca de ' + rc.segundos + ' s' + (rc.clima ? ' · ' + esc(rc.clima) : '') + '</div>' +
+        (rc.muda ? '<div class="lv-muda">Cena sem fala: só a imagem e a trilha. Para alguém falar aqui, use "Mudar esta cena".</div>' : '<div class="mini">Fala</div><textarea class="lv-fala" data-lv-fala="' + i + '" maxlength="400"' + (roda || pensa ? ' disabled' : '') + '>' + esc(rc.fala) + '</textarea>') +
         '<div class="mini">O que acontece</div><ol class="lv-acao">' + String(rc.acao || '').split('\n').filter(Boolean).map(x => '<li>' + esc(x.replace(/^\d+[.)]\s*/, '')) + '</li>').join('') + '</ol>' +
         (c.erro ? '<div class="alerta">' + esc(c.erro) + '</div>' : '') +
         (c.aviso ? '<div class="alerta aviso">Confira esta cena: ' + esc(c.aviso) + '</div>' : '') +
@@ -2939,7 +2940,7 @@ const legPend = {};
 function pintarTextosLeg(){
   const box = $('legTextos'), cs = (proj && proj.roteiro && proj.roteiro.cenas) || [];
   if (box.contains(document.activeElement)) return;   // está digitando: não apaga o que ela escreve
-  box.innerHTML = cs.map((rc, i) => '<div class="leg-txt"><div class="leg-txt-cab">Cena ' + (i + 1) +
+  box.innerHTML = cs.map((rc, i) => rc.muda ? '' : '<div class="leg-txt"><div class="leg-txt-cab">Cena ' + (i + 1) +
       (rc.legendaTela ? ' <span class="leg-corrigida">corrigida</span><button type="button" class="leg-volta" data-leg-volta="' + i + '">voltar ao texto original</button>' : '') + '</div>' +
     '<textarea data-leg-i="' + i + '" maxlength="900">' + esc(rc.legendaTela || rc.legendaAuto || rc.legenda || rc.fala || '') + '</textarea></div>').join('');
   const altura = (t) => { if (!t.offsetParent) return; t.style.height = 'auto'; t.style.height = (t.scrollHeight + 2) + 'px'; };   // a caixa mostra o texto inteiro (no celular cortava); escondida, fica a altura mínima
