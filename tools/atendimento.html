@@ -670,12 +670,10 @@ body{
       <select id="fSeg">
         <option value="musica">Música</option>
         <option value="locucao">Locução</option>
-        <option value="logo3d">Logo 3D</option>
         <option value="video">Vídeo Padrão</option>
         <option value="avatar">Avatar 150</option>
         <option value="personagem">Personagem Falando</option>
         <option value="figurinha">Figurinha</option>
-        <option value="animacao">Animação</option>
         <option value="cover">Cover</option>
         <option value="corte">Corte</option>
         <option value="objecoes">Objeções</option>
@@ -756,7 +754,8 @@ const SEG_LABELS = {
   objecoes:'Objeções',
   tutoriais:'Tutoriais'
 };
-const SEG_ORDER = ['musica','locucao','logo3d','video','avatar','personagem','figurinha','animacao','objecoes','tutoriais'];
+// (31/12, Thiago) Logo 3D e Animação de Logo saíram da plataforma: as abas 'logo3d' e 'animacao' não aparecem mais (os textos seguem guardados no KV)
+const SEG_ORDER = ['musica','locucao','video','avatar','personagem','figurinha','objecoes','tutoriais'];
 // Abas que usam o sistema de CARDS livres (não protocolos)
 const SECOES_CARDS = ['tutoriais'];
 

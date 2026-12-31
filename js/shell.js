@@ -14,7 +14,6 @@ const TOOLS = {
   musica:            'tools/maestro.html',
   luxmusic:          'tools/luxmusic.html',
   suno:              'tools/suno.html',
-  logo3d:            'tools/logo3d.html',
   cover:             'tools/cover.html',
   corte:             'tools/corte.html',
   videos:            'tools/videos.html',

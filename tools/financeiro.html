@@ -1356,13 +1356,13 @@ const SV_SERVICOS=[
   {key:'figurinhas',     label:'Figurinhas',       emoji:'🧩'},
   {key:'musica',         label:'Letra de música',  emoji:'🎵'},
   {key:'luxmusic',       label:'Lux Music',        emoji:'🎼'},
-  {key:'logo3d',         label:'Logo 3D',          emoji:'💎'},
+  {key:'logo3d',         label:'Logo 3D',          emoji:'💎', saiu:true},   // (31/12, Thiago) saiu da plataforma: só aparece em período antigo que teve uso
   {key:'cover',          label:'Cover',            emoji:'🎤'},
   {key:'videos',         label:'Vídeo padrão',     emoji:'🎬'},
   {key:'videos_premium', label:'Avatar 150',       emoji:'✨'},
   {key:'avatar97',       label:'Personagem Cantando',        emoji:'🧑‍🎤'},
   {key:'videos_promocional', label:'Personagem Falando', emoji:'🗣️'},
-  {key:'logoanim',       label:'Animação de Logo', emoji:'🎬'},
+  {key:'logoanim',       label:'Animação de Logo', emoji:'🎬', saiu:true},   // idem
   {key:'corte',          label:'Corte',            emoji:'✂️'},
   {key:'recado_noel',    label:'Ajuda do Noel',    emoji:'🎅'}
 ];
@@ -1403,7 +1403,8 @@ function svRender(linhas){
   // ── card-resumo: somatório de TODOS os atendentes, ranqueado por QUANTIDADE ──
   const tot={}; SV_SERVICOS.forEach(s=>tot[s.key]={req:0,brl:0});
   linhas.forEach(a=>SV_SERVICOS.forEach(s=>{ const b=a.buckets[s.key]||{req:0,brl:0}; tot[s.key].req+=b.req; tot[s.key].brl+=b.brl; }));
-  const totItens=SV_SERVICOS.map(s=>({...s, req:tot[s.key].req, brl:tot[s.key].brl})).sort((x,y)=> (y.req-x.req) || (y.brl-x.brl));
+  const servicos=SV_SERVICOS.filter(s=>!s.saiu||tot[s.key].req>0||tot[s.key].brl>0);
+  const totItens=servicos.map(s=>({...s, req:tot[s.key].req, brl:tot[s.key].brl})).sort((x,y)=> (y.req-x.req) || (y.brl-x.brl));
   const grandReq=totItens.reduce((s,x)=>s+x.req,0), grandBRL=totItens.reduce((s,x)=>s+x.brl,0);
   const totRows=totItens.map(s=>`<div class="sv-row${s.req===0?' zero':''}"><span class="sl">${s.emoji} ${s.label}</span><span class="sq">${s.req}×</span><span class="sval">${fmtBRL(s.brl)}</span></div>`).join('');
   let html=`<div class="sv-card sv-sum">
@@ -1413,7 +1414,7 @@ function svRender(linhas){
   linhas.forEach((a,i)=>{
     const rowCls = i===0?' t1':i===1?' t2':i===2?' t3':'';
     const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
-    const rows=SV_SERVICOS.map(s=>{
+    const rows=servicos.map(s=>{
       const b=a.buckets[s.key]||{req:0,brl:0};
       return `<div class="sv-row${b.req===0?' zero':''}"><span class="sl">${s.emoji} ${s.label}</span><span class="sq">${b.req}×</span><span class="sval">${fmtBRL(b.brl)}</span></div>`;
     }).join('');
