@@ -218,6 +218,48 @@ window.addEventListener('message', (e) => {
   });
 });
 
+// ── BOLINHA DA SITUAÇÃO (31/12/2026, Thiago) ───────────────
+// Verde = no ar · vermelha = manutenção (marcada à mão) ou servidor sem responder · cinza = ainda sem resposta.
+// Quem confere os servidores é o Worker lux-status, a cada 2 min; aqui só lemos o resultado e pintamos.
+// Marcar manutenção: node lux-status/marcar.mjs vermelho <ferramenta> "motivo"  (verde <ferramenta> para voltar)
+const STATUS_URL = 'https://lux-status.plataformalux.workers.dev/';
+let _statusFalhas = 0;
+function pintarStatus(ferramentas) {
+  document.querySelectorAll('.nav-item[data-tool], .tool-card[data-card-tool]').forEach((el) => {
+    const bola = el.querySelector('.st-dot');
+    if (!bola) return;
+    const s = (ferramentas && ferramentas[el.dataset.tool || el.dataset.cardTool]) || { cor: 'cinza', texto: 'Verificando', motivo: '' };
+    bola.classList.toggle('verde', s.cor === 'verde');
+    bola.classList.toggle('vermelho', s.cor === 'vermelho');
+    const dica = s.texto + (s.motivo ? ': ' + s.motivo : '');
+    bola.title = dica;
+    bola.setAttribute('role', 'img');
+    bola.setAttribute('aria-label', dica);
+    const linha = el.querySelector('.st-linha');
+    if (linha) {
+      linha.classList.toggle('vermelho', s.cor === 'vermelho');
+      linha.title = dica;
+      linha.querySelector('.st-txt').textContent = s.texto;
+    }
+  });
+}
+async function atualizarStatus() {
+  if (document.hidden) return;
+  try {
+    const r = await fetch(STATUS_URL, { cache: 'no-store' });
+    const d = await r.json();
+    if (!d.ok) throw new Error('sem resposta');
+    _statusFalhas = 0;
+    pintarStatus(d.ferramentas);
+  } catch (e) {
+    // internet do atendente oscilou: mantém o que já estava na tela; depois de 3 falhas não dá mais para afirmar nada
+    if (++_statusFalhas >= 3) pintarStatus(null);
+  }
+}
+atualizarStatus();
+setInterval(atualizarStatus, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) atualizarStatus(); });
+
 // ── SIDEBAR MOBILE ─────────────────────────────────────────
 function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('open');

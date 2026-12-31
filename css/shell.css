@@ -75,6 +75,23 @@ html,body{
 }
 .nav-item.active .nav-icon{background:rgba(201,168,76,.12)}
 .nav-badge{margin-left:auto;font-size:9px;padding:2px 7px;border-radius:20px;font-weight:600;letter-spacing:.04em}
+/* ícones em traço (31/12/2026) */
+:root{--sidebar-w:258px}   /* "Personagem Cantando" + bolinha cabem numa linha só */
+.ic{width:19px;height:19px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+.nav-icon{color:var(--text-dim)}
+.nav-item:hover .nav-icon{color:var(--text)}
+.nav-item.active .nav-icon{color:var(--gold-bright)}
+.tool-card-icon{color:var(--gold-bright)}
+.tool-card-icon .ic{width:25px;height:25px;stroke-width:1.5}
+/* bolinha da situação: verde = no ar · vermelha = manutenção ou problema · cinza = verificando (quem pinta é o shell.js) */
+.nav-fim{margin-left:auto;display:flex;align-items:center;gap:9px;flex-shrink:0;padding-right:3px}
+.nav-fim .nav-dot{margin-left:0}
+.nav-adm{font-size:9px;font-weight:600;letter-spacing:.06em;color:var(--text-dim)}
+.st-dot{width:8px;height:8px;border-radius:50%;background:#5A5A63;flex-shrink:0;display:inline-block;transition:background .3s,box-shadow .3s}
+.st-dot.verde{background:#3DDC84;box-shadow:0 0 0 3px rgba(61,220,132,.14),0 0 9px rgba(61,220,132,.65)}
+.st-dot.vermelho{background:#FF5A5A;box-shadow:0 0 0 3px rgba(255,90,90,.16),0 0 9px rgba(255,90,90,.7)}
+.st-linha{display:inline-flex;align-items:center;gap:10px;padding-left:3px;font-size:12px;font-weight:500;color:var(--text-dim)}
+.st-linha.vermelho{color:#FF9A9A}
 .badge-live{background:rgba(127,184,122,.15);color:#7FB87A;border:1px solid rgba(127,184,122,.3)}
 .badge-soon{background:rgba(90,90,110,.2);color:var(--text-muted);border:1px solid rgba(90,90,110,.3)}
 .nav-item.disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
@@ -169,7 +186,8 @@ html,body{
   transition:all .15s;display:flex;align-items:center;gap:6px;
 }
 .btn-back:hover{border-color:var(--gold-dim);color:var(--gold)}
-.tool-panel-title{font-family:'Cinzel',serif;font-size:17px;font-weight:600;color:var(--gold);letter-spacing:.08em}
+.tool-panel-title{font-family:'Cinzel',serif;font-size:17px;font-weight:600;color:var(--gold);letter-spacing:.08em;display:inline-flex;align-items:center;gap:10px}
+.tool-panel-title .ic{width:21px;height:21px}
 .tool-panel-atendente{font-size:13px;color:var(--text-dim);white-space:nowrap;flex-shrink:0}
 .tool-panel-atendente:not(:empty){margin-left:8px}
 .tool-panel-atendente:empty{display:none}
@@ -198,7 +216,8 @@ html,body{
   .dash-title{font-size:22px}
   .dash-grid{grid-template-columns:1fr 1fr;gap:12px}
   .tool-card{padding:18px 14px;gap:10px}
-  .tool-card-icon{width:40px;height:40px;font-size:18px}
+  .tool-card-icon{width:42px;height:42px}
+  .tool-card-icon .ic{width:22px;height:22px}
   .tool-card-name{font-size:13px}
   .tool-card-desc{display:none}
   .tool-card-footer{padding-top:10px}
